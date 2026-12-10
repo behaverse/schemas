@@ -8,7 +8,7 @@ module, and `validate_schemas.py` checks the workflow's list against it, so a fa
 cannot be deployed-but-unvalidated (or validated-but-undeployed) by accident.
 
 Per family:
-  source                  'linkml' | 'json' | 'terms' — where the source of truth lives
+  source                  'linkml' | 'json' | 'terms' | 'moddle' — where the source of truth lives
   emits_context           publishes context.jsonld
   emits_field_definitions publishes field-definitions.json (the docs render artifact)
   has_schema_json         publishes schema.json (so it can be JSON-Schema-validated)
@@ -32,8 +32,8 @@ FAMILIES: List[Dict[str, Any]] = [
      "emits_field_definitions": False, "has_schema_json": True},
     {"name": "dataset", "source": "linkml", "emits_context": True,
      "emits_field_definitions": False, "has_schema_json": True},
-    {"name": "studyflow", "source": "linkml", "emits_context": False,
-     "emits_field_definitions": True, "has_schema_json": True},
+    {"name": "studyflow", "source": "moddle", "emits_context": False,
+     "emits_field_definitions": False, "has_schema_json": False},
     {"name": "trial", "source": "linkml", "emits_context": True,
      "emits_field_definitions": True, "has_schema_json": True},
     {"name": "event", "source": "linkml", "emits_context": True,

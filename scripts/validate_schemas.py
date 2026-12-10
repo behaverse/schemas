@@ -237,6 +237,55 @@ def check_version_strings(failures: list[str]) -> None:
             failures.append(f"bcsv/schema.json: `version` {v!r} is not a CalVer string")
 
 
+def check_moddle_files(failures: list[str]) -> None:
+    """Every `studyflow/studyflow.<name>.moddle.yaml` must be named for the namespace it defines.
+
+    The files are moddle packages copied from Studyflow's repository, which owns their
+    content and their versions (its own scheme, not CalVer). So this checks only what can
+    go wrong here: a file that does not parse, declares no `name`, `prefix`, `uri` or quoted
+    `version`, is not named for its namespace (`https://w3id.org/studyflow/<name>`), or
+    shares its prefix with another.
+    """
+    import yaml
+
+    files = sorted((ROOT / "studyflow").glob("*.moddle.yaml"))
+    if not files:
+        failures.append("studyflow: no *.moddle.yaml found")
+    named = re.compile(r"^studyflow\.([a-z0-9-]+)\.moddle\.yaml$")
+    prefixes: dict[str, Path] = {}
+    for path in files:
+        rel = path.relative_to(ROOT)
+        m = named.match(path.name)
+        if not m:
+            failures.append(f"{rel}: not named `studyflow.<name>.moddle.yaml`")
+            continue
+        try:
+            doc = yaml.safe_load(path.read_text())
+        except yaml.YAMLError as e:
+            failures.append(f"{rel}: not valid YAML: {' '.join(str(e).split())}")
+            continue
+        if not isinstance(doc, dict):
+            failures.append(f"{rel}: not a moddle package (no top-level mapping)")
+            continue
+        for key in ("name", "prefix", "uri", "version"):
+            value = doc.get(key)
+            if value is None:
+                failures.append(f"{rel}: no `{key}` declared")
+            elif not isinstance(value, str):
+                failures.append(f"{rel}: `{key}` is {type(value).__name__} {value!r}, not a "
+                                f"string — quote it")
+        expected = f"https://w3id.org/studyflow/{m.group(1)}"
+        if isinstance(doc.get("uri"), str) and doc["uri"] != expected:
+            failures.append(f"{rel}: `uri` is {doc['uri']!r}, but the file is named for "
+                            f"{expected!r}")
+        prefix = doc.get("prefix")
+        if isinstance(prefix, str):
+            if prefix in prefixes:
+                failures.append(f"{rel}: prefix {prefix!r} is also "
+                                f"{prefixes[prefix].relative_to(ROOT)}'s")
+            prefixes[prefix] = path
+
+
 def main() -> int:
     failures: list[str] = []
 
@@ -272,7 +321,8 @@ def main() -> int:
         (check_bcsv_conformance, "bcsv conformance fixtures agree with schema.json + expected.json"),
         (check_jsonld_contexts, "JSON-LD contexts expand"),
         (check_linkml_enum_consistency, "LinkML enum examples/defaults are permissible values"),
-        (check_version_strings, "every source declares a CalVer version string"),
+        (check_version_strings, "every source versioned here declares a CalVer version string"),
+        (check_moddle_files, "Studyflow's moddle files are named for their namespaces"),
         (check_family_manifest, "the deploy list matches the family manifest"),
     ]:
         before = len(failures)

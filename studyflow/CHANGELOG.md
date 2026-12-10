@@ -1,9 +1,41 @@
 # Studyflow Schema Changelog
 
-All notable changes to the Studyflow schema will be documented in this file.
+All notable changes to the Studyflow schemas in this repository will be documented in this file.
 
-The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
-and this project uses [Calendar Versioning](https://calver.org/) (YY.MMDD).
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Releases up to
+26.0803 used [Calendar Versioning](https://calver.org/) (YY.MMDD). Since then the family holds
+Studyflow's own schemas, each with the version Studyflow gives it, so an entry is headed by
+its date; what changed inside a schema is in Studyflow's repository.
+
+## 2026-12-10
+
+The family now holds Studyflow's own schemas, copied from its repository, in place of the
+LinkML schema kept here since December 2025. For now it is a mirror: Studyflow's schemas are
+in active development, so they are kept where they change. Once they are final they will be
+kept here, and the Studyflow Modeler will read them from this repository.
+
+### Breaking
+- **`schema.linkml.yaml`, `schema.json` and `field-definitions.json` are removed.** The
+  Studyflow Modeler read the LinkML schema when it was added here in December 2025, and has
+  since moved to moddle files of its own, so the two had drifted apart: types and fields the
+  LinkML defines (`CognitiveTest`, `behaverseTask`, `requiresConsent`, `bidsDataType`, …)
+  are in no Studyflow schema today. The three releases stay under `versions/`, the last
+  identical to the removed files, so a consumer pinned to `versions/v26.0803/` is
+  unaffected. The unversioned `…/studyflow/schema.json` and
+  `…/studyflow/field-definitions.json` are no longer published.
+- **`BehaverseTaskEnum` is retired with them.** The family no longer keeps a list of the
+  battery's tasks by hand: the one in it is `InstrumentEnum` in
+  `studyflow.behaverse.moddle.yaml`, an exact copy of Studyflow's.
+- **The family takes no CalVer version and adds no snapshot from here on.** Each file
+  carries the version Studyflow gives it.
+
+### Added
+- **Eight moddle packages**, `studyflow.<name>.moddle.yaml`: Studyflow's core and provenance
+  schemas, and the vocabularies of its cognitive, behaverse, eeg, agentic, reachy and
+  reporting plugins. Each is an exact copy of its file in behaverse/studyflow-modeler, the
+  source, and defines the namespace `https://w3id.org/studyflow/<name>`.
+- `scripts/validate_schemas.py` checks each file's form: that it parses, declares its name,
+  prefix, namespace and a quoted version, and is named for its namespace.
 
 ## [26.0803] - 2026-08-03
 
