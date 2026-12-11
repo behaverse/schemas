@@ -82,8 +82,7 @@ const config = {
             label: 'dataset',
           },
           {
-            type: 'docSidebar',
-            sidebarId: 'studyflowSidebar',
+            href: 'https://github.com/behaverse/schemas/tree/main/studyflow',
             position: 'left',
             label: 'studyflow',
           },
@@ -138,7 +137,7 @@ const config = {
               },
               {
                 label: 'studyflow',
-                to: '/studyflow',
+                href: 'https://github.com/behaverse/schemas/tree/main/studyflow',
               },
               {
                 label: 'trial',
