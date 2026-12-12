@@ -2,14 +2,17 @@
 
 This repo publishes metadata **schemas** for the Behaverse data ecosystem at
 `https://behaverse.org/schemas/<name>`. Each schema lives in its own directory
-(`bcsv/`, `catalog/`, `dataset/`, `studyflow/`, `trial/`, `event/`, `timeseries/`) and ships a
+(`bcsv/`, `catalog/`, `dataset/`, `trial/`, `event/`, `timeseries/`) and ships a
 `schema.json`, a `context.jsonld` (where applicable), examples, a `README.md`, a
-`CHANGELOG.md`, and per-version snapshots under `versions/`.
+`CHANGELOG.md`, and per-version snapshots under `versions/`. `studyflow/` is an exception:
+it holds Studyflow's moddle files, copied from
+[behaverse/studyflow-modeler](https://github.com/behaverse/studyflow-modeler); those files
+are not edited here (see [`studyflow/README.md`](studyflow/README.md)).
 
 ## Source of truth — know which file to edit
 
 LinkML (`<schema>/schema.linkml.yaml`) is the source of truth for catalog, dataset,
-trial, event, and studyflow; `scripts/generate.py` derives all JSON artifacts from it.
+trial, and event; `scripts/generate.py` derives all JSON artifacts from it.
 **Edit the source, never the generated file.** A CI guard (below) fails the build if a
 generated file drifts from its source.
 
@@ -19,7 +22,7 @@ generated file drifts from its source.
 | **trial** | `schema.linkml.yaml` | `scripts/generate.py` | `schema.json`, `context.jsonld`, `field-definitions.json` (multi-table render artifact) |
 | **timeseries** | `schema.linkml.yaml` | `scripts/generate.py` | `schema.json` |
 | **event** | `schema.linkml.yaml` | `scripts/generate.py` | `schema.json`, `context.jsonld`, `field-definitions.json` |
-| **studyflow** | `schema.linkml.yaml` | `scripts/generate.py` | `schema.json`, `field-definitions.json` |
+| **studyflow** | the moddle files in behaverse/studyflow-modeler; the `studyflow.<name>.moddle.yaml` files here are copies, not edited here | — | — |
 | **vocabulary** | `terms.yaml` (SKOS) | `vocabulary/scripts/generate.py` | `terms.jsonld` |
 | **bcsv** | hand-maintained `schema.json` + `context.jsonld` | — | — |
 

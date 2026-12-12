@@ -24,14 +24,13 @@ generated schemas (catalog, dataset, trial, event), you edit the LinkML **source
 regenerate; never hand-edit the generated `schema.json`/`context.jsonld`.
 
 1. **Bump the version in the source.** Set the new CalVer (today, `YY.MMDD`) in the
-   `version:` field of `<schema_name>/schema.linkml.yaml`. (Other sources: **studyflow** —
-   also `schema.linkml.yaml` (consumed directly, nothing to regenerate); **bcsv** is
+   `version:` field of `<schema_name>/schema.linkml.yaml`. (Other sources: **bcsv** is
    hand-maintained — set `version` *and* `$id` directly in `bcsv/schema.json`;
-   **vocabulary** — set `version` in `vocabulary/terms.yaml`.)
+   **vocabulary** — set `version` in `vocabulary/terms.yaml`. **studyflow** is not
+   versioned here; see [Directory Structure](#directory-structure).)
 
 2. **Regenerate the artifacts.** This also writes the versioned, self-identifying
-   `$id` (`…/v<new_version>/schema.json`) automatically. (studyflow has no generated
-   artifact — skip; bcsv is hand-maintained — skip.)
+   `$id` (`…/v<new_version>/schema.json`) automatically. (bcsv is hand-maintained — skip.)
 
    ```bash
    python scripts/generate.py                  # catalog / dataset / trial / event
@@ -76,7 +75,7 @@ regenerate; never hand-edit the generated `schema.json`/`context.jsonld`.
    ```
 
 **Available schemas:** `bcsv`, `catalog`, `dataset`, `trial`, `event`, `timeseries`,
-`studyflow`, `vocabulary`.
+`vocabulary`.
 
 ## Version Format
 
@@ -132,12 +131,19 @@ A generated LinkML-sourced schema (`catalog`, `dataset`, `trial`, `event`) has:
         └── ...
 ```
 
-`studyflow` is LinkML (`schema.linkml.yaml`) but is consumed directly (no generated
-`schema.json`); it archives its LinkML source under `versions/`. `bcsv` has the same layout
-as the generated schemas but is **hand-maintained** (no `schema.linkml.yaml`; edit
-`schema.json`/`context.jsonld` directly). `vocabulary` is a SKOS resource: source
-`terms.yaml` → generated `terms.jsonld` (no `schema.json`). All follow the same CalVer +
-changelog conventions.
+`bcsv` has the same layout as the generated schemas but is **hand-maintained** (no
+`schema.linkml.yaml`; edit `schema.json`/`context.jsonld` directly). `vocabulary` is a SKOS
+resource: source `terms.yaml` → generated `terms.jsonld` (no `schema.json`). Both follow the
+same CalVer + changelog conventions.
+
+`studyflow` is the exception. It holds Studyflow's moddle files
+(`studyflow.<name>.moddle.yaml`), copied from
+[behaverse/studyflow-modeler](https://github.com/behaverse/studyflow-modeler), and each file
+carries the version Studyflow gives it. `studyflow`'s three LinkML releases (`v26.0728`,
+`v26.0730` and `v26.0803`) each took a CalVer version, a snapshot and a release tag, and stay
+under `studyflow/versions/`. Since then the family takes no CalVer version, no snapshot and
+no release tag; each new entry of its changelog is headed by its date, and each file's
+history is in Studyflow's repository. See [`studyflow/README.md`](studyflow/README.md).
 
 ## Documentation Deployment
 
