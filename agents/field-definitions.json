@@ -10,7 +10,7 @@
       "docs_url": "https://behaverse.org/schemas/agents/agent",
       "description": "One agent in the dataset. Shipped as `agents.csv` at the dataset root, one row per agent: the mapping between the dataset-local `agent_index` and the global `agent_id`, plus core per-agent attributes.",
       "notes": [
-        "Datasets may add custom columns for attributes not specified here (e.g., handedness, education, gender identity); the columns below are the shared core.",
+        "A dataset may add columns for attributes not specified here. Each is named `custom_` followed by a name that follows BDM's naming conventions (e.g., `custom_handedness`, `custom_education`) and is described in the codebook of the dataset card. Any other column not specified here is an error. The columns below are the shared core.",
         "Per-agent data availability is deliberately not recorded here — it is derivable from each agent's `studyflow_log.csv`, which lists every run the agent began, with its status."
       ],
       "fields": [
@@ -46,6 +46,18 @@
             }
           ],
           "values_exhaustive": false
+        },
+        {
+          "name": "model_name",
+          "type": "string",
+          "requirement": "optional",
+          "description": "For an artificial agent, the name of the model (e.g., `gpt-4o`). Empty for a human or an animal."
+        },
+        {
+          "name": "model_version",
+          "type": "string",
+          "requirement": "optional",
+          "description": "For an artificial agent, the version of the model named in `model_name` (e.g., `2024-08-06`, for the model published as `gpt-4o-2024-08-06`). Empty for a human or an animal."
         },
         {
           "name": "age",

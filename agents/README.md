@@ -9,8 +9,10 @@ The agents schema specifies `agents.csv`, the agent roster at the root of every 
 dataset: one row per agent, mapping the dataset-local `agent_index` (which names the
 agent's data folder, e.g. `agent_015`) to the global `agent_id` (which identifies the
 agent across studies), plus a small core of optional per-agent attributes (`agent_type`,
-`age`, `sex`, `language`). Datasets may add custom columns; the schema defines the shared
-core.
+`model_name`, `model_version`, `age`, `sex`, `language`). A dataset may add columns of its
+own, each named `custom_` followed by a name that follows BDM's naming conventions (e.g.,
+`custom_handedness`). The schema defines the shared core, and refuses a column it does not
+define unless its name matches `^custom_[a-z][a-z0-9_]*$`.
 
 Every table that carries an `agent_id` — such as `Response` and `StudyflowLog` in the
 [`trial`](../trial/) schema — resolves it against this roster. Per-agent data

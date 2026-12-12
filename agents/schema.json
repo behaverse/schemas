@@ -36,6 +36,22 @@
           ],
           "title": "Language"
         },
+        "model_name": {
+          "description": "For an artificial agent, the name of the model (e.g., `gpt-4o`). Empty for a human or an animal.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Model Name"
+        },
+        "model_version": {
+          "description": "For an artificial agent, the version of the model named in `model_name` (e.g., `2024-08-06`, for the model published as `gpt-4o-2024-08-06`). Empty for a human or an animal.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Model Version"
+        },
         "sex": {
           "$ref": "#/$defs/SexEnum",
           "description": "Sex of the agent, as recorded by the study.",
