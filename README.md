@@ -16,9 +16,9 @@ For most schemas the single source of truth is a **[LinkML](https://linkml.io/) 
 (`<schema>/schema.linkml.yaml`); all published artifacts (`schema.json`, `context.jsonld`,
 and the trial/event `field-definitions.json` render artifact) are **generated** from it with
 `python scripts/generate.py`. Edit the LinkML, never the generated files — CI fails the build
-if a generated file drifts from its source. Two schemas are exceptions, kept in their
-better-fit native formats: **bcsv** (hand-maintained CSVW-based `schema.json`) and
-**vocabulary** (SKOS `terms.yaml` → `terms.jsonld`). See [`CONTRIBUTING.md`](CONTRIBUTING.md).
+if a generated file drifts from its source. Three schemas are exceptions, kept in their
+better-fit native formats: **bcsv** (hand-maintained CSVW-based `schema.json`),
+**vocabulary** (SKOS `terms.yaml` → `terms.jsonld`), and **studyflow** (Studyflow's moddle files, copied from behaverse/studyflow-modeler). See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Schemas
 
@@ -64,11 +64,11 @@ The device roster of a dataset: `devices.csv` at the dataset root, one row per r
 - **JSON Schema**: [`devices/schema.json`](devices/schema.json) · **Render artifact**: [`devices/field-definitions.json`](devices/field-definitions.json) · **Docs**: [`devices/README.md`](devices/README.md)
 
 ### <img src="assets/img/schema_S.png" height="40" style="vertical-align: middle;"> studyflow
-Schema for defining the formal structure of studyflow diagrams - sequences of activities and resources designed to facilitate experimental research and data analysis. Used by the Studyflow Modeler app.
+Studyflow's schemas for studyflow diagrams, which describe a study as sequences of activities and resources: Studyflow's core and provenance schemas, and the vocabulary of each plugin that brings one, one moddle file each (`studyflow.<name>.moddle.yaml`). They are kept in [behaverse/studyflow-modeler](https://github.com/behaverse/studyflow-modeler) while they are in development, and copied here. The Studyflow Modeler reads them from there.
 
-- **Version**: v26.0803  ·  **Source**: [`studyflow/schema.linkml.yaml`](studyflow/schema.linkml.yaml)
-- **Namespace**: `https://behaverse.org/schemas/studyflow#`
-- **JSON Schema**: [`studyflow/schema.json`](studyflow/schema.json) · **Render artifact**: [`studyflow/field-definitions.json`](studyflow/field-definitions.json) · **Docs**: [`studyflow/README.md`](studyflow/README.md)
+- **Version**: each file's own, as Studyflow sets it (for instance `26.9.1`)  ·  **Source**: moddle packages copied from behaverse/studyflow-modeler (not LinkML)
+- **Namespace**: `https://w3id.org/studyflow/<name>`, one per file (for instance `https://w3id.org/studyflow/core`)
+- **Docs**: [`studyflow/README.md`](studyflow/README.md)
 
 **Related**: [Studyflow Modeler Documentation](https://behaverse.org/studyflow-modeler/docs)
 
@@ -113,6 +113,8 @@ Example:
 - Current: `dataset/context.jsonld`
 - Archived: `dataset/versions/v25.1201/context.jsonld`
 
+**studyflow** is the exception: its files carry the versions Studyflow gives them (such as `26.9.1`), and no CalVer version or snapshot is added for it. Its three LinkML releases stay under `studyflow/versions/`.
+
 ### Stability Promise
 
 Property URIs remain stable across versions. For example, `https://behaverse.org/schemas/dataset#sample_size` will always refer to the same concept, even as the schema evolves.
@@ -138,7 +140,7 @@ behaverse/schemas/                 # (main branch)
 ├── dataset/                       # (same layout as catalog)
 ├── trial/                         # multi-table; schema.json + field-definitions.json (no context.jsonld)
 ├── event/                         # schema.json + context.jsonld + field-definitions.json
-├── studyflow/                     # LinkML classes (schema.linkml.yaml)
+├── studyflow/                     # Studyflow's moddle schemas, copied from studyflow-modeler
 ├── bcsv/                          # hand-maintained schema.json + context.jsonld (not LinkML)
 ├── vocabulary/                    # SKOS: terms.yaml -> terms.jsonld (vocabulary/scripts/generate.py)
 ├── requirements-dev.txt           # generation/validation toolchain (LinkML, jsonschema, …)
