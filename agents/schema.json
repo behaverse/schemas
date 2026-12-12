@@ -47,7 +47,10 @@
         "agent_index"
       ],
       "title": "Agent",
-      "type": "object"
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
     },
     "AgentTypeEnum": {
       "description": "The kind of agent that generated the data.",
