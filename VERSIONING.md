@@ -89,7 +89,9 @@ that version in the changelog.
 ## Pinning vs. latest
 
 - **Unversioned URL** (e.g. `https://behaverse.org/schemas/bcsv/schema.json`)
-  always serves the latest release and MAY change without notice.
+  always serves the latest release and MAY change without notice. `studyflow` no longer
+  publishes a `schema.json` or a `field-definitions.json` at an unversioned URL (see
+  [Directory Structure](#directory-structure)).
 - **Versioned URL** (e.g.
   `https://behaverse.org/schemas/bcsv/versions/v26.0605/schema.json`) is
   immutable. Consumers SHOULD pin to a versioned URL for production use.
@@ -143,7 +145,9 @@ carries the version Studyflow gives it. `studyflow`'s three LinkML releases (`v2
 `v26.0730` and `v26.0803`) each took a CalVer version, a snapshot and a release tag, and stay
 under `studyflow/versions/`. Since then the family takes no CalVer version, no snapshot and
 no release tag; each new entry of its changelog is headed by its date, and each file's
-history is in Studyflow's repository. See [`studyflow/README.md`](studyflow/README.md).
+history is in Studyflow's repository. The family's unversioned `schema.json` and
+`field-definitions.json` are no longer published; the snapshots under `studyflow/versions/`
+still are. See [`studyflow/README.md`](studyflow/README.md).
 
 ## Documentation Deployment
 
