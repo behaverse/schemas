@@ -1,6 +1,6 @@
 {
   "schema": "agents",
-  "version": "26.0804",
+  "version": "26.1212",
   "namespace": "https://behaverse.org/schemas/agents",
   "description": "The agent roster of a dataset: `agents.csv` at the dataset root, one row per agent, mapping the dataset-local `agent_index` to the global `agent_id` and carrying core per-agent attributes. Referenced by every table that carries an `agent_id` (e.g., `Response` and `StudyflowLog` in the trial family).",
   "tables": [

@@ -12,7 +12,7 @@ id: https://behaverse.org/schemas/agents
 name: agents
 title: "Behaverse Agents Schema"
 description: "The agent roster of a dataset: `agents.csv` at the dataset root, one row per agent, mapping the dataset-local `agent_index` to the global `agent_id` and carrying core per-agent attributes. Referenced by every table that carries an `agent_id` (e.g., `Response` and `StudyflowLog` in the trial family)."
-version: "26.0804"
+version: "26.1212"
 license: MIT
 annotations:
   custom_columns: true

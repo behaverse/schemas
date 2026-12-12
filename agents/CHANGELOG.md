@@ -2,6 +2,18 @@
 
 All notable changes to the Behaverse Agents Schema are documented in this file.
 
+## [26.1212] - 2026-12-12
+
+### Added
+
+- **Custom columns.** `agents.csv` accepts a column a dataset adds, when its name matches
+  `^custom_[a-z][a-z0-9_]*$` (e.g., `custom_handedness`). Any other column the schema does
+  not define is still refused, and each custom column is described in the codebook of the
+  dataset card. Until this release the schema refused every such column, although the
+  `Agent` table's note said "Datasets may add custom columns"; the note now gives the rule.
+- `model_name` and `model_version` (optional strings), which name the model of an
+  artificial agent and its version.
+
 ## [26.0804] - 2026-08-04
 
 ### Added

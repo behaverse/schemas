@@ -1,6 +1,6 @@
 # Behaverse Agents Schema
 
-**Version:** v26.0804
+**Version:** v26.1212
 **Namespace:** `https://behaverse.org/schemas/agents#`
 
 ## Overview
