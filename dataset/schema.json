@@ -1138,7 +1138,7 @@
       "type": "string"
     }
   },
-  "$id": "https://behaverse.org/schemas/dataset/v26.0808/schema.json",
+  "$id": "https://behaverse.org/schemas/dataset/v26.1213/schema.json",
   "$schema": "https://json-schema.org/draft/2019-09/schema",
   "additionalProperties": true,
   "description": "A metadata record for a cognitive science or neuroscience dataset.",
@@ -1573,5 +1573,5 @@
   ],
   "title": "dataset",
   "type": "object",
-  "version": "26.0808"
+  "version": "26.1213"
 }

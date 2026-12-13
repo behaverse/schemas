@@ -5,6 +5,18 @@ All notable changes to the Dataset schema will be documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project uses [Calendar Versioning](https://calver.org/) (YY.MMDD).
 
+## [26.1213] - 2026-12-13
+
+### Added
+
+- **`Activity.instrument_id`** (optional): the id of the instrument the activity was recorded with, as the `instrument_id` columns of the trial schema's tables write it.
+- **`Activity.engine`** (optional list): the programs that presented the activity and recorded it. Each entry has `name` (required), `version` and `url`; `name` and `version` are written as `engine_name` and `engine_version` are in the trial schema's `StudyflowLog` table (the run log).
+- **`source_data`** (optional list): the data the dataset was converted from. Each entry has `name` (required), `url`, `doi`, `version`, `description` and `converter`, the list of the programs that made the conversion, each with `name` (required), `version`, `url` and `description`.
+
+### Changed
+
+- The context's `name` is pinned in the source to `common:name`, the value the context has published since release `26.0808`. The generated context gives a key one meaning, and the classes added here, which each have a `name`, would otherwise have changed it. No existing key of the context changes in this release.
+
 ## [26.0808] - 2026-08-08
 
 ### Changed
