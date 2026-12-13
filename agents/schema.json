@@ -36,6 +36,22 @@
           ],
           "title": "Language"
         },
+        "model_name": {
+          "description": "For an artificial agent, the name of the model (e.g., `gpt-4o`). Empty for a human or an animal.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Model Name"
+        },
+        "model_version": {
+          "description": "For an artificial agent, the version of the model named in `model_name` (e.g., `2024-08-06`, for the model published as `gpt-4o-2024-08-06`). Empty for a human or an animal.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Model Version"
+        },
         "sex": {
           "$ref": "#/$defs/SexEnum",
           "description": "Sex of the agent, as recorded by the study.",
@@ -47,7 +63,10 @@
         "agent_index"
       ],
       "title": "Agent",
-      "type": "object"
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
     },
     "AgentTypeEnum": {
       "description": "The kind of agent that generated the data.",
@@ -79,7 +98,7 @@
       "type": "string"
     }
   },
-  "$id": "https://behaverse.org/schemas/agents/v26.0804/schema.json",
+  "$id": "https://behaverse.org/schemas/agents/v26.1212/schema.json",
   "$schema": "https://json-schema.org/draft/2019-09/schema",
   "additionalProperties": true,
   "description": "Root container mapping the Agent table to an array of its rows.",
@@ -104,5 +123,5 @@
   },
   "title": "agents",
   "type": "object",
-  "version": "26.0804"
+  "version": "26.1212"
 }

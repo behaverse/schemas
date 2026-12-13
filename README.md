@@ -50,9 +50,9 @@ Metadata schema for describing cognitive science datasets with comprehensive cov
 **Example property reference**: `https://behaverse.org/schemas/dataset#sample_size`
 
 ### agents
-The agent roster of a dataset: `agents.csv` at the dataset root, one row per agent, mapping the dataset-local `agent_index` to the global `agent_id` and carrying core per-agent attributes (type, age, sex, language).
+The agent roster of a dataset: `agents.csv` at the dataset root, one row per agent, mapping the dataset-local `agent_index` to the global `agent_id` and carrying core per-agent attributes (type, model name and version, age, sex, language).
 
-- **Version**: v26.0804  ·  **Source**: [`agents/schema.linkml.yaml`](agents/schema.linkml.yaml)
+- **Version**: v26.1212  ·  **Source**: [`agents/schema.linkml.yaml`](agents/schema.linkml.yaml)
 - **Namespace**: `https://behaverse.org/schemas/agents#`
 - **JSON Schema**: [`agents/schema.json`](agents/schema.json) · **Render artifact**: [`agents/field-definitions.json`](agents/field-definitions.json) · **Docs**: [`agents/README.md`](agents/README.md)
 

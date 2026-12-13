@@ -32,6 +32,10 @@ SDO_NAMESPACE = "https://schema.org/"
 
 _NUMERIC_RANGES = {"integer", "float", "double", "decimal"}
 
+# The name a dataset gives a column of its own in a table of a family that opts in with the
+# schema-level annotation `custom_columns: true`. No family defines a column that matches it.
+CUSTOM_COLUMN_PATTERN = "^custom_[a-z][a-z0-9_]*$"
+
 
 def _title_case(name: str) -> str:
     """`pretty_name` -> `Pretty Name` (mirrors legacy auto-titling)."""
@@ -87,6 +91,16 @@ def postprocess_schema(schema: Dict[str, Any], sv: SchemaView) -> Dict[str, Any]
                 d = defs.get(str(ename))
                 if isinstance(d, dict):
                     d.pop("enum", None)
+
+    # (j) Custom columns: a family annotated `custom_columns: true` lets a dataset add
+    # columns of its own to any table, each named by CUSTOM_COLUMN_PATTERN. Every class
+    # keeps `additionalProperties: false`, so any other undefined column is still refused.
+    # The tree_root is the container of the tables, not a table, and is left as it is.
+    if isinstance(defs, dict) and _schema_annotation_json(sv, "custom_columns") is True:
+        for cname in sv.all_classes():
+            d = defs.get(str(cname))
+            if isinstance(d, dict) and (tree_root is None or str(cname) != str(tree_root.name)):
+                d["patternProperties"] = {CUSTOM_COLUMN_PATTERN: {}}
 
     # (f) Per-property titles on every `properties` block (top-level + $defs).
     for props in _iter_property_blocks(schema):
