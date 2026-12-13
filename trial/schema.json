@@ -1806,7 +1806,7 @@
       "type": "object"
     },
     "StimulusRoleEnum": {
-      "description": "Roles a stimulus can play within a trial. The list is not exhaustive; use a custom label when none applies.",
+      "description": "Roles a stimulus can play. The values form two groups: the roles of a stimulus in a trial of a task (`target` to `response_mapping`) and the roles of a message (`progression` to `thank_you`), which state what the message is for. A row uses one group or the other. The list is not exhaustive; use a custom label when none applies.",
       "title": "StimulusRoleEnum",
       "type": "string"
     },
