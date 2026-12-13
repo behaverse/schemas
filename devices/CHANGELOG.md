@@ -2,6 +2,22 @@
 
 All notable changes to the Behaverse Devices Schema are documented in this file.
 
+## [26.1213] - 2026-12-13
+
+### Added
+
+- `device_type` (optional): the kind of device, `phone`, `tablet`, `laptop` or `desktop`.
+  The list is open: another value is accepted.
+- `device_type_source` (optional): the provenance class of `device_type`, with the values
+  of `CalibrationSourceEnum`, as `screen_size_source` has.
+- Two values in `CalibrationSourceEnum`: `selfreport`, for a value the participant stated
+  or one derived from it, and `did_not_know`, for a participant who was asked and answered
+  that they did not know.
+- **Custom columns.** `devices.csv` accepts a column a dataset adds, when its name matches
+  `^custom_[a-z][a-z0-9_]*$` (e.g., `custom_headphones_present`). Any other column the
+  schema does not define is still refused, and each custom column is described in the
+  codebook of the dataset card.
+
 ## [26.0810] - 2026-08-10
 
 ### Added

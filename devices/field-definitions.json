@@ -1,8 +1,8 @@
 {
   "schema": "devices",
-  "version": "26.0810",
+  "version": "26.1213",
   "namespace": "https://behaverse.org/schemas/devices",
-  "description": "The device roster of a dataset: `devices.csv` at the dataset root, one row per recording device, holding device-lifetime facts — platform, display geometry, calibration and its provenance, capabilities. Referenced by the trial family's `StudyflowLog.device_id`. Run-lifetime facts (recording engine, viewing distance) stay on the run log.",
+  "description": "The device roster of a dataset: `devices.csv` at the dataset root, one row per recording device, holding device-lifetime facts — device type and platform, display geometry, calibration and its provenance, capabilities. Referenced by the trial family's `StudyflowLog.device_id`. Run-lifetime facts (recording engine, viewing distance) stay on the run log.",
   "tables": [
     {
       "name": "Device",
@@ -12,7 +12,8 @@
       "notes": [
         "A device is reused across runs, sessions, and agents; a calibration belongs to the device. Run-lifetime facts — the recording engine (`engine_name`/`engine_version`) and the viewing distance (`screen_distance`) — live on the trial family's `StudyflowLog`, not here.",
         "Physical lengths are centimetres (BIDS' `ScreenSize`/`ScreenDistance` use metres; divide by 100 to map).",
-        "Every participant-supplied value is optional, and refusal is recorded (`declined`), distinct from absence."
+        "Every participant-supplied value is optional. A refusal is recorded (`declined`), and so is an answer of not knowing (`did_not_know`); both are distinct from absence.",
+        "A dataset may add columns for facts about a device not specified here. Each is named `custom_` followed by a name that follows BDM's naming conventions (e.g., `custom_headphones_present`) and is described in the codebook of the dataset card. Any other column not specified here is an error."
       ],
       "fields": [
         {
@@ -20,6 +21,31 @@
           "type": "string",
           "requirement": "required",
           "description": "A unique identifier assigned to the device, used to link runs (`StudyflowLog.device_id`) to the device that recorded them."
+        },
+        {
+          "name": "device_type",
+          "type": "enum",
+          "requirement": "optional",
+          "description": "The kind of device.",
+          "values": [
+            {
+              "value": "phone",
+              "description": "A phone."
+            },
+            {
+              "value": "tablet",
+              "description": "A tablet."
+            },
+            {
+              "value": "laptop",
+              "description": "A laptop computer."
+            },
+            {
+              "value": "desktop",
+              "description": "A computer with a separate monitor."
+            }
+          ],
+          "values_exhaustive": false
         },
         {
           "name": "platform",
@@ -115,6 +141,39 @@
           "description": "Whether pixel squareness was verified (e.g., by asking which of several ellipses looks round). A horizontal-only calibration assumes square pixels."
         },
         {
+          "name": "device_type_source",
+          "type": "enum",
+          "requirement": "optional",
+          "description": "Provenance class of the `device_type` value.",
+          "values": [
+            {
+              "value": "auto",
+              "description": "Read automatically from the platform (e.g., EDID); plausibility-gated but unconfirmed."
+            },
+            {
+              "value": "confirmed",
+              "description": "An automatic value cross-validated by an independent estimate (e.g., the self-reported diagonal)."
+            },
+            {
+              "value": "calibrated",
+              "description": "Measured by a calibration task (e.g., the ruler task)."
+            },
+            {
+              "value": "declined",
+              "description": "The participant declined to supply or verify the value. Recorded, not left absent: \"did not answer\" is a different fact from \"no record\"."
+            },
+            {
+              "value": "selfreport",
+              "description": "Stated by the participant, or derived from a value the participant stated (e.g., `laptop`, or a screen size derived from a stated diagonal of 14 inches)."
+            },
+            {
+              "value": "did_not_know",
+              "description": "The participant was asked and answered that they did not know. The value itself is then empty."
+            }
+          ],
+          "values_exhaustive": true
+        },
+        {
           "name": "screen_size_source",
           "type": "enum",
           "requirement": "optional",
@@ -134,7 +193,15 @@
             },
             {
               "value": "declined",
-              "description": "The participant declined to supply or verify the value. Recorded, not left absent: \"did not answer\" is a different fact from \"unknown\"."
+              "description": "The participant declined to supply or verify the value. Recorded, not left absent: \"did not answer\" is a different fact from \"no record\"."
+            },
+            {
+              "value": "selfreport",
+              "description": "Stated by the participant, or derived from a value the participant stated (e.g., `laptop`, or a screen size derived from a stated diagonal of 14 inches)."
+            },
+            {
+              "value": "did_not_know",
+              "description": "The participant was asked and answered that they did not know. The value itself is then empty."
             }
           ],
           "values_exhaustive": true
@@ -159,7 +226,15 @@
             },
             {
               "value": "declined",
-              "description": "The participant declined to supply or verify the value. Recorded, not left absent: \"did not answer\" is a different fact from \"unknown\"."
+              "description": "The participant declined to supply or verify the value. Recorded, not left absent: \"did not answer\" is a different fact from \"no record\"."
+            },
+            {
+              "value": "selfreport",
+              "description": "Stated by the participant, or derived from a value the participant stated (e.g., `laptop`, or a screen size derived from a stated diagonal of 14 inches)."
+            },
+            {
+              "value": "did_not_know",
+              "description": "The participant was asked and answered that they did not know. The value itself is then empty."
             }
           ],
           "values_exhaustive": true

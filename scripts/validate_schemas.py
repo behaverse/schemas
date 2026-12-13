@@ -39,7 +39,8 @@ import jsonschema
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from families import CONTEXTS as CONTEXT_SCHEMAS, NAMES as ALL_FAMILIES, SCHEMA_JSON as SCHEMAS  # noqa: E402
+from families import (CONTEXTS as CONTEXT_SCHEMAS, CUSTOM_COLUMNS, NAMES as ALL_FAMILIES,  # noqa: E402
+                      SCHEMA_JSON as SCHEMAS)
 
 
 def _validator_cls(schema: dict):
@@ -289,12 +290,14 @@ def check_moddle_files(failures: list[str]) -> None:
 def check_custom_columns(failures: list[str]) -> None:
     """A family that opts in accepts `custom_` columns on every table, and nothing else new.
 
-    A family opts in with the schema-level annotation `custom_columns: true` in its LinkML
-    source; the generator then adds `patternProperties` beside each table's
-    `additionalProperties: false`. Three things are checked: an opted-in family carries the
-    pattern on every table, a family that did not opt in carries it on none, and no family
-    defines a column of its own under the `custom_` prefix, which is reserved for datasets.
-    The pattern's behavior is then checked on `agents`, with rows it must accept and refuse.
+    A family opts in in two places: the schema-level annotation `custom_columns: true` in its
+    LinkML source, which the generator reads to add `patternProperties` beside each table's
+    `additionalProperties: false`, and `custom_columns` on its entry in `scripts/families.py`.
+    Four things are checked: the two places agree, an opted-in family carries the pattern on
+    every table, a family that did not opt in carries it on none, and no family defines a
+    column of its own under the `custom_` prefix, which is reserved for datasets.
+    The pattern's behavior is then checked on each family that opts in, with rows it must
+    accept and refuse.
     """
     import yaml
 
@@ -306,7 +309,12 @@ def check_custom_columns(failures: list[str]) -> None:
         if not source.exists():
             continue
         doc = yaml.safe_load(source.read_text())
-        opted_in = (doc.get("annotations") or {}).get("custom_columns") is True
+        annotated = (doc.get("annotations") or {}).get("custom_columns") is True
+        opted_in = name in CUSTOM_COLUMNS
+        if annotated != opted_in:
+            failures.append(f"{name}: the source's `custom_columns` annotation is "
+                            f"{str(annotated).lower()}, but scripts/families.py declares "
+                            f"{str(opted_in).lower()}")
         roots = {c for c, d in (doc.get("classes") or {}).items() if (d or {}).get("tree_root")}
         defs = json.loads((ROOT / name / "schema.json").read_text()).get("$defs", {})
         for cls, d in defs.items():
@@ -327,22 +335,32 @@ def check_custom_columns(failures: list[str]) -> None:
                     failures.append(f"{name}: {cls}: `patternProperties` is "
                                     f"{d.get('patternProperties')!r}, not {expected!r}")
             elif "patternProperties" in d:
-                failures.append(f"{name}: {cls}: has `patternProperties`, but the family does "
-                                f"not set `custom_columns: true`")
+                failures.append(f"{name}: {cls}: has `patternProperties`, but "
+                                f"scripts/families.py does not declare `custom_columns`")
 
-    schema = json.loads((ROOT / "agents" / "schema.json").read_text())
-    validator = _validator_cls(schema)(schema)
-    base = {"agent_id": "a1", "agent_index": "agent_001"}
+    # One table and one valid row of it per family that opts in.
+    rows = {"agents": ("Agent", {"agent_id": "a1", "agent_index": "agent_001"}),
+            "devices": ("Device", {"device_id": "d1"})}
     accepted = [{"custom_handedness": "left"}, {"custom_x1_y": 3}, {"custom_note": None}]
     refused = [{"handedness": "left"}, {"agent_typ": "human"}, {"custom_Handedness": "left"},
                {"custom_": 1}, {"custom_1st": 1}, {"Custom_x": 1},
                {"custom_xY": 1}, {"custom_x-y": 1}, {"my_custom_x": 1}]
-    for extra, want in [(e, True) for e in accepted] + [(e, False) for e in refused]:
-        valid = validator.is_valid({"Agent": [{**base, **extra}]})
-        if valid != want:
-            failures.append(f"agents: a row with the column {next(iter(extra))!r} is "
-                            f"{'accepted' if valid else 'refused'}, and should be "
-                            f"{'accepted' if want else 'refused'}")
+    for name in CUSTOM_COLUMNS:
+        if name not in rows:
+            failures.append(f"{name}: opts in to custom columns, but `check_custom_columns` "
+                            f"has no row to test the pattern on")
+            continue
+        table, base = rows[name]
+        schema = json.loads((ROOT / name / "schema.json").read_text())
+        validator = _validator_cls(schema)(schema)
+        if not validator.is_valid({table: [base]}):
+            failures.append(f"{name}: the row the pattern is tested on is not valid")
+        for extra, want in [(e, True) for e in accepted] + [(e, False) for e in refused]:
+            valid = validator.is_valid({table: [{**base, **extra}]})
+            if valid != want:
+                failures.append(f"{name}: a row with the column {next(iter(extra))!r} is "
+                                f"{'accepted' if valid else 'refused'}, and should be "
+                                f"{'accepted' if want else 'refused'}")
 
 
 def main() -> int:
