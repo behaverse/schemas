@@ -565,6 +565,9 @@
       },
       "@id": "role"
     },
+    "abandon_description": {
+      "@id": "abandon_description"
+    },
     "abandon_reason": {
       "@id": "abandon_reason"
     },
@@ -584,6 +587,17 @@
     },
     "engine_version": {
       "@id": "engine_version"
+    },
+    "run_seed": {
+      "@id": "run_seed"
+    },
+    "run_seed_source": {
+      "@context": {
+        "text": "skos:notation",
+        "description": "skos:prefLabel",
+        "meaning": "@id"
+      },
+      "@id": "run_seed_source"
     },
     "screen_distance": {
       "@type": "xsd:float",
@@ -613,6 +627,9 @@
     "start_datetime": {
       "@type": "xsd:dateTime",
       "@id": "start_datetime"
+    },
+    "study_id": {
+      "@id": "study_id"
     },
     "y_sign": {
       "@type": "xsd:integer",

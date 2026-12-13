@@ -2,6 +2,41 @@
 
 All notable changes to the trial schema are documented here. CalVer `vYY.MMDD`.
 
+## [26.1213] - 2026-12-13
+
+### Added
+
+- **Four optional columns in `StudyflowLog`** (the run log):
+  - `study_id`: the `id` of the study in its studyflow file, written unchanged.
+  - `run_seed`: the seed the run used, an integer or a string.
+  - `run_seed_source`: who chose the seed's value, `study`, `instrument` or `random`. The
+    list is closed.
+  - `abandon_description`: the specific cause of an abandonment, in the program's own
+    words (e.g., `audio: required, but the sound is muted`).
+- **A list of values for `abandon_reason`**: `withdrew`, `timed_out`, `interrupted`,
+  `technical_failure` and `requirement_not_met`. The list is open and the column still
+  accepts any text, so a value in existing data (`timeout`) stays valid.
+- **`StimulusRoleEnum`**: `response_mapping`, a stimulus showing which input gives which
+  response, and the 26 roles of a message (`progression` to `thank_you`), which state what
+  a message of the instructions is for. The enum's description names the two groups.
+- **`ScreenDistanceMethodEnum`**: `selfreport`, for a distance the participant stated or
+  one derived from it, and `did_not_know`, for a participant who was asked and answered
+  that they did not know.
+- **`InputInterfaceTypeEnum`**: `physical-keyboard`, for an answer on the keys of a
+  physical keyboard with nothing displayed on the screen to answer on. `keyboard` keeps
+  its meaning, a keyboard displayed on the screen.
+
+### Changed
+
+- **`engine_version`** is the release of the engine, the program that produced the run,
+  as the program publishes it (`26.10.1`), and nothing else. It was described as free-form, with the example
+  `1.4.0 (godot 4.7-stable)`. Values in existing data stay valid.
+- **A run the program refuses before any content is shown** is recorded as `abandoned`,
+  with an empty `start_datetime`. The description of `abandoned` in `RunStatusEnum` says
+  that a run may be abandoned before any content is shown, and the note of `StudyflowLog`
+  on runs with no rows in the other tables names such a run and its empty
+  `start_datetime`.
+
 ## [26.0811] - 2026-08-11
 
 ### Added

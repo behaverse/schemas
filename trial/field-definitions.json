@@ -1,6 +1,6 @@
 {
   "schema": "trial",
-  "version": "26.0811",
+  "version": "26.1213",
   "namespace": "https://behaverse.org/schemas/trial",
   "description": "Tidy tables describing trial-level behavioral data for cognitive tests and questionnaires, derived from raw events. The component, parameter, and score tables are keyed by their natural keys and carry no surrogate primary key.",
   "tables": [
@@ -12,7 +12,7 @@
       "description": "The run log: one row per activity run — a single execution of one activity by one agent, with restarts counted as separate runs. Shipped as `studyflow_log.csv` in the agent's folder. This is the *realized* record of what an agent actually did; it is not the study-level plan (the BPMN studyflow diagram authored in the `studyflow` schema family), which describes what was designed to happen.",
       "notes": [
         "This table is what makes an activity run addressable: every other trial table carries its `runtime_id`, so files can be concatenated across agents, sessions, and attempts without losing scope.",
-        "A run that was started and abandoned before any trial finished produces no rows in the other tables; its row here is the only record that it happened.",
+        "A run that was started and abandoned before any trial finished produces no rows in the other tables; its row here is the only record that it happened. The same holds for a run the program refused before any content was shown: its `status` is `abandoned` and its `start_datetime` is empty.",
         "Selecting the last complete attempt is a filter plus a join: keep rows with `status` = `completed`, take the largest `attempt` per (`agent_id`, `instrument_id`), then join `Response` on `runtime_id`.",
         "The same run is identified in the event layer by `bdm:runtime_id`, so events and trials join directly."
       ],
@@ -26,6 +26,15 @@
           "requirement": "required",
           "description": "Primary key: a dataset-wide unique identifier for this activity run. A UUID is recommended so that runs stay distinguishable when datasets are pooled. Equals the event layer's `bdm:runtime_id` for the same run.",
           "range": "unique across the whole dataset"
+        },
+        {
+          "categories": [
+            "Context"
+          ],
+          "name": "study_id",
+          "type": "string",
+          "requirement": "optional",
+          "description": "The identifier the study's design gives it: the `id` of the study in its studyflow file, written unchanged."
         },
         {
           "categories": [
@@ -119,6 +128,39 @@
         },
         {
           "categories": [
+            "Context"
+          ],
+          "name": "run_seed",
+          "type": "integer | string",
+          "requirement": "optional",
+          "description": "The seed the run used. Empty when the run used no seed."
+        },
+        {
+          "categories": [
+            "Context"
+          ],
+          "name": "run_seed_source",
+          "type": "enum",
+          "requirement": "optional",
+          "description": "Who chose the value of `run_seed`. A seed derived from another one (e.g., one seed for the session, from which each run's seed is computed) is labeled by where the first one came from. Empty when `run_seed` is empty.",
+          "values": [
+            {
+              "value": "study",
+              "description": "The study set it for this run."
+            },
+            {
+              "value": "instrument",
+              "description": "The instrument fixes it, so every run of that instrument uses it."
+            },
+            {
+              "value": "random",
+              "description": "The program drew it when the run, or its session, started."
+            }
+          ],
+          "values_exhaustive": true
+        },
+        {
+          "categories": [
             "Evaluation"
           ],
           "name": "status",
@@ -140,7 +182,7 @@
             },
             {
               "value": "abandoned",
-              "description": "The run ended without completion (`bdm:abandoned`); see `abandon_reason`."
+              "description": "The run ended without completion (`bdm:abandoned`); see `abandon_reason`. A run may be abandoned before any content is shown, when the program refuses it."
             }
           ],
           "values_exhaustive": true
@@ -152,7 +194,39 @@
           "name": "abandon_reason",
           "type": "string",
           "requirement": "optional",
-          "description": "Why the run ended without completion, when known (e.g. `timeout`, `withdrew`, `technical_failure`). Mirrors the event layer's `bdm:abandon_reason`. Empty unless `status` is `abandoned`."
+          "description": "Why the run ended without completion, when known. Mirrors the event layer's `bdm:abandon_reason`. Empty unless `status` is `abandoned`.",
+          "values": [
+            {
+              "value": "withdrew",
+              "description": "The agent chose to stop, using the program's own way to do so (a quit button, declining to continue)."
+            },
+            {
+              "value": "timed_out",
+              "description": "A time limit on the run expired."
+            },
+            {
+              "value": "interrupted",
+              "description": "The run was stopped from outside the program (the window was closed, the device went to sleep, the connection was lost). The program cannot say why."
+            },
+            {
+              "value": "technical_failure",
+              "description": "The program failed (a crash, an error, a file that did not load)."
+            },
+            {
+              "value": "requirement_not_met",
+              "description": "The program stopped or refused the run because the device or its settings did not meet what the instrument requires (no sound, no usable input, a screen too small)."
+            }
+          ],
+          "values_exhaustive": false
+        },
+        {
+          "categories": [
+            "Context"
+          ],
+          "name": "abandon_description",
+          "type": "string",
+          "requirement": "optional",
+          "description": "The specific cause of the abandonment, in the program's own words (e.g., `audio: required, but the sound is muted`). Empty unless `status` is `abandoned`."
         },
         {
           "categories": [
@@ -197,7 +271,7 @@
           "name": "engine_version",
           "type": "string",
           "requirement": "optional",
-          "description": "Version of the recording engine, free-form (e.g., `1.4.0 (godot 4.7-stable)`)."
+          "description": "The release of the engine, the program that produced this run, written exactly as the program publishes it (e.g., `26.10.1`), and nothing else. No format is set for the version. A build that is not a published release writes the version it gives itself."
         },
         {
           "categories": [
@@ -250,6 +324,14 @@
             {
               "value": "declined",
               "description": "The participant declined the measurement. Recorded, not left absent."
+            },
+            {
+              "value": "selfreport",
+              "description": "Stated by the participant, or derived from a distance the participant stated (e.g., 65 cm taken as the middle of a stated range of 60 to 70 cm)."
+            },
+            {
+              "value": "did_not_know",
+              "description": "The participant was asked and answered that they did not know. The value itself is then empty."
             }
           ],
           "values_exhaustive": false
@@ -487,7 +569,7 @@
             },
             {
               "value": "abandoned",
-              "description": "The run ended without completion (`bdm:abandoned`); see `abandon_reason`."
+              "description": "The run ended without completion (`bdm:abandoned`); see `abandon_reason`. A run may be abandoned before any content is shown, when the program refuses it."
             }
           ],
           "values_exhaustive": true,
@@ -948,6 +1030,114 @@
             {
               "value": "probe",
               "description": "A stimulus indicating which stimulus to respond about."
+            },
+            {
+              "value": "response_mapping",
+              "description": "A stimulus showing which input gives which response (e.g., a reminder of the keys, shown during a trial)."
+            },
+            {
+              "value": "progression",
+              "description": "A message that informs the agent where they stand in a series of activities. It may for instance say how many parts there are, which part comes next, and how long it will take."
+            },
+            {
+              "value": "introduction",
+              "description": "A message that opens the task's instructions and provides some general, contextual information (rather than explaining specific elements of the task at hand)."
+            },
+            {
+              "value": "lore",
+              "description": "A message that frames the task in a fictitious, imaginary environment. For consistent storytelling, multiple `lore` messages may appear throughout the instructions."
+            },
+            {
+              "value": "job",
+              "description": "A message that says what the agent is asked to do, in one short sentence. The same sentence serves as the task's title."
+            },
+            {
+              "value": "trial_start_condition",
+              "description": "A message that names an action the agent must perform before a trial proceeds, such as grabbing or holding an object. The trial is on hold until the agent performs it."
+            },
+            {
+              "value": "stimulus",
+              "description": "A message that says what the agent will see or hear in a trial, where, and in what order."
+            },
+            {
+              "value": "generative_model",
+              "description": "A message that states a rule behind what the agent sees or obtains in the task, which the agent needs to know or learn."
+            },
+            {
+              "value": "your_job",
+              "description": "A message that says what the agent must do with the stimuli on each trial, in greater detail than the `job` message, typically referring to elements explained earlier (e.g., `stimulus`)."
+            },
+            {
+              "value": "response",
+              "description": "A message that informs the agent how to respond on a given trial, including how to concretely input their responses."
+            },
+            {
+              "value": "outcome",
+              "description": "A message that says what happens in the task after a response (or response time out). These concern changes in the state of the task—they are not about the rewards given to the agent (e.g., coins), nor are they messages to directly inform the agent about their performance (e.g., correct vs incorrect feedback). These distinctions are not always trivial because in some instances outcomes may also provide information about performance and may be rewarding."
+            },
+            {
+              "value": "example",
+              "description": "A message that illustrates what another message states in more general terms. Instructions may show multiple examples, and these may cover different aspects of the task."
+            },
+            {
+              "value": "purpose",
+              "description": "A message that says what the coming block of trials is for."
+            },
+            {
+              "value": "objective",
+              "description": "A message that says what the agent should aim for, such as speed, accuracy, or a balance of the two."
+            },
+            {
+              "value": "constraint",
+              "description": "A message that states a rule the agent must follow while doing the task."
+            },
+            {
+              "value": "adaptation",
+              "description": "A message that informs the agent how the parameters of the task adjust to their performance."
+            },
+            {
+              "value": "feedback",
+              "description": "A message that says whether the agent will be told after each response how they did, and in what form."
+            },
+            {
+              "value": "reward",
+              "description": "A message that says what the agent earns for their performance, such as coins, points, or money, and what it is worth. How a score is computed from the responses is `scoring`."
+            },
+            {
+              "value": "scoring",
+              "description": "A message that explains how the agent's score is computed from their responses."
+            },
+            {
+              "value": "strategy",
+              "description": "A message that advises the agent on how to do a task."
+            },
+            {
+              "value": "preparation",
+              "description": "A message that says how the agent gets ready for the activity as a whole. It is presented before a block of trials or between the instructions and the trials."
+            },
+            {
+              "value": "termination_rule",
+              "description": "A message that explains how the block or the activity ends (e.g., total number of trials, total duration)."
+            },
+            {
+              "value": "get_ready",
+              "description": "A message that informs the agent that the block of trials will start."
+            },
+            {
+              "value": "completion",
+              "description": "A message that says that the block is over."
+            },
+            {
+              "value": "score",
+              "description": "A message that informs the agent about their performance on the block, typically in the terms of the instructed objective (e.g., their accuracy when the objective is to be accurate, the coins they collected when the objective is to collect coins)."
+            },
+            {
+              "value": "pause",
+              "description": "A message that says that a break may, should or must be taken, and how the task will resume after that."
+            },
+            {
+              "value": "thank_you",
+              "description": "A message that marks the end of an activity and thanks the agent."
             }
           ],
           "values_exhaustive": false
@@ -1074,7 +1264,11 @@
           "values": [
             {
               "value": "keyboard",
-              "description": "A keyboard is displayed on the screen."
+              "description": "A keyboard is displayed on the screen. An answer on the keys of a physical keyboard is `physical-keyboard`."
+            },
+            {
+              "value": "physical-keyboard",
+              "description": "The agent answers on the keys of a physical keyboard, and nothing is displayed on the screen to answer on."
             },
             {
               "value": "buttons",
@@ -1826,6 +2020,114 @@
             {
               "value": "probe",
               "description": "A stimulus indicating which stimulus to respond about."
+            },
+            {
+              "value": "response_mapping",
+              "description": "A stimulus showing which input gives which response (e.g., a reminder of the keys, shown during a trial)."
+            },
+            {
+              "value": "progression",
+              "description": "A message that informs the agent where they stand in a series of activities. It may for instance say how many parts there are, which part comes next, and how long it will take."
+            },
+            {
+              "value": "introduction",
+              "description": "A message that opens the task's instructions and provides some general, contextual information (rather than explaining specific elements of the task at hand)."
+            },
+            {
+              "value": "lore",
+              "description": "A message that frames the task in a fictitious, imaginary environment. For consistent storytelling, multiple `lore` messages may appear throughout the instructions."
+            },
+            {
+              "value": "job",
+              "description": "A message that says what the agent is asked to do, in one short sentence. The same sentence serves as the task's title."
+            },
+            {
+              "value": "trial_start_condition",
+              "description": "A message that names an action the agent must perform before a trial proceeds, such as grabbing or holding an object. The trial is on hold until the agent performs it."
+            },
+            {
+              "value": "stimulus",
+              "description": "A message that says what the agent will see or hear in a trial, where, and in what order."
+            },
+            {
+              "value": "generative_model",
+              "description": "A message that states a rule behind what the agent sees or obtains in the task, which the agent needs to know or learn."
+            },
+            {
+              "value": "your_job",
+              "description": "A message that says what the agent must do with the stimuli on each trial, in greater detail than the `job` message, typically referring to elements explained earlier (e.g., `stimulus`)."
+            },
+            {
+              "value": "response",
+              "description": "A message that informs the agent how to respond on a given trial, including how to concretely input their responses."
+            },
+            {
+              "value": "outcome",
+              "description": "A message that says what happens in the task after a response (or response time out). These concern changes in the state of the task—they are not about the rewards given to the agent (e.g., coins), nor are they messages to directly inform the agent about their performance (e.g., correct vs incorrect feedback). These distinctions are not always trivial because in some instances outcomes may also provide information about performance and may be rewarding."
+            },
+            {
+              "value": "example",
+              "description": "A message that illustrates what another message states in more general terms. Instructions may show multiple examples, and these may cover different aspects of the task."
+            },
+            {
+              "value": "purpose",
+              "description": "A message that says what the coming block of trials is for."
+            },
+            {
+              "value": "objective",
+              "description": "A message that says what the agent should aim for, such as speed, accuracy, or a balance of the two."
+            },
+            {
+              "value": "constraint",
+              "description": "A message that states a rule the agent must follow while doing the task."
+            },
+            {
+              "value": "adaptation",
+              "description": "A message that informs the agent how the parameters of the task adjust to their performance."
+            },
+            {
+              "value": "feedback",
+              "description": "A message that says whether the agent will be told after each response how they did, and in what form."
+            },
+            {
+              "value": "reward",
+              "description": "A message that says what the agent earns for their performance, such as coins, points, or money, and what it is worth. How a score is computed from the responses is `scoring`."
+            },
+            {
+              "value": "scoring",
+              "description": "A message that explains how the agent's score is computed from their responses."
+            },
+            {
+              "value": "strategy",
+              "description": "A message that advises the agent on how to do a task."
+            },
+            {
+              "value": "preparation",
+              "description": "A message that says how the agent gets ready for the activity as a whole. It is presented before a block of trials or between the instructions and the trials."
+            },
+            {
+              "value": "termination_rule",
+              "description": "A message that explains how the block or the activity ends (e.g., total number of trials, total duration)."
+            },
+            {
+              "value": "get_ready",
+              "description": "A message that informs the agent that the block of trials will start."
+            },
+            {
+              "value": "completion",
+              "description": "A message that says that the block is over."
+            },
+            {
+              "value": "score",
+              "description": "A message that informs the agent about their performance on the block, typically in the terms of the instructed objective (e.g., their accuracy when the objective is to be accurate, the coins they collected when the objective is to collect coins)."
+            },
+            {
+              "value": "pause",
+              "description": "A message that says that a break may, should or must be taken, and how the task will resume after that."
+            },
+            {
+              "value": "thank_you",
+              "description": "A message that marks the end of an activity and thanks the agent."
             }
           ],
           "values_exhaustive": false
