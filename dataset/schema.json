@@ -59,6 +59,25 @@
           ],
           "title": "Duration"
         },
+        "engine": {
+          "description": "The programs that presented the activity and recorded it. Each entry has `name`, `version` and `url`.",
+          "items": {
+            "$ref": "#/$defs/Engine"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "title": "Engine"
+        },
+        "instrument_id": {
+          "description": "The id of the instrument the activity was recorded with, as the `instrument_id` columns of the trial schema's tables write it.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Instrument Id"
+        },
         "measurements": {
           "description": "List of measurement techniques collected during this activity (reference by technique name)",
           "items": {
@@ -186,6 +205,46 @@
       ],
       "title": "CitationType",
       "type": "string"
+    },
+    "Converter": {
+      "additionalProperties": false,
+      "description": "A program that converted source data into a dataset.",
+      "properties": {
+        "description": {
+          "description": "What the converter does.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Description"
+        },
+        "name": {
+          "description": "The name of the converter.",
+          "type": "string",
+          "title": "Name"
+        },
+        "url": {
+          "description": "A link to the converter (e.g., its repository).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Url"
+        },
+        "version": {
+          "description": "The version of the converter that was used.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Version"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "Converter",
+      "type": "object"
     },
     "Dataset": {
       "additionalProperties": false,
@@ -545,6 +604,17 @@
           "description": "HF size bucket.",
           "title": "Size Category"
         },
+        "source_data": {
+          "description": "The data this dataset was converted from. Each entry names one source and the converters that made this dataset from it.",
+          "items": {
+            "$ref": "#/$defs/SourceData"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "title": "Source Data"
+        },
         "spatial_coverage": {
           "description": "Geographic location/region",
           "type": [
@@ -603,6 +673,38 @@
         "sample_size"
       ],
       "title": "Dataset",
+      "type": "object"
+    },
+    "Engine": {
+      "additionalProperties": false,
+      "description": "A program that presented an activity and recorded it (e.g., a task program or a questionnaire platform).",
+      "properties": {
+        "name": {
+          "description": "The name of the program, as `engine_name` in the trial schema's `StudyflowLog` table (the run log) writes it.",
+          "type": "string",
+          "title": "Name"
+        },
+        "url": {
+          "description": "A link to the program (e.g., its repository or its page).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Url"
+        },
+        "version": {
+          "description": "The version of the program, as `engine_version` in the trial schema's `StudyflowLog` table (the run log) writes it.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Version"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "Engine",
       "type": "object"
     },
     "EthicalApproval": {
@@ -964,6 +1066,66 @@
       "title": "SizeCategory",
       "type": "string"
     },
+    "SourceData": {
+      "additionalProperties": false,
+      "description": "Data a dataset was converted from, with the converters that made the dataset from them.",
+      "properties": {
+        "converter": {
+          "description": "The programs that converted the source data into this dataset. Each entry has `name`, `version`, `url` and `description`.",
+          "items": {
+            "$ref": "#/$defs/Converter"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "title": "Converter"
+        },
+        "description": {
+          "description": "What the source data are.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Description"
+        },
+        "doi": {
+          "description": "DOI of the source data.",
+          "pattern": "^10\\.\\d{4,}/[-._;()/:A-Za-z0-9]+$",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Doi"
+        },
+        "name": {
+          "description": "The name of the source data.",
+          "type": "string",
+          "title": "Name"
+        },
+        "url": {
+          "description": "Where the source data are found.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Url"
+        },
+        "version": {
+          "description": "The version of the source data that was converted.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Version"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "SourceData",
+      "type": "object"
+    },
     "StudyDesignType": {
       "description": "Study design category.",
       "enum": [
@@ -976,7 +1138,7 @@
       "type": "string"
     }
   },
-  "$id": "https://behaverse.org/schemas/dataset/v26.0808/schema.json",
+  "$id": "https://behaverse.org/schemas/dataset/v26.1213/schema.json",
   "$schema": "https://json-schema.org/draft/2019-09/schema",
   "additionalProperties": true,
   "description": "A metadata record for a cognitive science or neuroscience dataset.",
@@ -1341,6 +1503,17 @@
       "description": "HF size bucket.",
       "title": "Size Category"
     },
+    "source_data": {
+      "description": "The data this dataset was converted from. Each entry names one source and the converters that made this dataset from it.",
+      "items": {
+        "$ref": "#/$defs/SourceData"
+      },
+      "type": [
+        "array",
+        "null"
+      ],
+      "title": "Source Data"
+    },
     "spatial_coverage": {
       "description": "Geographic location/region",
       "type": [
@@ -1400,5 +1573,5 @@
   ],
   "title": "dataset",
   "type": "object",
-  "version": "26.0808"
+  "version": "26.1213"
 }

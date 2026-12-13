@@ -31,6 +31,14 @@
       "@type": "xsd:float",
       "@id": "duration"
     },
+    "engine": {
+      "@type": "@id",
+      "@id": "engine",
+      "@container": "@set"
+    },
+    "instrument_id": {
+      "@id": "instrument_id"
+    },
     "measurements": {
       "@id": "measurements",
       "@container": "@set"
@@ -66,6 +74,12 @@
     "url": {
       "@type": "xsd:anyURI",
       "@id": "schema:url"
+    },
+    "description": {
+      "@id": "schema:description"
+    },
+    "version": {
+      "@id": "schema:version"
     },
     "access_conditions": {
       "@type": "@id",
@@ -147,9 +161,6 @@
     "date_published": {
       "@type": "xsd:date",
       "@id": "schema:datePublished"
-    },
-    "description": {
-      "@id": "schema:description"
     },
     "download_url": {
       "@type": "xsd:anyURI",
@@ -235,6 +246,11 @@
       },
       "@id": "hf:size_categories"
     },
+    "source_data": {
+      "@type": "@id",
+      "@id": "dataset:source_data",
+      "@container": "@set"
+    },
     "spatial_coverage": {
       "@id": "schema:spatialCoverage"
     },
@@ -252,9 +268,6 @@
     },
     "temporal_coverage": {
       "@id": "schema:temporalCoverage"
-    },
-    "version": {
-      "@id": "schema:version"
     },
     "institution": {
       "@id": "institution"
@@ -348,6 +361,11 @@
       "@type": "xsd:integer",
       "@id": "other"
     },
+    "converter": {
+      "@type": "@id",
+      "@id": "converter",
+      "@container": "@set"
+    },
     "AccessConditions": {
       "@id": "AccessConditions"
     },
@@ -357,8 +375,14 @@
     "Citation": {
       "@id": "Citation"
     },
+    "Converter": {
+      "@id": "Converter"
+    },
     "Dataset": {
       "@id": "schema:Dataset"
+    },
+    "Engine": {
+      "@id": "Engine"
     },
     "EthicalApproval": {
       "@id": "EthicalApproval"
@@ -371,6 +395,9 @@
     },
     "SexDistribution": {
       "@id": "SexDistribution"
+    },
+    "SourceData": {
+      "@id": "SourceData"
     },
     "schema": "https://schema.org/",
     "dc:description": {

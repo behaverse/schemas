@@ -1,6 +1,6 @@
 # Behaverse Dataset Schema (WIP)
 
-**Version:** v26.0703  
+**Version:** v26.1213  
 **Namespace:** `https://behaverse.org/schemas/dataset#`  
 **JSON-LD type:** `schema:Dataset` (set `@type` in the document for schema.org / Google Dataset Search discoverability)
 
@@ -35,6 +35,7 @@ The schema organizes fields into logical groups:
 - **Activities & Paradigms**: Cognitive tasks, experimental procedures
 - **Study Design**: Methodology, conditions, variables
 - **Data Files & Distribution**: Formats, access, downloads
+- **Provenance**: The data the dataset was converted from, and their converters
 - **Ethics**: IRB approval, data quality
 - **HuggingFace-Specific**: ML dataset metadata
 
@@ -300,7 +301,7 @@ This schema and documentation were developed with the assistance of AI tools (Gi
 
 ---
 
-**Version**: v26.0703  
+**Version**: v26.1213  
 **License**: CC-BY-4.0  
 **Maintainer**: Behaverse Project  
 **Repository**: https://github.com/behaverse/schemas

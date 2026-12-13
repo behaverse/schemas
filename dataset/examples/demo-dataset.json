@@ -101,7 +101,15 @@
       "duration": 6,
       "conditions": ["congruent", "incongruent", "neutral"],
       "measures": ["BOLD signal", "reaction_time", "accuracy"],
-      "constructs": ["executive_function", "attention", "response_inhibition"]
+      "constructs": ["executive_function", "attention", "response_inhibition"],
+      "instrument_id": "DEMO_STROOP_01",
+      "engine": [
+        {
+          "name": "demo-task-program",
+          "version": "1.4.0",
+          "url": "https://example.org/software/demo-task-program"
+        }
+      ]
     }
   ],
   "study_design_type": "cross-sectional",
@@ -109,6 +117,23 @@
   "session_description": "Single session with fMRI and behavioral tasks",
   "data_formats": ["NIfTI", "TSV", "JSON"],
   "download_url": "https://example.org/downloads/demo-dataset.zip",
+  "source_data": [
+    {
+      "name": "Demo dataset, original recordings",
+      "url": "https://example.org/datasets/demo-dataset-original",
+      "doi": "10.1234/example.2023",
+      "version": "1.0.0",
+      "description": "The files as the task program and the scanner wrote them.",
+      "converter": [
+        {
+          "name": "demo-converter",
+          "version": "0.3.1",
+          "url": "https://example.org/software/demo-converter",
+          "description": "Converts the task program's logs to this dataset's tables."
+        }
+      ]
+    }
+  ],
   "ethical_approval": {
     "obtained": true,
     "institution": "Institution IRB",
