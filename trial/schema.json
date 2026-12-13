@@ -356,7 +356,7 @@
               "type": "integer"
             }
           ],
-          "description": "Primary key of the `Option` table. References to this identifier in other tables are thus named `option_id`.",
+          "description": "Primary key of the `Option` table. References to this identifier in other tables are thus named `option_id`. In the `Response` table, `option_id` is not this key: it names the options offered.",
           "title": "Option Id"
         },
         "panel_id": {
@@ -649,7 +649,7 @@
           "title": "Accuracy"
         },
         "activity_index": {
-          "description": "When agents complete multiple activities (e.g., a cognitive test followed by a questionnaire), this variable indicates the order of each activity (i.e., the first activity completed by the agent has `activity_index` = 1, the second activity has `activity_index` = 2; even if the second activity is an exact repetition of the first one).",
+          "description": "The 1-based order of this activity within the session. When agents complete multiple activities in a session (e.g., a cognitive test followed by a questionnaire), the first activity of the session has `activity_index` = 1 and the second has `activity_index` = 2, even if the second activity is an exact repetition of the first one.",
           "type": [
             "integer",
             "null"
@@ -712,7 +712,7 @@
           "title": "Attempt"
         },
         "block_index": {
-          "description": "Refers to the order in which this block has been experienced by the agent. When there are multiple blocks, this variable indicates the order of each block (i.e., the first block completed by the agent has `block_index=1`, the second block has `block_index=2`, even if the second block is an exact repetition of the first one).",
+          "description": "Refers to the order in which this block started within the run. Every block that starts in the run is counted from 1, of any `block_type`, in the order the blocks start (i.e., the first block that starts has `block_index=1`, the second has `block_index=2`). A replayed block is a new block: it takes the next number and keeps its `block_name`.",
           "type": "integer",
           "title": "Block Index"
         },
@@ -738,7 +738,7 @@
           "title": "Correct"
         },
         "decided_by": {
-          "description": "Who chose this response's action: `self` (the row's own agent—the default), `task` (an instructed/forced trial: the task dictated the action), or the `agent_id` of another agent whose earlier or concurrent choice this row replays/observes (`other_agent` when that agent's identity is unknown).",
+          "description": "Who chose this response's action: `self` (the row's own agent—the default), `task` (an instructed/forced trial: the task dictated the action), or the `agent_id` of another agent whose earlier or concurrent choice this row replays/observes (`other_agent` when that agent's identity is unknown). When another agent answers the trial in this agent's place (e.g., a language model), the row stays this agent's and `decided_by` holds the `agent_id` of the agent that answered.",
           "type": [
             "string",
             "null"
@@ -759,7 +759,7 @@
           "title": "Evaluation Label"
         },
         "executed_by": {
-          "description": "Who physically performed the action: `self` (the row's own agent pressed/clicked—the default), `task` (the task executed it while the agent observed), or the `agent_id` of another agent who executed it on the deciding agent's behalf (`other_agent` when unknown).",
+          "description": "Who physically performed the action: `self` (the row's own agent pressed/clicked—the default), `task` (the task executed it while the agent observed), or the `agent_id` of another agent who executed it on the deciding agent's behalf (`other_agent` when unknown). When another agent answers the trial in this agent's place, `executed_by` holds that agent's `agent_id`, as `decided_by` does.",
           "type": [
             "string",
             "null"
@@ -890,7 +890,7 @@
               "type": "null"
             }
           ],
-          "description": "Is a unique identifier for the option (set or generator) used on a given trial.",
+          "description": "Names the options (set or generator) offered on a given trial: the same value whenever the same options are offered again (e.g., `agreement_5`).",
           "title": "Option Id"
         },
         "option_source": {
@@ -907,7 +907,7 @@
           "title": "Option Source Type"
         },
         "outcome_description": {
-          "description": "Describes the observable consequences of the agent's response (e.g., \"the opened box is empty\").",
+          "description": "Describes the observable consequences of the agent's response (e.g., \"the opened box is empty\"). A consequence the agent could not observe is not recorded here; the value counted, shown or not, goes in `score`.",
           "type": [
             "string",
             "null"
@@ -915,7 +915,7 @@
           "title": "Outcome Description"
         },
         "outcome_numeric": {
-          "description": "A numeric value describing the observable consequences of the agent's response (e.g., +3 points).",
+          "description": "A numeric value describing the observable consequences of the agent's response (e.g., +3 points). A consequence the agent could not observe is not recorded here; the value counted, shown or not, goes in `score`.",
           "type": [
             "number",
             "null"
@@ -1051,7 +1051,7 @@
           "title": "Session Index"
         },
         "session_uuid": {
-          "description": "A globally unique identifier (UUID) for the session, assigned by the recording engine when the session starts. Unlike `session_index` (a per-agent ordinal), `session_uuid` identifies the session across datasets and systems; it is the value event streams refer to when scoping events to a session.",
+          "description": "A globally unique identifier (UUID) for the session, assigned once by whatever starts the session: the study runner when there is one, otherwise the recording program. Every program that records during the session writes it unchanged. Unlike `session_index` (a per-agent ordinal), `session_uuid` identifies the session across datasets and systems; it is the value event streams refer to when scoping events to a session.",
           "type": [
             "string",
             "null"
@@ -1111,7 +1111,7 @@
           "title": "Stimulus Index In Source"
         },
         "stimulus_onset": {
-          "description": "Duration between the start of the trial and the appearance of the stimulus, in seconds.",
+          "description": "Duration between the start of the trial and the appearance of the stimulus, in seconds. When the trial has several stimuli, it runs to the appearance of the first of them; each stimulus keeps its own `onset` and `duration` in the `Stimulus` table.",
           "type": [
             "number",
             "null"
@@ -1197,7 +1197,7 @@
           "title": "Subtrial Count"
         },
         "task_index": {
-          "description": "When `multitask_type` is not empty, `task_index` refers to each of the individual tasks. For example, for auditory-visual dual N-back, `task_index=1` is the auditory task and `task_index=2` is the visual task.",
+          "description": "When `multitask_type` is not empty, `task_index` refers to each of the individual tasks. For example, for auditory-visual dual N-back, `task_index=1` is the auditory task and `task_index=2` is the visual task. On a row in which the agent reads messages (an instruction screen, a re-opening of the game rules, a hint), `task_index` is 0: the row belongs to none of the tasks. Such rows have a `trial_index` counter of their own, from 1 in each run, and an empty `multitask_type`.",
           "type": [
             "integer",
             "null"
@@ -1242,7 +1242,7 @@
               "type": "integer"
             }
           ],
-          "description": "Sequential identifier representing number of times transformation rule to the events occurred. It increases with each re-computation of the trial based on updated or newly received events.",
+          "description": "The 1-based number of the trial within its run, and within its task when several tasks are done at once (see `task_index`). The count runs through the whole run and does not start again with a new block. Rows in which the agent reads messages (`task_index` 0) are counted separately, from 1.",
           "title": "Trial Index"
         },
         "trial_seed": {
@@ -1587,7 +1587,7 @@
               "type": "integer"
             }
           ],
-          "description": "Primary key of the `Stimulus` table. References to this identifier in other tables are thus named `stimulus_id`.",
+          "description": "Primary key of the `Stimulus` table: one row is one time a stimulus was shown in a trial. The `StimulusComponent` and `Input` tables refer to this identifier as `stimulus_id`. In the `Response` and `Subtrial` tables, `stimulus_id` is not this key: it names the stimulus presented, which is this table's `object_id`.",
           "title": "Stimulus Id"
         },
         "trial_index": {

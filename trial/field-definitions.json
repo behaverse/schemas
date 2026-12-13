@@ -470,10 +470,10 @@
           "name": "session_uuid",
           "type": "string",
           "requirement": "optional",
-          "description": "A globally unique identifier (UUID) for the session, assigned by the recording engine when the session starts. Unlike `session_index` (a per-agent ordinal), `session_uuid` identifies the session across datasets and systems; it is the value event streams refer to when scoping events to a session.",
+          "description": "A globally unique identifier (UUID) for the session, assigned once by whatever starts the session: the study runner when there is one, otherwise the recording program. Every program that records during the session writes it unchanged. Unlike `session_index` (a per-agent ordinal), `session_uuid` identifies the session across datasets and systems; it is the value event streams refer to when scoping events to a session.",
           "range": "UUID string (RFC 9562), e.g. `018f3a2b-5c6d-7e8f-9a0b-1c2d3e4f5a6b`",
           "notes": [
-            "Optional: datasets recorded before this field existed have no value to backfill. New recording engines should always populate it."
+            "Optional: datasets recorded before this field existed have no value to backfill. New recording programs should always populate it."
           ]
         },
         {
@@ -483,8 +483,8 @@
           "name": "activity_index",
           "type": "index",
           "requirement": "optional",
-          "description": "When agents complete multiple activities (e.g., a cognitive test followed by a questionnaire), this variable indicates the order of each activity (i.e., the first activity completed by the agent has `activity_index` = 1, the second activity has `activity_index` = 2; even if the second activity is an exact repetition of the first one).",
-          "range": "1-based index of activity within the agent-level data",
+          "description": "The 1-based order of this activity within the session. When agents complete multiple activities in a session (e.g., a cognitive test followed by a questionnaire), the first activity of the session has `activity_index` = 1 and the second has `activity_index` = 2, even if the second activity is an exact repetition of the first one.",
+          "range": "1-based index of activity within the session",
           "notes": [
             "See `StudyflowLog` table for more details."
           ]
@@ -627,8 +627,8 @@
           "name": "task_index",
           "type": "index",
           "requirement": "optional",
-          "description": "When `multitask_type` is not empty, `task_index` refers to each of the individual tasks. For example, for auditory-visual dual N-back, `task_index=1` is the auditory task and `task_index=2` is the visual task.",
-          "range": "1-based index"
+          "description": "When `multitask_type` is not empty, `task_index` refers to each of the individual tasks. For example, for auditory-visual dual N-back, `task_index=1` is the auditory task and `task_index=2` is the visual task. On a row in which the agent reads messages (an instruction screen, a re-opening of the game rules, a hint), `task_index` is 0: the row belongs to none of the tasks. Such rows have a `trial_index` counter of their own, from 1 in each run, and an empty `multitask_type`.",
+          "range": "1-based index; 0 on a row in which the agent reads messages"
         },
         {
           "categories": [
@@ -691,8 +691,8 @@
           "name": "block_index",
           "type": "index",
           "requirement": "required",
-          "description": "Refers to the order in which this block has been experienced by the agent. When there are multiple blocks, this variable indicates the order of each block (i.e., the first block completed by the agent has `block_index=1`, the second block has `block_index=2`, even if the second block is an exact repetition of the first one).",
-          "range": "1-based index of the block within the timeline",
+          "description": "Refers to the order in which this block started within the run. Every block that starts in the run is counted from 1, of any `block_type`, in the order the blocks start (i.e., the first block that starts has `block_index=1`, the second has `block_index=2`). A replayed block is a new block: it takes the next number and keeps its `block_name`.",
+          "range": "1-based index of the block within the run",
           "notes": [
             "In questionnaires, `block_index` may refer to distinct pages where each page may contain multiple questions."
           ]
@@ -753,8 +753,8 @@
           "name": "trial_index",
           "type": "id",
           "requirement": "required",
-          "description": "Sequential identifier representing number of times transformation rule to the events occurred. It increases with each re-computation of the trial based on updated or newly received events.",
-          "range": "preferably 1-based integer index",
+          "description": "The 1-based number of the trial within its run, and within its task when several tasks are done at once (see `task_index`). The count runs through the whole run and does not start again with a new block. Rows in which the agent reads messages (`task_index` 0) are counted separately, from 1.",
+          "range": "1-based index of the trial within the run and, when there are several tasks, within the task; rows in which the agent reads messages are counted separately",
           "notes": [
             "This field emphasizes order of trials and alignment with projection-based definition of trials. A more complete name would be `projection_index` or `projected_trial_index`. For brevity, BDM uses `trial_index` instead."
           ]
@@ -808,7 +808,12 @@
           "type": "id",
           "requirement": "required",
           "description": "Is a unique identifier for the (unitary, set or sequence of) stimuli presented during a trial; if those exact same stimuli are repeated in a different trial, that trial would have the same value for stimulus_id. stimulus_id may also be used to refer to a specific message or question in a questionnaire.",
-          "range": "`stimulus_id` in the `Stimulus` table, within the same `runtime_id`"
+          "range": "The name of the stimulus presented, not the key of a row of the `Stimulus` table",
+          "notes": [
+            "For a trial with one stimulus, this is the `object_id` of the trial's row in the `Stimulus` table. The rows of the `Stimulus` table are joined to their `Response` row by `response_id`, never by `stimulus_id`.",
+            "`+` joins the parts of one stimulus: a question made of a context and a prompt is `ctx_phq9_intro+pr_phq9_1`.",
+            "`;` joins several stimuli presented in one trial, in the order shown: a screen with two messages is `msg_few_errors;msg_ready_for_practice`. Each has its own row in the `Stimulus` table, with its own `object_id`."
+          ]
         },
         {
           "categories": [
@@ -837,7 +842,7 @@
           "name": "stimulus_onset",
           "type": "float",
           "requirement": "optional",
-          "description": "Duration between the start of the trial and the appearance of the stimulus, in seconds.",
+          "description": "Duration between the start of the trial and the appearance of the stimulus, in seconds. When the trial has several stimuli, it runs to the appearance of the first of them; each stimulus keeps its own `onset` and `duration` in the `Stimulus` table.",
           "range": "seconds",
           "notes": [
             "In questionnaires this is typically 0, since the question is usually present from the start of the trial."
@@ -991,7 +996,8 @@
           "description": "A human readable, compact description of the main aspects of the stimulus. The description for a given stimulus depends on the task but follows a specific template for a given task. Because of this, it looks like the stimulus_description could be \"parsed\" and \"tidied\"---however, this is not the intention; parsed/tidied data will be available in other tables; description is for human readability and facilitates the understanding of the data.",
           "notes": [
             "In some cases, when stimuli are too complex or can't be precisely described, a summary of all stimuli is given instead.",
-            "For questionnaires this holds the question text as presented, in English. When a question was shown in another language (recorded in `language`), the translations belong in the questionnaire's supplementary resources rather than in this column."
+            "For questionnaires this holds the question text as presented, in English. When a question was shown in another language (recorded in `language`), the translations belong in the questionnaire's supplementary resources rather than in this column.",
+            "For instruction messages this holds the message's text in English, with its values filled in, whatever the language presented; the text as displayed is the `description` of the message's row in the `Stimulus` table. When a screen shows several messages, their English texts are joined by `;` in the order shown."
           ]
         },
         {
@@ -1140,7 +1146,11 @@
               "description": "A message that marks the end of an activity and thanks the agent."
             }
           ],
-          "values_exhaustive": false
+          "values_exhaustive": false,
+          "notes": [
+            "The values form two groups: the roles of a stimulus in a trial of a task (`target` to `response_mapping`) and the roles of a message (`progression` to `thank_you`). A row uses one group or the other.",
+            "Several roles are joined by `;` with no spaces (e.g., `your_job;response`): in the order of the messages in `stimulus_id`, then, within a message, in the order of the list of values."
+          ]
         },
         {
           "categories": [
@@ -1191,10 +1201,10 @@
           "name": "option_id",
           "type": "id",
           "requirement": "optional",
-          "description": "Is a unique identifier for the option (set or generator) used on a given trial.",
-          "range": "`option_id` in the `Option` table, within the same `runtime_id`",
+          "description": "Names the options (set or generator) offered on a given trial: the same value whenever the same options are offered again (e.g., `agreement_5`).",
           "notes": [
-            "A question is often reused with different option sets (e.g. `agreement_7` vs `agreement_5`), and the resulting measures are not interchangeable. The combination of a question and its options is what the survey literature calls an *item*; BDM has no separate identifier for it — an item is `stimulus_id` together with `option_id`."
+            "A question is often reused with different option sets (e.g. `agreement_7` vs `agreement_5`), and the resulting measures are not interchangeable. The combination of a question and its options is what the survey literature calls an *item*; BDM has no separate identifier for it — an item is `stimulus_id` together with `option_id`.",
+            "This is not the key of a row of the `Option` table: the rows of the `Option` table for a trial are reached by `response_id`."
           ]
         },
         {
@@ -1538,7 +1548,7 @@
           "name": "decided_by",
           "type": "string",
           "requirement": "optional",
-          "description": "Who chose this response's action: `self` (the row's own agent—the default), `task` (an instructed/forced trial: the task dictated the action), or the `agent_id` of another agent whose earlier or concurrent choice this row replays/observes (`other_agent` when that agent's identity is unknown).",
+          "description": "Who chose this response's action: `self` (the row's own agent—the default), `task` (an instructed/forced trial: the task dictated the action), or the `agent_id` of another agent whose earlier or concurrent choice this row replays/observes (`other_agent` when that agent's identity is unknown). When another agent answers the trial in this agent's place (e.g., a language model), the row stays this agent's and `decided_by` holds the `agent_id` of the agent that answered.",
           "range": "`self` · `task` · `other_agent` · an `agent_id` resolvable in the dataset"
         },
         {
@@ -1548,7 +1558,7 @@
           "name": "executed_by",
           "type": "string",
           "requirement": "optional",
-          "description": "Who physically performed the action: `self` (the row's own agent pressed/clicked—the default), `task` (the task executed it while the agent observed), or the `agent_id` of another agent who executed it on the deciding agent's behalf (`other_agent` when unknown).",
+          "description": "Who physically performed the action: `self` (the row's own agent pressed/clicked—the default), `task` (the task executed it while the agent observed), or the `agent_id` of another agent who executed it on the deciding agent's behalf (`other_agent` when unknown). When another agent answers the trial in this agent's place, `executed_by` holds that agent's `agent_id`, as `decided_by` does.",
           "range": "`self` · `task` · `other_agent` · an `agent_id` resolvable in the dataset"
         },
         {
@@ -1661,7 +1671,7 @@
           "name": "outcome_description",
           "type": "string",
           "requirement": "optional",
-          "description": "Describes the observable consequences of the agent's response (e.g., \"the opened box is empty\")."
+          "description": "Describes the observable consequences of the agent's response (e.g., \"the opened box is empty\"). A consequence the agent could not observe is not recorded here; the value counted, shown or not, goes in `score`."
         },
         {
           "categories": [
@@ -1670,7 +1680,7 @@
           "name": "outcome_numeric",
           "type": "float",
           "requirement": "optional",
-          "description": "A numeric value describing the observable consequences of the agent's response (e.g., +3 points)."
+          "description": "A numeric value describing the observable consequences of the agent's response (e.g., +3 points). A consequence the agent could not observe is not recorded here; the value counted, shown or not, goes in `score`."
         },
         {
           "categories": [
@@ -1778,11 +1788,11 @@
           "name": "stimulus_id",
           "type": "PRIMARY KEY",
           "requirement": "required",
-          "description": "Primary key of the `Stimulus` table. References to this identifier in other tables are thus named `stimulus_id`.",
+          "description": "Primary key of the `Stimulus` table: one row is one time a stimulus was shown in a trial. The `StimulusComponent` and `Input` tables refer to this identifier as `stimulus_id`. In the `Response` and `Subtrial` tables, `stimulus_id` is not this key: it names the stimulus presented, which is this table's `object_id`.",
           "range": "unique within this table",
           "notes": [
             "If the same stimulus is shown at two different times in a trial, those two instances will have their own row in the `Stimulus` table, each with its own `id`.",
-            "Make sure to refer to this field as `stimulus_id` rather than `id` When joining tables. This also applies to all the `id` fields; they are named `id` within their own context/table, but `<context/table>_id` when addressed from other tables. For example, `X_id` in a table refers (hence a foreign key) to the `id` column in the X table."
+            "Make sure to refer to this field as `stimulus_id` rather than `id` When joining tables. This also applies to all the `id` fields; they are named `id` within their own context/table, but `<context/table>_id` when addressed from other tables. For example, `X_id` in a table refers (hence a foreign key) to the `id` column in the X table. The exceptions are `stimulus_id` in the `Response` and `Subtrial` tables and `option_id` in the `Response` table."
           ]
         },
         {
@@ -2173,7 +2183,7 @@
           "name": "option_id",
           "type": "PRIMARY KEY",
           "requirement": "required",
-          "description": "Primary key of the `Option` table. References to this identifier in other tables are thus named `option_id`.",
+          "description": "Primary key of the `Option` table. References to this identifier in other tables are thus named `option_id`. In the `Response` table, `option_id` is not this key: it names the options offered.",
           "range": "unique within this table",
           "notes": [
             "If the same option is shown at two different times in a trial, those two instances will have their own row in the `Option` table, each with its own `id`."

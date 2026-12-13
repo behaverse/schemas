@@ -29,7 +29,7 @@ A trial is a single instance of a participant interacting with a task. Trial inf
 
 ## Conventions
 
-- A trailing `_id` denotes a **foreign key** into the table of that name (e.g. `stimulus_id` → the Stimulus table).
+- A trailing `_id` denotes a **foreign key** into the table of that name (e.g., `response_id` → the Response table). Two columns named after a table are exceptions: in the Response and Subtrial tables `stimulus_id` names the stimulus presented, and in the Response table `option_id` names the options offered; neither is the key of a row.
 - When several entities occur in one trial (e.g. multiple stimuli), their ids/values are concatenated into a single string on CSV export.
 - **Every table carries `runtime_id`**, identifying the activity run — one execution of one activity by one agent, with restarts counted separately. Local keys (`response_id`, `stimulus_id`, …) are unique *within a run*, so the dataset-wide key is the pair, e.g. (`runtime_id`, `response_id`). This is what lets files of the same type be concatenated across agents, sessions, and attempts without losing scope: a data file carries the information needed to interpret it, and the folder layout is a view rather than the source of truth.
 - `runtime_id` is the same identifier the event layer carries as `bdm:runtime_id`, so events and trials join directly.
