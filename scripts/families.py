@@ -12,6 +12,9 @@ Per family:
   emits_context           publishes context.jsonld
   emits_field_definitions publishes field-definitions.json (the docs render artifact)
   has_schema_json         publishes schema.json (so it can be JSON-Schema-validated)
+  custom_columns          optional; true when its tables accept `custom_` columns. The source
+                          sets the annotation `custom_columns: true` as well, and
+                          `validate_schemas.py` checks that the two agree
 """
 from __future__ import annotations
 
@@ -23,7 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 FAMILIES: List[Dict[str, Any]] = [
     # name          source     context  field_defs  schema.json
     {"name": "agents", "source": "linkml", "emits_context": False,
-     "emits_field_definitions": True, "has_schema_json": True},
+     "emits_field_definitions": True, "has_schema_json": True, "custom_columns": True},
     {"name": "devices", "source": "linkml", "emits_context": False,
      "emits_field_definitions": True, "has_schema_json": True},
     {"name": "bcsv", "source": "json", "emits_context": True,
@@ -52,3 +55,4 @@ GENERATED = [f for f in FAMILIES if f["source"] == "linkml"]
 NAMES = [f["name"] for f in FAMILIES]
 SCHEMA_JSON = [f["name"] for f in FAMILIES if f["has_schema_json"]]
 CONTEXTS = [f["name"] for f in FAMILIES if f["emits_context"]]
+CUSTOM_COLUMNS = [f["name"] for f in FAMILIES if f.get("custom_columns")]

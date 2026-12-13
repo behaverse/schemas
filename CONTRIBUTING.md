@@ -134,21 +134,28 @@ LinkML lint never inspects).
 
 ### Custom columns
 
-A dataset may add columns of its own to the tables of a schema that opts in. The schema's
-LinkML source sets one schema-level annotation:
+A dataset may add columns of its own to the tables of a schema that opts in. A schema opts in
+in two places. Its LinkML source sets one schema-level annotation:
 
 ```yaml
 annotations:
   custom_columns: true
 ```
 
+Its entry in `scripts/families.py` sets `"custom_columns": True`. The generator reads the
+annotation; the entry states the opt-in a second time, so that an annotation removed by
+mistake is noticed.
+
 The generated `schema.json` then accepts, on every table, a column whose name matches
 `^custom_[a-z][a-z0-9_]*$` (e.g., `custom_handedness`), and still refuses any other column
 the source does not define. It puts no constraint on a custom column's value. No schema
 defines a column with the `custom_` prefix, so a column a dataset adds cannot collide with one
-defined here later. `scripts/validate_schemas.py` enforces both rules on the LinkML-sourced
-schemas: the pattern is on every table of a schema that opts in and on no table of the others,
-and no schema defines a `custom_` column.
+defined here later. `scripts/validate_schemas.py` enforces these rules on the LinkML-sourced
+schemas: the annotation and the entry agree, the pattern is on every table of a schema that
+opts in and on no table of the others, and no schema defines a `custom_` column.
+`check_custom_columns` also tests the pattern on one valid row of each schema that opts in.
+The row is written in the function's `rows` dictionary, and the check fails until it is
+there.
 
 ### Other
 
