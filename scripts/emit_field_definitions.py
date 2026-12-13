@@ -23,8 +23,9 @@ Encoding (see trial/schema.linkml.yaml):
     requirement <- "required" if slot.required else "optional"
     description <- slot description (optional)
     range       <- annotations.range_description (free-text prose, optional)
-    values      <- the slot range's LinkML enum, as [{value, description?}, ...]
-                   (only when the range is an enum; description omitted when unset)
+    values      <- the slot's LinkML enum, as [{value, description?}, ...]: its range, or
+                   the first enum among its `any_of` branches (only when there is one;
+                   description omitted when unset)
     values_exhaustive <- false when the enum is annotated `exhaustive: false`
                    (the values document the known set without closing it), else true
     notes       <- annotations.notes (list, optional)
@@ -116,7 +117,11 @@ def _field(slot, sv: SchemaView, emit_values: bool = True) -> dict:
     if rng is not _MISSING:
         out["range"] = rng
 
-    enum_def = sv.all_enums().get(str(slot.range)) if (emit_values and slot.range) else None
+    # The column's list of values: its range when that is an enum, otherwise the first enum
+    # among its `any_of` branches (a column that takes a listed value or any text).
+    enums = sv.all_enums()
+    ranges = [slot.range, *(a.range for a in slot.any_of or [])] if emit_values else []
+    enum_def = next((enums[str(r)] for r in ranges if r and str(r) in enums), None)
     if enum_def is not None:
         values = []
         for pv in (enum_def.permissible_values or {}).values():
