@@ -296,7 +296,8 @@ def check_custom_columns(failures: list[str]) -> None:
     Four things are checked: the two places agree, an opted-in family carries the pattern on
     every table, a family that did not opt in carries it on none, and no family defines a
     column of its own under the `custom_` prefix, which is reserved for datasets.
-    The pattern's behavior is then checked on `agents`, with rows it must accept and refuse.
+    The pattern's behavior is then checked on each family that opts in, with rows it must
+    accept and refuse.
     """
     import yaml
 
@@ -337,19 +338,29 @@ def check_custom_columns(failures: list[str]) -> None:
                 failures.append(f"{name}: {cls}: has `patternProperties`, but "
                                 f"scripts/families.py does not declare `custom_columns`")
 
-    schema = json.loads((ROOT / "agents" / "schema.json").read_text())
-    validator = _validator_cls(schema)(schema)
-    base = {"agent_id": "a1", "agent_index": "agent_001"}
+    # One table and one valid row of it per family that opts in.
+    rows = {"agents": ("Agent", {"agent_id": "a1", "agent_index": "agent_001"}),
+            "devices": ("Device", {"device_id": "d1"})}
     accepted = [{"custom_handedness": "left"}, {"custom_x1_y": 3}, {"custom_note": None}]
     refused = [{"handedness": "left"}, {"agent_typ": "human"}, {"custom_Handedness": "left"},
                {"custom_": 1}, {"custom_1st": 1}, {"Custom_x": 1},
                {"custom_xY": 1}, {"custom_x-y": 1}, {"my_custom_x": 1}]
-    for extra, want in [(e, True) for e in accepted] + [(e, False) for e in refused]:
-        valid = validator.is_valid({"Agent": [{**base, **extra}]})
-        if valid != want:
-            failures.append(f"agents: a row with the column {next(iter(extra))!r} is "
-                            f"{'accepted' if valid else 'refused'}, and should be "
-                            f"{'accepted' if want else 'refused'}")
+    for name in CUSTOM_COLUMNS:
+        if name not in rows:
+            failures.append(f"{name}: opts in to custom columns, but `check_custom_columns` "
+                            f"has no row to test the pattern on")
+            continue
+        table, base = rows[name]
+        schema = json.loads((ROOT / name / "schema.json").read_text())
+        validator = _validator_cls(schema)(schema)
+        if not validator.is_valid({table: [base]}):
+            failures.append(f"{name}: the row the pattern is tested on is not valid")
+        for extra, want in [(e, True) for e in accepted] + [(e, False) for e in refused]:
+            valid = validator.is_valid({table: [{**base, **extra}]})
+            if valid != want:
+                failures.append(f"{name}: a row with the column {next(iter(extra))!r} is "
+                                f"{'accepted' if valid else 'refused'}, and should be "
+                                f"{'accepted' if want else 'refused'}")
 
 
 def main() -> int:

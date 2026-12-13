@@ -28,7 +28,7 @@ FAMILIES: List[Dict[str, Any]] = [
     {"name": "agents", "source": "linkml", "emits_context": False,
      "emits_field_definitions": True, "has_schema_json": True, "custom_columns": True},
     {"name": "devices", "source": "linkml", "emits_context": False,
-     "emits_field_definitions": True, "has_schema_json": True},
+     "emits_field_definitions": True, "has_schema_json": True, "custom_columns": True},
     {"name": "bcsv", "source": "json", "emits_context": True,
      "emits_field_definitions": False, "has_schema_json": True},
     {"name": "catalog", "source": "linkml", "emits_context": True,

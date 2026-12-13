@@ -3,17 +3,19 @@
 # Single hand-edited source; run `python scripts/generate.py` to emit the artifacts.
 #
 # This schema specifies `devices.csv`, the device roster at the dataset root: one row per
-# recording device, holding device-lifetime facts — platform, display geometry, calibration
-# and its provenance, capabilities. Run-lifetime facts stay on the trial family's
+# recording device, holding device-lifetime facts — device type and platform, display
+# geometry, calibration and its provenance, capabilities. Run-lifetime facts stay on the trial family's
 # `StudyflowLog` (`engine_name`/`engine_version`, `screen_distance`): a device is reused
 # across runs, sessions, and agents, and a calibration belongs to the device, which is what
 # lets a participant calibrate once rather than at every session.
 id: https://behaverse.org/schemas/devices
 name: devices
 title: "Behaverse Devices Schema"
-description: "The device roster of a dataset: `devices.csv` at the dataset root, one row per recording device, holding device-lifetime facts — platform, display geometry, calibration and its provenance, capabilities. Referenced by the trial family's `StudyflowLog.device_id`. Run-lifetime facts (recording engine, viewing distance) stay on the run log."
+description: "The device roster of a dataset: `devices.csv` at the dataset root, one row per recording device, holding device-lifetime facts — device type and platform, display geometry, calibration and its provenance, capabilities. Referenced by the trial family's `StudyflowLog.device_id`. Run-lifetime facts (recording engine, viewing distance) stay on the run log."
 version: "26.0810"
 license: MIT
+annotations:
+  custom_columns: true
 
 prefixes:
   devices: https://behaverse.org/schemas/devices#
@@ -25,8 +27,22 @@ imports:
   - linkml:types
 
 enums:
+  DeviceTypeEnum:
+    description: "The kind of device."
+    annotations:
+      exhaustive: false
+    permissible_values:
+      phone:
+        description: "A phone."
+      tablet:
+        description: "A tablet."
+      laptop:
+        description: "A laptop computer."
+      desktop:
+        description: "A computer with a separate monitor."
+
   CalibrationSourceEnum:
-    description: "Provenance class of a device-record value: how much trust the value carries and why. Refusal is a first-class outcome, distinct from absence."
+    description: "Provenance class of a device-record value: how much trust the value carries and why. A refusal and an answer of not knowing are first-class outcomes, distinct from absence."
     permissible_values:
       auto:
         description: "Read automatically from the platform (e.g., EDID); plausibility-gated but unconfirmed."
@@ -35,7 +51,11 @@ enums:
       calibrated:
         description: "Measured by a calibration task (e.g., the ruler task)."
       declined:
-        description: "The participant declined to supply or verify the value. Recorded, not left absent: \"did not answer\" is a different fact from \"unknown\"."
+        description: "The participant declined to supply or verify the value. Recorded, not left absent: \"did not answer\" is a different fact from \"no record\"."
+      selfreport:
+        description: "Stated by the participant, or derived from a value the participant stated (e.g., `laptop`, or a screen size derived from a stated diagonal of 14 inches)."
+      did_not_know:
+        description: "The participant was asked and answered that they did not know. The value itself is then empty."
 
   PxPerCmMethodEnum:
     description: "How a `px_per_cm` value was obtained."
@@ -71,12 +91,16 @@ classes:
         value:
         - "A device is reused across runs, sessions, and agents; a calibration belongs to the device. Run-lifetime facts — the recording engine (`engine_name`/`engine_version`) and the viewing distance (`screen_distance`) — live on the trial family's `StudyflowLog`, not here."
         - "Physical lengths are centimetres (BIDS' `ScreenSize`/`ScreenDistance` use metres; divide by 100 to map)."
-        - "Every participant-supplied value is optional, and refusal is recorded (`declined`), distinct from absence."
+        - "Every participant-supplied value is optional. A refusal is recorded (`declined`), and so is an answer of not knowing (`did_not_know`); both are distinct from absence."
+        - "A dataset may add columns for facts about a device not specified here. Each is named `custom_` followed by a name that follows BDM's naming conventions (e.g., `custom_headphones_present`) and is described in the codebook of the dataset card. Any other column not specified here is an error."
     attributes:
       device_id:
         identifier: true
         required: true
         description: "A unique identifier assigned to the device, used to link runs (`StudyflowLog.device_id`) to the device that recorded them."
+      device_type:
+        range: DeviceTypeEnum
+        description: "The kind of device."
       platform:
         description: "Operating platform of the device (e.g., `windows`, `macos`, `linux`, `web`, `android`, `ios`)."
       os_version:
@@ -126,6 +150,9 @@ classes:
       pixel_aspect_verified:
         range: boolean
         description: "Whether pixel squareness was verified (e.g., by asking which of several ellipses looks round). A horizontal-only calibration assumes square pixels."
+      device_type_source:
+        range: CalibrationSourceEnum
+        description: "Provenance class of the `device_type` value."
       screen_size_source:
         range: CalibrationSourceEnum
         description: "Provenance class of the `screen_size_cm` value."
