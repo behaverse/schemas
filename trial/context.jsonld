@@ -119,6 +119,10 @@
       },
       "@id": "source_type"
     },
+    "subtrial_index": {
+      "@type": "xsd:integer",
+      "@id": "subtrial_index"
+    },
     "trial_index": {
       "@id": "trial_index"
     },
@@ -660,10 +664,6 @@
     },
     "subtrial_id": {
       "@id": "subtrial_id"
-    },
-    "subtrial_index": {
-      "@type": "xsd:integer",
-      "@id": "subtrial_index"
     },
     "parameter": {
       "@id": "parameter"

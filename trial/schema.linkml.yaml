@@ -982,7 +982,7 @@ classes:
             value: "1-based index; 0 on a row in which the agent reads messages"
       subtrial_count:
         range: integer
-        description: "The number of subtrials (successive dependent stages, each with its own stimulus → response → outcome cycle) that make up this trial; equals the largest `subtrial_index` among this trial's rows in the `Subtrial` table. Derived; 1 for simple single-stage trials."
+        description: "The number of subtrials (successive dependent stages, each with its own cycle of stimulus → options → response → outcome → feedback, of which a stage uses a part) that make up this trial; equals the largest `subtrial_index` among this trial's rows in the `Subtrial` table. Derived; 1 for simple single-stage trials."
         annotations:
           categories:
             value:
@@ -2107,6 +2107,17 @@ classes:
             value: "id"
           range_description:
             value: "`response_id` in the `Response` table, within the same `runtime_id`"
+      subtrial_index:
+        range: integer
+        description: "When the option was offered at a specific stage of a staged trial, the 1-based `subtrial_index` of that stage (see the `Subtrial` table). Empty for a trial with a single stage."
+        annotations:
+          categories:
+            value:
+            - "Context"
+          bdm_type:
+            value: "index"
+          range_description:
+            value: "1-based index"
       index_in_trial:
         range: integer
         description: "Indexing each of the options within the set of options that were available to agents on a given trial."
@@ -2973,7 +2984,7 @@ classes:
             value:
             - "Permanent links, e.g., DOIs, are preferred over particular websites."
   Subtrial:
-    description: "Per-stage detail for trials composed of successive, dependent stages, each with its own stimulus → response → outcome cycle (e.g., the two-step task). The trial row in `Response` remains *the* unit and carries the trial-level (aggregate or final) response and evaluation; each `Subtrial` row is a miniature trial anatomy for one stage."
+    description: "Per-stage detail for trials composed of successive, dependent stages, each with its own cycle of stimulus → options → response → outcome → feedback, of which a stage uses a part (e.g., the two-step task). The trial row in `Response` remains *the* unit and carries the trial-level (aggregate or final) response and evaluation; each `Subtrial` row is a miniature trial anatomy for one stage."
     title: "Subtrial"
     annotations:
       notes:
@@ -3050,7 +3061,7 @@ classes:
             value: "1-based index of the stage within the trial"
       task_index:
         range: integer
-        description: "When `multitask_type` is not empty, refers to the individual task this stage belongs to, so the same mechanism serves compound and concurrent multitasking. See `task_index` in the `Response` table."
+        description: "When `multitask_type` is not empty, refers to the individual task this stage belongs to, so the same mechanism serves compound and concurrent multitasking. It is 0 when the stage belongs to a row of the `Response` table in which the agent reads messages. See `task_index` in the `Response` table."
         annotations:
           categories:
             value:
@@ -3058,7 +3069,29 @@ classes:
           bdm_type:
             value: "index"
           range_description:
-            value: "1-based index"
+            value: "1-based index; 0 as in the `Response` table"
+      current_state_index:
+        range: integer
+        description: "The state of the task in which the agent responds in this stage, numbered as `current_state_index` in the `Response` table."
+        annotations:
+          categories:
+            value:
+            - "Context"
+          bdm_type:
+            value: "integer"
+          range_description:
+            value: "1-based index of the state in the dataset's list of the task's states"
+      next_state_index:
+        range: integer
+        description: "The state of the task this stage's response leads to. Empty where the trial ends."
+        annotations:
+          categories:
+            value:
+            - "Context"
+          bdm_type:
+            value: "integer"
+          range_description:
+            value: "1-based index of the state in the dataset's list of the task's states"
       onset:
         range: float
         description: "Duration between the start of the trial and the start of this stage, in seconds."
@@ -3093,7 +3126,7 @@ classes:
           bdm_type:
             value: "id"
           range_description:
-            value: "`stimulus_id` in the `Stimulus` table, within the same `runtime_id`"
+            value: "The name of the stimulus presented, as in the `Response` table; not the key of a row of the `Stimulus` table"
       expected_response_option_index:
         range: integer
         description: "The index of the option the agent is expected to choose in this stage. Same conventions as the `Response` table's field of the same name."
@@ -3197,6 +3230,33 @@ classes:
             - "Evaluation"
           bdm_type:
             value: "enum"
+      feedback_description:
+        range: FeedbackTypeEnum
+        description: "Lists the kinds of feedback given within this stage, written as `feedback_description` in the `Response` table is. Feedback given within a stage belongs to that subtrial; feedback on the whole trial belongs to the trial's row in `Response`."
+        annotations:
+          categories:
+            value:
+            - "Feedback"
+          bdm_type:
+            value: "string"
+      feedback_presented_option_index:
+        range: integer
+        description: "The option this stage's feedback presented as the correct one, as `feedback_presented_option_index` in the `Response` table."
+        annotations:
+          categories:
+            value:
+            - "Feedback"
+          bdm_type:
+            value: "integer"
+      feedback_presented_description:
+        range: string
+        description: "The answer this stage's feedback presented as the correct one, as text, when that answer is not an option."
+        annotations:
+          categories:
+            value:
+            - "Feedback"
+          bdm_type:
+            value: "string"
       outcome_description:
         range: string
         description: "The observable consequence of this stage's response (e.g., the two-step's stage-1 transition, or stage-2 reward)."

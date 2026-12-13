@@ -404,6 +404,14 @@
           "description": "An option is typically created using a particular procedure/algorithm or is sampled from a particular set. This variable indicates which of these two applies for the current option.",
           "title": "Source Type"
         },
+        "subtrial_index": {
+          "description": "When the option was offered at a specific stage of a staged trial, the 1-based `subtrial_index` of that stage (see the `Subtrial` table). Empty for a trial with a single stage.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Subtrial Index"
+        },
         "trial_index": {
           "anyOf": [
             {
@@ -1245,7 +1253,7 @@
           "title": "Study Name"
         },
         "subtrial_count": {
-          "description": "The number of subtrials (successive dependent stages, each with its own stimulus → response → outcome cycle) that make up this trial; equals the largest `subtrial_index` among this trial's rows in the `Subtrial` table. Derived; 1 for simple single-stage trials.",
+          "description": "The number of subtrials (successive dependent stages, each with its own cycle of stimulus → options → response → outcome → feedback, of which a stage uses a part) that make up this trial; equals the largest `subtrial_index` among this trial's rows in the `Subtrial` table. Derived; 1 for simple single-stage trials.",
           "type": [
             "integer",
             "null"
@@ -2134,7 +2142,7 @@
     },
     "Subtrial": {
       "additionalProperties": false,
-      "description": "Per-stage detail for trials composed of successive, dependent stages, each with its own stimulus → response → outcome cycle (e.g., the two-step task). The trial row in `Response` remains *the* unit and carries the trial-level (aggregate or final) response and evaluation; each `Subtrial` row is a miniature trial anatomy for one stage.",
+      "description": "Per-stage detail for trials composed of successive, dependent stages, each with its own cycle of stimulus → options → response → outcome → feedback, of which a stage uses a part (e.g., the two-step task). The trial row in `Response` remains *the* unit and carries the trial-level (aggregate or final) response and evaluation; each `Subtrial` row is a miniature trial anatomy for one stage.",
       "properties": {
         "accuracy": {
           "description": "A task-dependent accuracy measure for this stage, ranging from 0 to 1 (inclusive).",
@@ -2151,6 +2159,14 @@
             "null"
           ],
           "title": "Correct"
+        },
+        "current_state_index": {
+          "description": "The state of the task in which the agent responds in this stage, numbered as `current_state_index` in the `Response` table.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Current State Index"
         },
         "decided_by": {
           "description": "Who chose this stage's action: `self` (the row's own agent—the default), `task` (an instructed/forced stage: the task dictated the action), or the `agent_id` of another agent whose earlier or concurrent choice this stage replays/observes (`other_agent` when that agent's identity is unknown).",
@@ -2188,6 +2204,35 @@
             "null"
           ],
           "title": "Expected Response Option Index"
+        },
+        "feedback_description": {
+          "$ref": "#/$defs/FeedbackTypeEnum",
+          "description": "Lists the kinds of feedback given within this stage, written as `feedback_description` in the `Response` table is. Feedback given within a stage belongs to that subtrial; feedback on the whole trial belongs to the trial's row in `Response`.",
+          "title": "Feedback Description"
+        },
+        "feedback_presented_description": {
+          "description": "The answer this stage's feedback presented as the correct one, as text, when that answer is not an option.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Feedback Presented Description"
+        },
+        "feedback_presented_option_index": {
+          "description": "The option this stage's feedback presented as the correct one, as `feedback_presented_option_index` in the `Response` table.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Feedback Presented Option Index"
+        },
+        "next_state_index": {
+          "description": "The state of the task this stage's response leads to. Empty where the trial ends.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Next State Index"
         },
         "onset": {
           "description": "Duration between the start of the trial and the start of this stage, in seconds.",
@@ -2313,7 +2358,7 @@
           "title": "Subtrial Index"
         },
         "task_index": {
-          "description": "When `multitask_type` is not empty, refers to the individual task this stage belongs to, so the same mechanism serves compound and concurrent multitasking. See `task_index` in the `Response` table.",
+          "description": "When `multitask_type` is not empty, refers to the individual task this stage belongs to, so the same mechanism serves compound and concurrent multitasking. It is 0 when the stage belongs to a row of the `Response` table in which the agent reads messages. See `task_index` in the `Response` table.",
           "type": [
             "integer",
             "null"

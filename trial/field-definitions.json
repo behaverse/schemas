@@ -646,7 +646,7 @@
           "name": "subtrial_count",
           "type": "integer",
           "requirement": "optional",
-          "description": "The number of subtrials (successive dependent stages, each with its own stimulus → response → outcome cycle) that make up this trial; equals the largest `subtrial_index` among this trial's rows in the `Subtrial` table. Derived; 1 for simple single-stage trials.",
+          "description": "The number of subtrials (successive dependent stages, each with its own cycle of stimulus → options → response → outcome → feedback, of which a stage uses a part) that make up this trial; equals the largest `subtrial_index` among this trial's rows in the `Subtrial` table. Derived; 1 for simple single-stage trials.",
           "notes": [
             "Not the same as `response_count`, which counts the pieces of a single response: a digit-span trial recalling \"3-5-7\" has `response_count` = 3 but `subtrial_count` = 1 (one stimulus, one recall, one evaluation), while a two-step trial has `subtrial_count` = 2 (two stages, each with its own stimulus and outcome)."
           ]
@@ -2296,6 +2296,16 @@
           "categories": [
             "Context"
           ],
+          "name": "subtrial_index",
+          "type": "index",
+          "requirement": "optional",
+          "description": "When the option was offered at a specific stage of a staged trial, the 1-based `subtrial_index` of that stage (see the `Subtrial` table). Empty for a trial with a single stage.",
+          "range": "1-based index"
+        },
+        {
+          "categories": [
+            "Context"
+          ],
           "name": "index_in_trial",
           "type": "index",
           "requirement": "optional",
@@ -3241,7 +3251,7 @@
       "slug": "subtrial",
       "docs_url": "https://behaverse.org/schemas/trial/subtrial",
       "label": "Subtrial",
-      "description": "Per-stage detail for trials composed of successive, dependent stages, each with its own stimulus → response → outcome cycle (e.g., the two-step task). The trial row in `Response` remains *the* unit and carries the trial-level (aggregate or final) response and evaluation; each `Subtrial` row is a miniature trial anatomy for one stage.",
+      "description": "Per-stage detail for trials composed of successive, dependent stages, each with its own cycle of stimulus → options → response → outcome → feedback, of which a stage uses a part (e.g., the two-step task). The trial row in `Response` remains *the* unit and carries the trial-level (aggregate or final) response and evaluation; each `Subtrial` row is a miniature trial anatomy for one stage.",
       "notes": [
         "Simple single-stage trials need no rows here (`subtrial_count` = 1 in the `Response` table).",
         "The stage count of a trial is derived: `subtrial_count` = max `subtrial_index` among the trial's rows.",
@@ -3305,8 +3315,28 @@
           "name": "task_index",
           "type": "index",
           "requirement": "optional",
-          "description": "When `multitask_type` is not empty, refers to the individual task this stage belongs to, so the same mechanism serves compound and concurrent multitasking. See `task_index` in the `Response` table.",
-          "range": "1-based index"
+          "description": "When `multitask_type` is not empty, refers to the individual task this stage belongs to, so the same mechanism serves compound and concurrent multitasking. It is 0 when the stage belongs to a row of the `Response` table in which the agent reads messages. See `task_index` in the `Response` table.",
+          "range": "1-based index; 0 as in the `Response` table"
+        },
+        {
+          "categories": [
+            "Context"
+          ],
+          "name": "current_state_index",
+          "type": "integer",
+          "requirement": "optional",
+          "description": "The state of the task in which the agent responds in this stage, numbered as `current_state_index` in the `Response` table.",
+          "range": "1-based index of the state in the dataset's list of the task's states"
+        },
+        {
+          "categories": [
+            "Context"
+          ],
+          "name": "next_state_index",
+          "type": "integer",
+          "requirement": "optional",
+          "description": "The state of the task this stage's response leads to. Empty where the trial ends.",
+          "range": "1-based index of the state in the dataset's list of the task's states"
         },
         {
           "categories": [
@@ -3336,7 +3366,7 @@
           "type": "id",
           "requirement": "optional",
           "description": "The stimulus (or stimulus set/sequence) presented in this stage.",
-          "range": "`stimulus_id` in the `Stimulus` table, within the same `runtime_id`"
+          "range": "The name of the stimulus presented, as in the `Response` table; not the key of a row of the `Stimulus` table"
         },
         {
           "categories": [
@@ -3465,6 +3495,56 @@
             }
           ],
           "values_exhaustive": false
+        },
+        {
+          "categories": [
+            "Feedback"
+          ],
+          "name": "feedback_description",
+          "type": "string",
+          "requirement": "optional",
+          "description": "Lists the kinds of feedback given within this stage, written as `feedback_description` in the `Response` table is. Feedback given within a stage belongs to that subtrial; feedback on the whole trial belongs to the trial's row in `Response`.",
+          "values": [
+            {
+              "value": "none",
+              "description": "No feedback was shown."
+            },
+            {
+              "value": "expected_response",
+              "description": "Feedback indicated what the correct response would have been."
+            },
+            {
+              "value": "explanation",
+              "description": "Feedback explains *why* a certain option is the correct one."
+            },
+            {
+              "value": "correctness_on_option",
+              "description": "Feedback indicates, on the option itself, whether the option chosen by the participant was the correct one (e.g., in green) or not (e.g., in red)."
+            },
+            {
+              "value": "correctness_on_screen",
+              "description": "Feedback displayed at the screen center indicates whether the response to the current trial was correct (e.g., using a green check or a red cross)."
+            }
+          ],
+          "values_exhaustive": false
+        },
+        {
+          "categories": [
+            "Feedback"
+          ],
+          "name": "feedback_presented_option_index",
+          "type": "integer",
+          "requirement": "optional",
+          "description": "The option this stage's feedback presented as the correct one, as `feedback_presented_option_index` in the `Response` table."
+        },
+        {
+          "categories": [
+            "Feedback"
+          ],
+          "name": "feedback_presented_description",
+          "type": "string",
+          "requirement": "optional",
+          "description": "The answer this stage's feedback presented as the correct one, as text, when that answer is not an option."
         },
         {
           "categories": [
