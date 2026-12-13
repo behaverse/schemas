@@ -56,7 +56,31 @@ enums:
       completed:
         description: "All required content was done (`bdm:completed`)."
       abandoned:
-        description: "The run ended without completion (`bdm:abandoned`); see `abandon_reason`."
+        description: "The run ended without completion (`bdm:abandoned`); see `abandon_reason`. A run may be abandoned before any content is shown, when the program refuses it."
+  RunSeedSourceEnum:
+    description: "Who chose the value of a run's seed."
+    permissible_values:
+      study:
+        description: "The study set it for this run."
+      instrument:
+        description: "The instrument fixes it, so every run of that instrument uses it."
+      random:
+        description: "The program drew it when the run, or its session, started."
+  AbandonReasonEnum:
+    description: "Why a run ended without completion, as the program observed it. The list is not exhaustive."
+    annotations:
+      exhaustive: false
+    permissible_values:
+      withdrew:
+        description: "The agent chose to stop, using the program's own way to do so (a quit button, declining to continue)."
+      timed_out:
+        description: "A time limit on the run expired."
+      interrupted:
+        description: "The run was stopped from outside the program (the window was closed, the device went to sleep, the connection was lost). The program cannot say why."
+      technical_failure:
+        description: "The program failed (a crash, an error, a file that did not load)."
+      requirement_not_met:
+        description: "The program stopped or refused the run because the device or its settings did not meet what the instrument requires (no sound, no usable input, a screen too small)."
   ResponseTypeEnum:
     description: "The *form* of the response act — how the answer is expressed and recorded (\"what kind of answer is collected?\"). Orthogonal to `job_type` (the cognitive operation asked of the agent) and to `response_structure` (unitary/set/sequence). Values group into two modes: *select* (the answer is chosen from presented options/scale/ordering) and *generate* (the agent produces the answer's content); the mode is derivable from the value and is not a separate column."
     permissible_values:
@@ -356,7 +380,7 @@ classes:
       notes:
         value:
         - "This table is what makes an activity run addressable: every other trial table carries its `runtime_id`, so files can be concatenated across agents, sessions, and attempts without losing scope."
-        - "A run that was started and abandoned before any trial finished produces no rows in the other tables; its row here is the only record that it happened."
+        - "A run that was started and abandoned before any trial finished produces no rows in the other tables; its row here is the only record that it happened. The same holds for a run the program refused before any content was shown: its `status` is `abandoned` and its `start_datetime` is empty."
         - "Selecting the last complete attempt is a filter plus a join: keep rows with `status` = `completed`, take the largest `attempt` per (`agent_id`, `instrument_id`), then join `Response` on `runtime_id`."
         - "The same run is identified in the event layer by `bdm:runtime_id`, so events and trials join directly."
     attributes:
@@ -374,6 +398,15 @@ classes:
             value: "PRIMARY KEY"
           range_description:
             value: "unique across the whole dataset"
+      study_id:
+        range: string
+        description: "The identifier the study's design gives it: the `id` of the study in its studyflow file, written unchanged."
+        annotations:
+          categories:
+            value:
+            - "Context"
+          bdm_type:
+            value: "string"
       agent_id:
         range: string
         required: true
@@ -478,6 +511,26 @@ classes:
             value: "integer"
           range_description:
             value: "0-based"
+      run_seed:
+        any_of:
+        - range: integer
+        - range: string
+        description: "The seed the run used. Empty when the run used no seed."
+        annotations:
+          categories:
+            value:
+            - "Context"
+          bdm_type:
+            value: "integer | string"
+      run_seed_source:
+        range: RunSeedSourceEnum
+        description: "Who chose the value of `run_seed`. A seed derived from another one (e.g., one seed for the session, from which each run's seed is computed) is labeled by where the first one came from. Empty when `run_seed` is empty."
+        annotations:
+          categories:
+            value:
+            - "Context"
+          bdm_type:
+            value: "enum"
       status:
         range: RunStatusEnum
         required: true
@@ -489,8 +542,19 @@ classes:
           bdm_type:
             value: "enum"
       abandon_reason:
+        any_of:
+        - range: AbandonReasonEnum
+        - range: string
+        description: "Why the run ended without completion, when known. Mirrors the event layer's `bdm:abandon_reason`. Empty unless `status` is `abandoned`."
+        annotations:
+          categories:
+            value:
+            - "Context"
+          bdm_type:
+            value: "string"
+      abandon_description:
         range: string
-        description: "Why the run ended without completion, when known (e.g. `timeout`, `withdrew`, `technical_failure`). Mirrors the event layer's `bdm:abandon_reason`. Empty unless `status` is `abandoned`."
+        description: "The specific cause of the abandonment, in the program's own words (e.g., `audio: required, but the sound is muted`). Empty unless `status` is `abandoned`."
         annotations:
           categories:
             value:
@@ -535,7 +599,7 @@ classes:
             value: "string"
       engine_version:
         range: string
-        description: "Version of the recording engine, free-form (e.g., `1.4.0 (godot 4.7-stable)`)."
+        description: "The release of the engine, the program that produced this run, written exactly as the program publishes it (e.g., `26.10.1`), and nothing else. No format is set for the version. A build that is not a published release writes the version it gives itself."
         annotations:
           categories:
             value:

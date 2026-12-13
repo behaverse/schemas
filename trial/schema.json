@@ -1,5 +1,10 @@
 {
   "$defs": {
+    "AbandonReasonEnum": {
+      "description": "Why a run ended without completion, as the program observed it. The list is not exhaustive.",
+      "title": "AbandonReasonEnum",
+      "type": "string"
+    },
     "AdditionalMeasureEnum": {
       "description": "Kinds of additional measures that may accompany trial data. The list is not exhaustive.",
       "title": "AdditionalMeasureEnum",
@@ -1297,6 +1302,16 @@
       "title": "ResponseTypeEnum",
       "type": "string"
     },
+    "RunSeedSourceEnum": {
+      "description": "Who chose the value of a run's seed.",
+      "enum": [
+        "study",
+        "instrument",
+        "random"
+      ],
+      "title": "RunSeedSourceEnum",
+      "type": "string"
+    },
     "RunStatusEnum": {
       "description": "How far an activity run got. Derived from the lifecycle events (`bdm:started`, `bdm:completed`, `bdm:abandoned`) where an event stream exists, and authored directly otherwise. In a published dataset every run has reached a terminal state; `initialized`/`in_progress` describe runs recorded while still in flight.",
       "enum": [
@@ -1828,12 +1843,27 @@
       "additionalProperties": false,
       "description": "The run log: one row per activity run — a single execution of one activity by one agent, with restarts counted as separate runs. Shipped as `studyflow_log.csv` in the agent's folder. This is the *realized* record of what an agent actually did; it is not the study-level plan (the BPMN studyflow diagram authored in the `studyflow` schema family), which describes what was designed to happen.",
       "properties": {
-        "abandon_reason": {
-          "description": "Why the run ended without completion, when known (e.g. `timeout`, `withdrew`, `technical_failure`). Mirrors the event layer's `bdm:abandon_reason`. Empty unless `status` is `abandoned`.",
+        "abandon_description": {
+          "description": "The specific cause of the abandonment, in the program's own words (e.g., `audio: required, but the sound is muted`). Empty unless `status` is `abandoned`.",
           "type": [
             "string",
             "null"
           ],
+          "title": "Abandon Description"
+        },
+        "abandon_reason": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AbandonReasonEnum"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Why the run ended without completion, when known. Mirrors the event layer's `bdm:abandon_reason`. Empty unless `status` is `abandoned`.",
           "title": "Abandon Reason"
         },
         "activity_index": {
@@ -1886,7 +1916,7 @@
           "title": "Engine Name"
         },
         "engine_version": {
-          "description": "Version of the recording engine, free-form (e.g., `1.4.0 (godot 4.7-stable)`).",
+          "description": "The release of the engine, the program that produced this run, written exactly as the program publishes it (e.g., `26.10.1`), and nothing else. No format is set for the version. A build that is not a published release writes the version it gives itself.",
           "type": [
             "string",
             "null"
@@ -1905,6 +1935,26 @@
             "null"
           ],
           "title": "Instrument Repetition"
+        },
+        "run_seed": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The seed the run used. Empty when the run used no seed.",
+          "title": "Run Seed"
+        },
+        "run_seed_source": {
+          "$ref": "#/$defs/RunSeedSourceEnum",
+          "description": "Who chose the value of `run_seed`. A seed derived from another one (e.g., one seed for the session, from which each run's seed is computed) is labeled by where the first one came from. Empty when `run_seed` is empty.",
+          "title": "Run Seed Source"
         },
         "runtime_id": {
           "anyOf": [
@@ -1978,6 +2028,14 @@
           "$ref": "#/$defs/RunStatusEnum",
           "description": "How far this run got: `initialized`, `in_progress`, `completed`, or `abandoned`. Derived from the lifecycle events where an event stream exists, and authored directly otherwise. This is the authoritative record of completion; `Response.status` is a copy of it.",
           "title": "Status"
+        },
+        "study_id": {
+          "description": "The identifier the study's design gives it: the `id` of the study in its studyflow file, written unchanged.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Study Id"
         },
         "timeline_id": {
           "description": "The specific parameterization of the instrument that ran.",
