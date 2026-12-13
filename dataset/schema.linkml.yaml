@@ -22,10 +22,18 @@ imports:
   - linkml:types
   - ../common/common.linkml
 
-# Docs-only metadata: the dataset Overview groups fields into these categories (in this
-# order). Consumed by gh-pages:scripts/generate_docs.py; ignored by the JSON Schema /
-# JSON-LD generators. `@type` is the JSON-LD node-type row (synthesized from class_uri).
 annotations:
+  # `name` is a key of the card and of several nested entries (a person, an activity, a
+  # source). The generated context gives a key one meaning, and which class's it takes
+  # changes as classes are added. Pinned to the value the context has published since
+  # release 26.0808, so that adding a class does not change it.
+  context_overrides:
+    value:
+      name:
+        "@id": "common:name"
+  # Docs-only metadata: the dataset Overview groups fields into these categories (in this
+  # order). Consumed by gh-pages:scripts/generate_docs.py; ignored by the JSON Schema /
+  # JSON-LD generators. `@type` is the JSON-LD node-type row (synthesized from class_uri).
   field_groups:
     value:
       - id: core_metadata
@@ -64,6 +72,10 @@ annotations:
         name: Data Files & Distribution
         description: File formats and access information.
         fields: [data_formats, data_size_gb, data_structure, download_url, access_url, access_conditions]
+      - id: provenance
+        name: Provenance
+        description: Data the dataset was converted from.
+        fields: [source_data]
       - id: ethics
         name: Ethics
         description: Ethical approval and data quality.
@@ -454,6 +466,13 @@ classes:
         examples:
           - value: '{"is_free": true, "requirements": "Publicly available"}'
           - value: '{"is_free": false, "requirements": "Requires institutional login and signed DUA"}'
+      source_data:
+        multivalued: true
+        range: SourceData
+        slot_uri: dataset:source_data
+        description: The data this dataset was converted from. Each entry names one source and the converters that made this dataset from it.
+        examples:
+          - value: '[{"name": "Original recordings", "doi": "10.1234/example.2023", "converter": [{"name": "demo-converter", "version": "0.3.1"}]}]'
       ethical_approval:
         range: EthicalApproval
         slot_uri: dataset:ethical_approval
@@ -587,6 +606,59 @@ classes:
         multivalued: true
         range: string
         description: Constructs measured
+      instrument_id:
+        description: The id of the instrument the activity was recorded with, as the `instrument_id` columns of the trial schema's tables write it.
+      engine:
+        multivalued: true
+        range: Engine
+        description: The programs that presented the activity and recorded it. Each entry has `name`, `version` and `url`.
+
+  Engine:
+    description: A program that presented an activity and recorded it (e.g., a task program or a questionnaire platform).
+    attributes:
+      name:
+        required: true
+        description: The name of the program, as `engine_name` in the trial schema's `StudyflowLog` table (the run log) writes it.
+      version:
+        description: The version of the program, as `engine_version` in the trial schema's `StudyflowLog` table (the run log) writes it.
+      url:
+        range: uri
+        description: A link to the program (e.g., its repository or its page).
+
+  SourceData:
+    description: Data a dataset was converted from, with the converters that made the dataset from them.
+    attributes:
+      name:
+        required: true
+        description: The name of the source data.
+      url:
+        range: uri
+        description: Where the source data are found.
+      doi:
+        range: DoiString
+        description: DOI of the source data.
+      version:
+        description: The version of the source data that was converted.
+      description:
+        description: What the source data are.
+      converter:
+        multivalued: true
+        range: Converter
+        description: The programs that converted the source data into this dataset. Each entry has `name`, `version`, `url` and `description`.
+
+  Converter:
+    description: A program that converted source data into a dataset.
+    attributes:
+      name:
+        required: true
+        description: The name of the converter.
+      version:
+        description: The version of the converter that was used.
+      url:
+        range: uri
+        description: A link to the converter (e.g., its repository).
+      description:
+        description: What the converter does.
 
   AccessConditions:
     description: Access requirements and restrictions for a dataset.
