@@ -584,6 +584,9 @@
     "unit": {
       "@id": "unit"
     },
+    "object_version": {
+      "@id": "object_version"
+    },
     "presentation_id": {
       "@id": "presentation_id"
     },

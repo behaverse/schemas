@@ -1567,20 +1567,44 @@
           "title": "Index In Source"
         },
         "index_in_trial": {
-          "description": "Refers to individual stimuli within the sequence or set of stimuli shown during a trial.",
+          "description": "Refers to individual stimuli within the sequence or set of stimuli shown during a trial. Stimuli that appear at the same moment share a value, and a stimulus that appears later takes the next one.",
           "type": [
             "integer",
             "null"
           ],
           "title": "Index In Trial"
         },
+        "language": {
+          "description": "The language the stimulus was presented in, as a BCP 47 language tag, in the form of `language` in the `Response` table. Empty when the stimulus has no language (e.g., a dot, a tone).",
+          "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Language"
+        },
         "object_id": {
-          "description": "A stimulus is defined by a set of features. This variable is used to identify each time the same stimulus features were used.",
+          "description": "A stimulus is defined by a set of features. This variable is used to identify each time the same stimulus features were used. It is the name of the stimulus that the trial's `Response` row carries in `stimulus_id`.",
           "type": [
             "string",
             "null"
           ],
           "title": "Object Id"
+        },
+        "object_version": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The version of the stimulus that was shown, beside `object_id`, which names it. For a text shown in a given language, it is the version of the text in that language. Empty when the program's stimuli have no versions.",
+          "title": "Object Version"
         },
         "onset": {
           "description": "Duration between the start of the trial and the appearance of the stimulus, in seconds.",

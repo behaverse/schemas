@@ -1841,7 +1841,7 @@ classes:
             value: "`response_id` in the `Response` table, within the same `runtime_id`"
       object_id:
         range: string
-        description: "A stimulus is defined by a set of features. This variable is used to identify each time the same stimulus features were used."
+        description: "A stimulus is defined by a set of features. This variable is used to identify each time the same stimulus features were used. It is the name of the stimulus that the trial's `Response` row carries in `stimulus_id`."
         annotations:
           categories:
             value:
@@ -1851,6 +1851,17 @@ classes:
           notes:
             value:
             - "For example, if the same white digit \"3\" is shown in a digit span sequence, all those instances would have the same `object_id` although they would have different `id`s (as they appeared at different times)."
+      object_version:
+        any_of:
+        - range: integer
+        - range: string
+        description: "The version of the stimulus that was shown, beside `object_id`, which names it. For a text shown in a given language, it is the version of the text in that language. Empty when the program's stimuli have no versions."
+        annotations:
+          categories:
+            value:
+            - "Context"
+          bdm_type:
+            value: "integer | string"
       presentation_id:
         range: string
         description: "In a multitasking setting, a particular instance of a stimulus (e.g., the current letter \"A\") may be used by multiple tasks at the same time (e.g, in the dual N-back task). Because these are different trials, they will have different `trial_index` values and hence will have different rows in the `Stimulus` table. We use `presentation_id` to indicate that a given stimulus is in fact the same instance across those trials."
@@ -1862,7 +1873,7 @@ classes:
             value: "string"
       index_in_trial:
         range: integer
-        description: "Refers to individual stimuli within the sequence or set of stimuli shown during a trial."
+        description: "Refers to individual stimuli within the sequence or set of stimuli shown during a trial. Stimuli that appear at the same moment share a value, and a stimulus that appears later takes the next one."
         annotations:
           categories:
             value:
@@ -1984,6 +1995,17 @@ classes:
             - "What"
           bdm_type:
             value: "string"
+      language:
+        range: string
+        slot_uri: sdo:inLanguage
+        pattern: "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$"
+        description: "The language the stimulus was presented in, as a BCP 47 language tag, in the form of `language` in the `Response` table. Empty when the stimulus has no language (e.g., a dot, a tone)."
+        annotations:
+          categories:
+            value:
+            - "What"
+          bdm_type:
+            value: "string"
       source:
         range: string
         required: true
@@ -2029,6 +2051,10 @@ classes:
             - "What"
           bdm_type:
             value: "enum"
+          notes:
+            value:
+            - "The values form two groups: the roles of a stimulus in a trial of a task (`target` to `response_mapping`) and the roles of a message (`progression` to `thank_you`). A row uses one group or the other."
+            - "A message with several roles carries them joined by `;` with no spaces (e.g., `your_job;response`), in the order of the list of values."
       animation:
         range: string
         description: "Describes the animation used to display a specific stimulus in a human-readable format. For example, \"fadeIn 3s\" indicates a 3-second fade-in animation."

@@ -1905,10 +1905,19 @@
           "name": "object_id",
           "type": "string",
           "requirement": "optional",
-          "description": "A stimulus is defined by a set of features. This variable is used to identify each time the same stimulus features were used.",
+          "description": "A stimulus is defined by a set of features. This variable is used to identify each time the same stimulus features were used. It is the name of the stimulus that the trial's `Response` row carries in `stimulus_id`.",
           "notes": [
             "For example, if the same white digit \"3\" is shown in a digit span sequence, all those instances would have the same `object_id` although they would have different `id`s (as they appeared at different times)."
           ]
+        },
+        {
+          "categories": [
+            "Context"
+          ],
+          "name": "object_version",
+          "type": "integer | string",
+          "requirement": "optional",
+          "description": "The version of the stimulus that was shown, beside `object_id`, which names it. For a text shown in a given language, it is the version of the text in that language. Empty when the program's stimuli have no versions."
         },
         {
           "categories": [
@@ -1926,7 +1935,7 @@
           "name": "index_in_trial",
           "type": "integer",
           "requirement": "optional",
-          "description": "Refers to individual stimuli within the sequence or set of stimuli shown during a trial."
+          "description": "Refers to individual stimuli within the sequence or set of stimuli shown during a trial. Stimuli that appear at the same moment share a value, and a stimulus that appears later takes the next one."
         },
         {
           "categories": [
@@ -2031,6 +2040,15 @@
           "type": "string",
           "requirement": "required",
           "description": "A human readable, compact description of the main aspects of the stimulus. The description for a given stimulus depends on the task but follows a specific template for a given task. Because of this, it looks like the `description` could be parsed and converted into a more structured format---however, this is not the intention; structured data will be available in other tables; here, description is for human readability and facilitates the understanding of the data."
+        },
+        {
+          "categories": [
+            "What"
+          ],
+          "name": "language",
+          "type": "string",
+          "requirement": "optional",
+          "description": "The language the stimulus was presented in, as a BCP 47 language tag, in the form of `language` in the `Response` table. Empty when the stimulus has no language (e.g., a dot, a tone)."
         },
         {
           "categories": [
@@ -2223,7 +2241,11 @@
               "description": "A message that marks the end of an activity and thanks the agent."
             }
           ],
-          "values_exhaustive": false
+          "values_exhaustive": false,
+          "notes": [
+            "The values form two groups: the roles of a stimulus in a trial of a task (`target` to `response_mapping`) and the roles of a message (`progression` to `thank_you`). A row uses one group or the other.",
+            "A message with several roles carries them joined by `;` with no spaces (e.g., `your_job;response`), in the order of the list of values."
+          ]
         },
         {
           "categories": [
