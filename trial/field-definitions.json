@@ -1,6 +1,6 @@
 {
   "schema": "trial",
-  "version": "26.0811",
+  "version": "26.1213",
   "namespace": "https://behaverse.org/schemas/trial",
   "description": "Tidy tables describing trial-level behavioral data for cognitive tests and questionnaires, derived from raw events. The component, parameter, and score tables are keyed by their natural keys and carry no surrogate primary key.",
   "tables": [
