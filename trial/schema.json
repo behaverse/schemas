@@ -737,6 +737,14 @@
           ],
           "title": "Correct"
         },
+        "current_state_index": {
+          "description": "The state of the task in which the trial starts, as a number the dataset gives each state the agent can observe. The dataset numbers the states of the task from 1 and lists them in its codebook; one number is one state throughout the dataset. Empty for a task whose states cannot be listed.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Current State Index"
+        },
         "decided_by": {
           "description": "Who chose this response's action: `self` (the row's own agent—the default), `task` (an instructed/forced trial: the task dictated the action), or the `agent_id` of another agent whose earlier or concurrent choice this row replays/observes (`other_agent` when that agent's identity is unknown). When another agent answers the trial in this agent's place (e.g., a language model), the row stays this agent's and `decided_by` holds the `agent_id` of the agent that answered.",
           "type": [
@@ -786,6 +794,22 @@
           "$ref": "#/$defs/FeedbackTypeEnum",
           "description": "Lists the different kinds of feedback that were shown on a given trial. When multiple types of feedback were used, feedback will list them using `;` as a separator. If a given type of feedback was shown multiple times during a trial, that feedback type is listed only once (i.e., feedback_description does *not* represent the sequence of feedbacks).",
           "title": "Feedback Description"
+        },
+        "feedback_presented_description": {
+          "description": "The answer the feedback presented as the correct one, as text, when that answer is not an option (e.g., a category name).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Feedback Presented Description"
+        },
+        "feedback_presented_option_index": {
+          "description": "The option the feedback presented as the correct one, on the same scale as `response_option_index` and `expected_response_option_index`. `0` means the feedback said no response should have been made. Empty means the feedback presented no option.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Feedback Presented Option Index"
         },
         "group_name": {
           "description": "Agents may be assigned to different groups. Typically, different groups will have different experiences within a study.",
@@ -848,7 +872,7 @@
           "title": "Job Type"
         },
         "language": {
-          "description": "The language the task was completed in, expressed as a two-letter code within the [ISO_639-1 standard](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes).",
+          "description": "The language the task was completed in, as a BCP 47 language tag, of which the two-letter code is the common case (e.g., `en`, `pt-BR`, `fr-x-informal`).",
           "type": [
             "string",
             "null"
@@ -864,6 +888,14 @@
           "$ref": "#/$defs/MultitaskTypeEnum",
           "description": "Agents may be required to perform multiple tasks at the same time. This variable indicates the type of multitasking required.",
           "title": "Multitask Type"
+        },
+        "next_state_index": {
+          "description": "The state of the task the trial's last response leads to, numbered as in `current_state_index`. Empty when that response leads to no further state.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Next State Index"
         },
         "option_count": {
           "description": "The number of options the participant can choose from on a given trial.",
@@ -1025,6 +1057,14 @@
           ],
           "title": "Response Validation Time"
         },
+        "response_window_duration": {
+          "description": "The time the agent had to complete the response on this trial, in seconds, counted from the moment `response_time` counts from. Empty when the trial had no limit.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Response Window Duration"
+        },
         "runtime_id": {
           "anyOf": [
             {
@@ -1078,6 +1118,14 @@
             "null"
           ],
           "title": "Stimulus Description"
+        },
+        "stimulus_duration": {
+          "description": "Duration between the appearance and the disappearance of the trial's stimulus, in seconds. It starts at `stimulus_onset`. When the trial has several stimuli, it runs from the appearance of the first of them to the disappearance of the last.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Stimulus Duration"
         },
         "stimulus_id": {
           "anyOf": [
@@ -1180,8 +1228,16 @@
         },
         "stimulus_type": {
           "$ref": "#/$defs/StimulusTypeEnum",
-          "description": "The kind of stimulus shown; BDM distinguishes messages and questions.",
+          "description": "The kind of stimulus shown: a message, the game rules re-opened during a run, a hint, or a question.",
           "title": "Stimulus Type"
+        },
+        "study_id": {
+          "description": "The identifier the study's design gives it: the `id` of the study in its studyflow file, written unchanged.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Study Id"
         },
         "study_name": {
           "description": "The name of the study or experiment.",
@@ -1205,7 +1261,7 @@
           "title": "Task Index"
         },
         "timed_out": {
-          "description": "Some tasks require agents to give a response within a certain time limit. When agents fail to respond before that time runs out, timed_out is set to TRUE.",
+          "description": "Some tasks require agents to give a response within a certain time limit. When agents fail to respond before that time runs out, timed_out is set to TRUE. It is TRUE exactly when no response was completed within `response_window_duration`.",
           "type": [
             "boolean",
             "null"
@@ -1831,9 +1887,11 @@
       "type": "string"
     },
     "StimulusTypeEnum": {
-      "description": "The two stimulus types BDM distinguishes.",
+      "description": "The four stimulus types BDM distinguishes.",
       "enum": [
         "message",
+        "game_rules",
+        "hint",
         "question"
       ],
       "title": "StimulusTypeEnum",

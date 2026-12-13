@@ -133,10 +133,14 @@ enums:
       instruction:
         description: "Presents written and/or visual instructions to the agent."
   StimulusTypeEnum:
-    description: "The two stimulus types BDM distinguishes."
+    description: "The four stimulus types BDM distinguishes."
     permissible_values:
       message:
-        description: "The stimulus is a message shown to agents (e.g., task instructions)."
+        description: "The stimulus is a message shown to agents that is neither `game_rules` nor `hint` (e.g., an instruction screen, a page of information, a closing page)."
+      game_rules:
+        description: "The stimulus is the task's instructions, re-opened by the agent during a run."
+      hint:
+        description: "The stimulus is a message the task shows to help an agent who is stuck, on request or after a period without input."
       question:
         description: "The stimulus may consist of text, images, and/or sounds; it requires agents to make a decision based on the content of the stimulus."
   StimulusStructureEnum:
@@ -784,6 +788,15 @@ classes:
             - "Context"
           bdm_type:
             value: "string"
+      study_id:
+        range: string
+        description: "The identifier the study's design gives it: the `id` of the study in its studyflow file, written unchanged."
+        annotations:
+          categories:
+            value:
+            - "Context"
+          bdm_type:
+            value: "string"
       group_name:
         range: string
         description: "Agents may be assigned to different groups. Typically, different groups will have different experiences within a study."
@@ -865,7 +878,7 @@ classes:
       language:
         range: string
         slot_uri: sdo:inLanguage
-        description: "The language the task was completed in, expressed as a two-letter code within the [ISO_639-1 standard](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes)."
+        description: "The language the task was completed in, as a BCP 47 language tag, of which the two-letter code is the common case (e.g., `en`, `pt-BR`, `fr-x-informal`)."
         annotations:
           categories:
             value:
@@ -1099,6 +1112,32 @@ classes:
             - "Task"
           bdm_type:
             value: "integer | string"
+      current_state_index:
+        range: integer
+        description: "The state of the task in which the trial starts, as a number the dataset gives each state the agent can observe. The dataset numbers the states of the task from 1 and lists them in its codebook; one number is one state throughout the dataset. Empty for a task whose states cannot be listed."
+        annotations:
+          categories:
+            value:
+            - "Task"
+          bdm_type:
+            value: "integer"
+          range_description:
+            value: "1-based index of the state in the dataset's list of the task's states"
+          notes:
+            value:
+            - "It is the number the parameter tables use along the axis named `state`: in `TrialParameter` and `TaskParameter`, `parameter_dimensions` = `state;action` with `parameter_index` = `3;1` means state 3, action 1."
+            - "A state the task hides from the agent is not recorded here; it goes in `TrialParameter`."
+      next_state_index:
+        range: integer
+        description: "The state of the task the trial's last response leads to, numbered as in `current_state_index`. Empty when that response leads to no further state."
+        annotations:
+          categories:
+            value:
+            - "Task"
+          bdm_type:
+            value: "integer"
+          range_description:
+            value: "1-based index of the state in the dataset's list of the task's states"
       stimulus_index:
         range: integer
         multivalued: true
@@ -1135,7 +1174,7 @@ classes:
       stimulus_type:
         range: StimulusTypeEnum
         required: true
-        description: "The kind of stimulus shown; BDM distinguishes messages and questions."
+        description: "The kind of stimulus shown: a message, the game rules re-opened during a run, a hint, or a question."
         annotations:
           categories:
             value:
@@ -1156,6 +1195,17 @@ classes:
           notes:
             value:
             - "In questionnaires this is typically 0, since the question is usually present from the start of the trial."
+      stimulus_duration:
+        range: float
+        description: "Duration between the appearance and the disappearance of the trial's stimulus, in seconds. It starts at `stimulus_onset`. When the trial has several stimuli, it runs from the appearance of the first of them to the disappearance of the last."
+        annotations:
+          categories:
+            value:
+            - "Stimulus"
+          bdm_type:
+            value: "float"
+          range_description:
+            value: "seconds"
       stimulus_panel_count:
         range: integer
         description: "The number of panels or screen areas stimuli may appear on during the trial. For example, in a task where stimuli to be compared are presented on the left and right side of the screen, stimulus_panel_count = 2."
@@ -1525,9 +1575,20 @@ classes:
             - "Response"
           bdm_type:
             value: "boolean"
+      response_window_duration:
+        range: float
+        description: "The time the agent had to complete the response on this trial, in seconds, counted from the moment `response_time` counts from. Empty when the trial had no limit."
+        annotations:
+          categories:
+            value:
+            - "Response"
+          bdm_type:
+            value: "float"
+          range_description:
+            value: "seconds"
       timed_out:
         range: boolean
-        description: "Some tasks require agents to give a response within a certain time limit. When agents fail to respond before that time runs out, timed_out is set to TRUE."
+        description: "Some tasks require agents to give a response within a certain time limit. When agents fail to respond before that time runs out, timed_out is set to TRUE. It is TRUE exactly when no response was completed within `response_window_duration`."
         annotations:
           categories:
             value:
@@ -1609,6 +1670,28 @@ classes:
             value:
             - "This list is not exhaustive and characterizing feedback in the future will involve more variables (e.g., separating the type of information shown (e.g., correctness) and how it is shown (“on_option” versus “on_screen”)."
             - "NOTE2: We don’t consider here as “feedback”, the kind of feedback that is used in UI to confirm to users that a button has indeed been clicked."
+      feedback_presented_option_index:
+        range: integer
+        description: "The option the feedback presented as the correct one, on the same scale as `response_option_index` and `expected_response_option_index`. `0` means the feedback said no response should have been made. Empty means the feedback presented no option."
+        annotations:
+          categories:
+            value:
+            - "Feedback"
+          bdm_type:
+            value: "integer"
+          notes:
+            value:
+            - "This column and `feedback_presented_description` record what the agent was told, true or not; `expected_response_option_index` stays the answer key. With truthful feedback this column equals `expected_response_option_index`. With false feedback they differ."
+            - "When this column or `feedback_presented_description` is filled, `feedback_description` includes `expected_response`."
+      feedback_presented_description:
+        range: string
+        description: "The answer the feedback presented as the correct one, as text, when that answer is not an option (e.g., a category name)."
+        annotations:
+          categories:
+            value:
+            - "Feedback"
+          bdm_type:
+            value: "string"
       outcome_description:
         range: string
         description: "Describes the observable consequences of the agent's response (e.g., \"the opened box is empty\"). A consequence the agent could not observe is not recorded here; the value counted, shown or not, goes in `score`."
