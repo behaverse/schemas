@@ -540,6 +540,24 @@
           "description": "Indicates the symbol orientation.",
           "title": "Orientation"
         },
+        "outcome_numeric": {
+          "description": "The amount that one possible outcome of the option would give, as stated to the agent (e.g., 4 points). Each possible outcome of an option is one row: \"80% chance of 4 points, otherwise 0\" is two rows, and \"3 points for sure\" is one row with `outcome_probability` = 1.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Outcome Numeric"
+        },
+        "outcome_probability": {
+          "description": "The chance of the outcome in `outcome_numeric`, as stated to the agent, from 0 to 1. Empty when the chance is not stated (e.g., an ambiguous gamble).",
+          "maximum": 1,
+          "minimum": 0,
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Outcome Probability"
+        },
         "panel_id": {
           "description": "Identifier of the panel this option is displayed over.",
           "type": [

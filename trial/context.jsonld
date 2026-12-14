@@ -148,6 +148,14 @@
       },
       "@id": "orientation"
     },
+    "outcome_numeric": {
+      "@type": "xsd:float",
+      "@id": "outcome_numeric"
+    },
+    "outcome_probability": {
+      "@type": "xsd:float",
+      "@id": "outcome_probability"
+    },
     "symbol_count": {
       "@type": "xsd:integer",
       "@id": "symbol_count"
@@ -353,10 +361,6 @@
     },
     "outcome_description": {
       "@id": "outcome_description"
-    },
-    "outcome_numeric": {
-      "@type": "xsd:float",
-      "@id": "outcome_numeric"
     },
     "response_count": {
       "@type": "xsd:integer",

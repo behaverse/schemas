@@ -3187,6 +3187,34 @@
           "notes": [
             "If none of the predefined orientations apply, leave this field empty or use a custom human-readable label. Make sure custom labels are clearly defined in the codebook."
           ]
+        },
+        {
+          "categories": [
+            "What"
+          ],
+          "name": "outcome_numeric",
+          "type": "float",
+          "requirement": "optional",
+          "description": "The amount that one possible outcome of the option would give, as stated to the agent (e.g., 4 points). Each possible outcome of an option is one row: \"80% chance of 4 points, otherwise 0\" is two rows, and \"3 points for sure\" is one row with `outcome_probability` = 1.",
+          "notes": [
+            "This is the stated amount, not the true one. An amount the task hides, or one that differs from what the agent was shown, goes in the `TrialParameter` table.",
+            "`outcome_numeric` in the `Response` table is the outcome that happened; here it is an outcome that could happen. It is the same quantity at two moments, so it keeps one name.",
+            "`value` in the `Option` table does not change: it stays one number for the whole option."
+          ]
+        },
+        {
+          "categories": [
+            "What"
+          ],
+          "name": "outcome_probability",
+          "type": "float",
+          "requirement": "optional",
+          "description": "The chance of the outcome in `outcome_numeric`, as stated to the agent, from 0 to 1. Empty when the chance is not stated (e.g., an ambiguous gamble).",
+          "range": "0 to 1",
+          "notes": [
+            "This is the stated chance, not the true one. A chance the task hides, or one that differs from what the agent was shown, goes in the `TrialParameter` table.",
+            "For example, an option A that gives 3 points for sure and an option B that gives 4 points with a chance of 0.8, otherwise 0, are three rows: (A, `index` 1, 3, 1), (B, 1, 4, 0.8) and (B, 2, 0, 0.2)."
+          ]
         }
       ]
     },
