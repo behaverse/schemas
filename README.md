@@ -34,7 +34,7 @@ Extension of W3C CSVW with support for R/Python data types including categorical
 ### <img src="assets/img/schema_C.png" height="40" style="vertical-align: middle;"> catalog 
 Metadata schema for describing thematic catalogs of datasets that share specific characteristics or serve particular research applications. Extends schema.org/DataCatalog. Supports hierarchical organization through nested catalogs.
 
-- **Version**: v26.0808  ·  **Source**: [`catalog/schema.linkml.yaml`](catalog/schema.linkml.yaml)
+- **Version**: v26.1214  ·  **Source**: [`catalog/schema.linkml.yaml`](catalog/schema.linkml.yaml)
 - **Namespace**: `https://behaverse.org/schemas/catalog#`
 - **Context**: [`catalog/context.jsonld`](catalog/context.jsonld) · **JSON Schema**: [`catalog/schema.json`](catalog/schema.json) · **Docs**: [`catalog/README.md`](catalog/README.md)
 
@@ -43,7 +43,7 @@ Metadata schema for describing thematic catalogs of datasets that share specific
 ### <img src="assets/img/schema_D.png" height="40" style="vertical-align: middle;"> dataset
 Metadata schema for describing cognitive science datasets with comprehensive coverage of participant demographics, measurement techniques, cognitive tasks, and data access information.
 
-- **Version**: v26.1213  ·  **Source**: [`dataset/schema.linkml.yaml`](dataset/schema.linkml.yaml)
+- **Version**: v26.1214  ·  **Source**: [`dataset/schema.linkml.yaml`](dataset/schema.linkml.yaml)
 - **Namespace**: `https://behaverse.org/schemas/dataset#`
 - **Context**: [`dataset/context.jsonld`](dataset/context.jsonld) · **JSON Schema**: [`dataset/schema.json`](dataset/schema.json) · **Docs**: [`dataset/README.md`](dataset/README.md)
 

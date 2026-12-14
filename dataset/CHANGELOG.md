@@ -5,6 +5,12 @@ All notable changes to the Dataset schema will be documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project uses [Calendar Versioning](https://calver.org/) (YY.MMDD).
 
+## [26.1214] - 2026-12-14
+
+### Breaking
+
+- **The context's `name` is `schema:name`** (`https://schema.org/name`), as the card's `name` declares in the source and as the context published up to release `26.0805`. From `26.0808` to `26.1213` it was `common:name` (`https://behaverse.org/schemas/common#name`). A JSON-LD processor expands the `name` of the card, a person and an activity to the schema.org term again. It expands the `name` of a source and a program, which `26.1213` added, to the schema.org term for the first time. The JSON Schema changes only its `$id` and `version`, so every card valid against `26.1213` is valid against `26.1214`.
+
 ## [26.1213] - 2026-12-13
 
 ### Added

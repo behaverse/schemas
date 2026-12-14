@@ -2,6 +2,12 @@
 
 All notable changes to the Catalog schema will be documented in this file.
 
+## [26.1214] - 2026-12-14
+
+### Breaking
+
+- **The context's `name` is `schema:name`** (`https://schema.org/name`), as the catalog's `name` declares in the source and as the context published up to release `26.0805`. In `26.0808` it was `common:name` (`https://behaverse.org/schemas/common#name`). A JSON-LD processor expands the catalog's `name`, and a curator's, to the schema.org term again. The JSON Schema changes only its `$id` and `version`, so every catalog valid against `26.0808` is valid against `26.1214`.
+
 ## [26.0808] - 2026-08-08
 
 ### Changed

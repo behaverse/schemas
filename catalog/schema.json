@@ -215,7 +215,7 @@
       "type": "object"
     }
   },
-  "$id": "https://behaverse.org/schemas/catalog/v26.0808/schema.json",
+  "$id": "https://behaverse.org/schemas/catalog/v26.1214/schema.json",
   "$schema": "https://json-schema.org/draft/2019-09/schema",
   "additionalProperties": true,
   "description": "A thematic catalog of datasets.",
@@ -351,5 +351,5 @@
   ],
   "title": "catalog",
   "type": "object",
-  "version": "26.0808"
+  "version": "26.1214"
 }

@@ -48,7 +48,7 @@
       "@container": "@set"
     },
     "name": {
-      "@id": "common:name"
+      "@id": "schema:name"
     },
     "trials": {
       "@type": "xsd:integer",

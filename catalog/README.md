@@ -10,7 +10,7 @@ The Behaverse `catalog` schema extends `https://schema.org/DataCatalog`. Further
 
 Catalogs can be nested hierarchically—a catalog can contain child catalogs using the `catalogs` property, enabling multi-level organization (e.g., a "Mental Health" catalog containing "Pediatric Mental Health" and "Adult Mental Health" sub-catalogs).
 
-- **Version**: v26.0703
+- **Version**: v26.1214
 - **Namespace**: `https://behaverse.org/schemas/catalog#`
 - **Format**: JSON or JSON-LD
 - **JSON-LD type**: `schema:DataCatalog` (set `@type` in the document for schema.org / Dataset Search discoverability)
