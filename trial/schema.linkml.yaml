@@ -2020,7 +2020,7 @@ classes:
             value: "string"
           notes:
             value:
-            - "Stimuli that come from the same source have the same data scheme and could thus be described in a table named after the `stimulus_source`. `stimulus_source` indicates which table contains the full information about the stimulus; e.g., \"digits1to9\"."
+            - "Stimuli that come from the same source have the same data scheme, and their features are in the source table `stimuli/<source>.csv` (see \"Source tables\" in the trial schema's README). `stimulus_source` indicates which table contains the full information about the stimulus; e.g., \"digits1to9\"."
             - "One could include a `source_count` variable here that indicates how many different stimuli there are in the set; but it's better stored in the table that contains information about that stimulus source."
       source_type:
         range: SourceTypeEnum
@@ -2307,7 +2307,7 @@ classes:
       source:
         range: string
         required: true
-        description: "Refers to the specific generator or set from which the option originates. Options sharing the same source have the same data structure and can be thus collectively described in a table named after `option_source` (e.g., \"digit1to9\")."
+        description: "Refers to the specific generator or set from which the option originates (e.g., \"digit1to9\"). Options sharing the same source have the same data structure, and their features are in the source table `options/<source>.csv` (see \"Source tables\" in the trial schema's README)."
         annotations:
           categories:
             value:
@@ -2348,8 +2348,12 @@ classes:
             value:
             - "To maintain clarity and consistency, BDM recommends using CSS-style naming conventions for common animations (e.g., \"3s linear slide-in\")."
   Input:
-    description: "A detailed log of all inputs recorded during the trial, such as clicks and key presses: each input is one row."
+    description: "A detailed log of the clicks and key presses recorded during the trial: each click and each key press is one row."
     title: "Input"
+    annotations:
+      notes:
+        value:
+        - "Other inputs (e.g., a touch, a drag, a swipe) are not yet recorded in this table."
     attributes:
       runtime_id:
         any_of:
@@ -2370,7 +2374,7 @@ classes:
         - range: string
         - range: integer
         required: true
-        description: "Primary key; each input (e.g., a click or a key press) has its own identifier value that is unique within the table."
+        description: "Primary key; each input (a click or a key press) has its own identifier value that is unique within the table."
         annotations:
           categories:
             value:
@@ -2788,6 +2792,9 @@ classes:
             value: "index"
           range_description:
             value: "1-based index"
+          notes:
+            value:
+            - "On a row that is a possible outcome of the option (see `outcome_numeric`) and is not displayed, `index` only numbers the row, the outcomes in the order the task states them; the stacking order concerns the rows that are displayed. `index` stays unique within the option. When an outcome is also displayed as a part of the option, it is written on the row of that part."
       option_id:
         any_of:
         - range: string
@@ -2969,6 +2976,7 @@ classes:
             - "This is the stated amount, not the true one. An amount the task hides, or one that differs from what the agent was shown, goes in a parameter table: `TrialParameter` when it varies from trial to trial, `TaskParameter` when it is fixed for a block or for the run."
             - "`outcome_numeric` in the `Response` table is the outcome that happened; here it is an outcome that could happen. It is the same quantity at two moments, so it keeps one name."
             - "`value` in the `Option` table does not change: it stays one number for the whole option."
+            - "A displayed part that is not an outcome leaves `outcome_numeric` and `outcome_probability` empty."
       outcome_probability:
         range: float
         minimum_value: 0

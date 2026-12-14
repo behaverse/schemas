@@ -2059,7 +2059,7 @@
           "requirement": "required",
           "description": "Refers to the specific generator or set the stimulus belongs to.",
           "notes": [
-            "Stimuli that come from the same source have the same data scheme and could thus be described in a table named after the `stimulus_source`. `stimulus_source` indicates which table contains the full information about the stimulus; e.g., \"digits1to9\".",
+            "Stimuli that come from the same source have the same data scheme, and their features are in the source table `stimuli/<source>.csv` (see \"Source tables\" in the trial schema's README). `stimulus_source` indicates which table contains the full information about the stimulus; e.g., \"digits1to9\".",
             "One could include a `source_count` variable here that indicates how many different stimuli there are in the set; but it's better stored in the table that contains information about that stimulus source."
           ]
         },
@@ -2476,7 +2476,7 @@
           "name": "source",
           "type": "string",
           "requirement": "required",
-          "description": "Refers to the specific generator or set from which the option originates. Options sharing the same source have the same data structure and can be thus collectively described in a table named after `option_source` (e.g., \"digit1to9\").",
+          "description": "Refers to the specific generator or set from which the option originates (e.g., \"digit1to9\"). Options sharing the same source have the same data structure, and their features are in the source table `options/<source>.csv` (see \"Source tables\" in the trial schema's README).",
           "notes": [
             "The `option_source` specifies the table or file that provides complete details about the option. For instance, `option_source=digit1to9` indicates a source containing information on digits 1 to 9."
           ]
@@ -2529,7 +2529,10 @@
       "slug": "input",
       "docs_url": "https://behaverse.org/schemas/trial/input",
       "label": "Input",
-      "description": "A detailed log of all inputs recorded during the trial, such as clicks and key presses: each input is one row.",
+      "description": "A detailed log of the clicks and key presses recorded during the trial: each click and each key press is one row.",
+      "notes": [
+        "Other inputs (e.g., a touch, a drag, a swipe) are not yet recorded in this table."
+      ],
       "fields": [
         {
           "categories": [
@@ -2548,7 +2551,7 @@
           "name": "input_id",
           "type": "PRIMARY KEY",
           "requirement": "required",
-          "description": "Primary key; each input (e.g., a click or a key press) has its own identifier value that is unique within the table."
+          "description": "Primary key; each input (a click or a key press) has its own identifier value that is unique within the table."
         },
         {
           "categories": [
@@ -2990,7 +2993,10 @@
           "type": "index",
           "requirement": "required",
           "description": "A 1-based index differentiating each part and indicating the stacking order of them. An option component with a higher `index` is displayed on top of those with lower values, similar to CSS z-index property.",
-          "range": "1-based index"
+          "range": "1-based index",
+          "notes": [
+            "On a row that is a possible outcome of the option (see `outcome_numeric`) and is not displayed, `index` only numbers the row, the outcomes in the order the task states them; the stacking order concerns the rows that are displayed. `index` stays unique within the option. When an outcome is also displayed as a part of the option, it is written on the row of that part."
+          ]
         },
         {
           "categories": [
@@ -3222,7 +3228,8 @@
           "notes": [
             "This is the stated amount, not the true one. An amount the task hides, or one that differs from what the agent was shown, goes in a parameter table: `TrialParameter` when it varies from trial to trial, `TaskParameter` when it is fixed for a block or for the run.",
             "`outcome_numeric` in the `Response` table is the outcome that happened; here it is an outcome that could happen. It is the same quantity at two moments, so it keeps one name.",
-            "`value` in the `Option` table does not change: it stays one number for the whole option."
+            "`value` in the `Option` table does not change: it stays one number for the whole option.",
+            "A displayed part that is not an outcome leaves `outcome_numeric` and `outcome_probability` empty."
           ]
         },
         {

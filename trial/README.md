@@ -48,14 +48,14 @@ A source table gives the features of the stimuli, or of the options, that come f
 - **Name and place.** `stimuli/<source>.csv` for stimuli and `options/<source>.csv` for options, in the folder that holds the run's `stimulus.csv` and `option.csv`. `<source>` is the value of `source` in the `Stimulus` or `Option` table, which a `Response` row carries as `stimulus_source` or `option_source`.
 - **Key.** A stimulus's table is keyed by `runtime_id` with `stimulus_id`, which holds the stimulus's name: the value a `Response` row carries in `stimulus_id` and a `Stimulus` row in `object_id`. An option's table is keyed by `runtime_id` with `object_id`, the option's `object_id` in the `Option` table; it is not keyed by `option_id`, which in the `Response` table names the options offered rather than one option, nor by the `option_id` of the `Option` table, which identifies one presentation of an option.
 - **Rows.** One row per distinct stimulus or option of the run, whether it was drawn from a set or generated on the trial.
-- **Features.** Every other column is a feature: a property of the stimulus or option itself, such as how it looks or sounds, or what is known about it (a word's frequency). What the task does with it is not a feature: the correct answer stays in the `expected_response_…` columns of `Response`, and a hidden value in `TrialParameter` or `TaskParameter`. The dataset names the feature columns and describes them in its codebook. They take no `custom_` prefix, since the whole table is the dataset's, and their order is the order of the feature vector.
+- **Features.** Every other column is a feature: a property of the stimulus or option itself, which it has whatever task uses it, such as how it looks or sounds, or what is known about it (a word's frequency). What the task does with it is not a feature: the correct answer stays in the `expected_response_…` columns of `Response`, and a hidden value in `TrialParameter` or `TaskParameter`. The dataset names the feature columns and describes them in its codebook. They take no `custom_` prefix, since the whole table is the dataset's, and their order is the order of the feature vector.
 
 The Shepard task draws its stimuli from a set of eight shapes, `shj_shapes`. Two stimuli of a run, in `stimuli/shj_shapes.csv` (the `runtime_id` column left out):
 
 | `stimulus_id` | `size` | `color` | `shape` |
 |---|---|---|---|
-| 1 | `big` | `black` | `triangle` |
-| 2 | `small` | `white` | `square` |
+| `big_black_triangle` | `big` | `black` | `triangle` |
+| `small_white_square` | `small` | `white` | `square` |
 
 A reader takes a `Response` row's `stimulus_source` and `stimulus_id`, and reads the row with the same `runtime_id` and that `stimulus_id` in `stimuli/<stimulus_source>.csv`.
 
