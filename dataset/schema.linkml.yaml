@@ -24,13 +24,13 @@ imports:
 
 annotations:
   # `name` is a key of the card and of several nested entries (a person, an activity, a
-  # source). The generated context gives a key one meaning, and which class's it takes
-  # changes as classes are added. Pinned to the value the context has published since
-  # release 26.0808, so that adding a class does not change it.
+  # source, a program). The generated context gives a key one meaning, and which class's it takes
+  # changes as classes are added. Pinned to schema.org's `name`, which the card declares
+  # (`slot_uri: sdo:name`) and which the catalog family's context also gives the key.
   context_overrides:
     value:
       name:
-        "@id": "common:name"
+        "@id": "schema:name"
   # Docs-only metadata: the dataset Overview groups fields into these categories (in this
   # order). Consumed by gh-pages:scripts/generate_docs.py; ignored by the JSON Schema /
   # JSON-LD generators. `@type` is the JSON-LD node-type row (synthesized from class_uri).

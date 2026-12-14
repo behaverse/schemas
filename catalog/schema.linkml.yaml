@@ -18,10 +18,18 @@ imports:
   - linkml:types
   - ../common/common.linkml
 
-# Docs-only metadata: the catalog Overview groups fields into these categories (in this
-# order). Consumed by gh-pages:scripts/generate_docs.py; ignored by the JSON Schema /
-# JSON-LD generators. `@type` is the JSON-LD node-type row (synthesized from class_uri).
 annotations:
+  # `name` is a key of the catalog and of a curator (the shared `Person`). The generated
+  # context gives a key one meaning, and which class's it takes changes as classes are
+  # added. Pinned to schema.org's `name`, which the catalog declares (`slot_uri: sdo:name`)
+  # and which the dataset family's context also gives the key.
+  context_overrides:
+    value:
+      name:
+        "@id": "schema:name"
+  # Docs-only metadata: the catalog Overview groups fields into these categories (in this
+  # order). Consumed by gh-pages:scripts/generate_docs.py; ignored by the JSON Schema /
+  # JSON-LD generators. `@type` is the JSON-LD node-type row (synthesized from class_uri).
   field_groups:
     value:
       - id: core_metadata

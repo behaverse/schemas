@@ -50,7 +50,7 @@
       "@container": "@set"
     },
     "name": {
-      "@id": "common:name"
+      "@id": "schema:name"
     },
     "pretty_name": {
       "@id": "dc:title"
