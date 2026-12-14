@@ -3,7 +3,7 @@ id: https://behaverse.org/schemas/catalog
 name: catalog
 title: Behaverse Catalog Schema
 description: A metadata schema for thematic catalogs of cognitive science and neuroscience datasets.
-version: "26.0808"
+version: "26.1214"
 license: MIT
 
 prefixes:

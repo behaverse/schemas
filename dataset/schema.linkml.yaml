@@ -3,7 +3,7 @@ id: https://behaverse.org/schemas/dataset
 name: dataset
 title: Behaverse Dataset Schema
 description: A metadata schema for cognitive science and neuroscience datasets with mappings to Schema.org, DataCite, BIDS, and other standards.
-version: "26.1213"
+version: "26.1214"
 license: MIT
 
 prefixes:

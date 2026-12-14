@@ -1,0 +1,355 @@
+{
+  "$defs": {
+    "Catalog": {
+      "additionalProperties": false,
+      "description": "A thematic catalog of datasets.",
+      "properties": {
+        "catalogs": {
+          "description": "List of child catalog URLs that belong to this catalog (for hierarchical organization)",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "title": "Catalogs"
+        },
+        "curator": {
+          "description": "People or organizations that curate this catalog.",
+          "items": {
+            "$ref": "#/$defs/Curator"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "title": "Curator"
+        },
+        "dataset_count": {
+          "description": "Number of datasets currently in this catalog.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Dataset Count"
+        },
+        "datasets": {
+          "description": "List of dataset URLs or DOIs that belong to this catalog (use stable identifiers like DOIs or canonical URLs)",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "title": "Datasets"
+        },
+        "date_created": {
+          "description": "Date this catalog was created (ISO 8601)",
+          "format": "date",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Date Created"
+        },
+        "date_modified": {
+          "description": "Date this catalog definition was last modified (ISO 8601)",
+          "format": "date",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Date Modified"
+        },
+        "description": {
+          "description": "Comprehensive description of the catalog's purpose and scope.",
+          "type": "string",
+          "title": "Description"
+        },
+        "exclusion_criteria": {
+          "description": "Criteria that would exclude a dataset from this catalog.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "title": "Exclusion Criteria"
+        },
+        "inclusion_criteria": {
+          "description": "Specific rules a dataset must meet to be included in this catalog (all criteria must be met)",
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Inclusion Criteria"
+        },
+        "keywords": {
+          "description": "Keywords describing the catalog's focus areas.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "title": "Keywords"
+        },
+        "name": {
+          "description": "Short URL-friendly identifier.",
+          "pattern": "^[a-z0-9_-]+$",
+          "type": "string",
+          "title": "Name"
+        },
+        "pretty_name": {
+          "description": "Human-readable display title.",
+          "type": "string",
+          "title": "Pretty Name"
+        },
+        "related_catalogs": {
+          "description": "Names of other catalogs that frequently overlap with this one.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "title": "Related Catalogs"
+        }
+      },
+      "required": [
+        "name",
+        "pretty_name",
+        "description",
+        "inclusion_criteria"
+      ],
+      "title": "Catalog",
+      "type": "object"
+    },
+    "Curator": {
+      "additionalProperties": false,
+      "description": "A person or organization that curates a catalog. The shape is the shared `Person` class from the common module.",
+      "properties": {
+        "affiliation": {
+          "description": "Institutional affiliation.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Affiliation"
+        },
+        "email": {
+          "description": "Email address.",
+          "pattern": "^\\S+@\\S+\\.\\S+$",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Email"
+        },
+        "name": {
+          "description": "Full name of the person.",
+          "type": "string",
+          "title": "Name"
+        },
+        "orcid": {
+          "description": "ORCID identifier.",
+          "pattern": "^\\d{4}-\\d{4}-\\d{4}-\\d{3}[0-9X]$",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Orcid"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "Curator",
+      "type": "object"
+    },
+    "Person": {
+      "additionalProperties": false,
+      "description": "A person associated with an artifact — a creator, curator, or contributor.",
+      "properties": {
+        "affiliation": {
+          "description": "Institutional affiliation.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Affiliation"
+        },
+        "email": {
+          "description": "Email address.",
+          "pattern": "^\\S+@\\S+\\.\\S+$",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Email"
+        },
+        "name": {
+          "description": "Full name of the person.",
+          "type": "string",
+          "title": "Name"
+        },
+        "orcid": {
+          "description": "ORCID identifier.",
+          "pattern": "^\\d{4}-\\d{4}-\\d{4}-\\d{3}[0-9X]$",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Orcid"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "Person",
+      "type": "object"
+    }
+  },
+  "$id": "https://behaverse.org/schemas/catalog/v26.1214/schema.json",
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "additionalProperties": true,
+  "description": "A thematic catalog of datasets.",
+  "metamodel_version": "1.7.0",
+  "properties": {
+    "@type": {
+      "const": "schema:DataCatalog",
+      "title": "Type",
+      "description": "JSON-LD node type (rdf:type) for schema.org / Google Dataset Search discoverability."
+    },
+    "catalogs": {
+      "description": "List of child catalog URLs that belong to this catalog (for hierarchical organization)",
+      "items": {
+        "type": "string"
+      },
+      "type": [
+        "array",
+        "null"
+      ],
+      "title": "Catalogs"
+    },
+    "curator": {
+      "description": "People or organizations that curate this catalog.",
+      "items": {
+        "$ref": "#/$defs/Curator"
+      },
+      "type": [
+        "array",
+        "null"
+      ],
+      "title": "Curator"
+    },
+    "dataset_count": {
+      "description": "Number of datasets currently in this catalog.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "title": "Dataset Count"
+    },
+    "datasets": {
+      "description": "List of dataset URLs or DOIs that belong to this catalog (use stable identifiers like DOIs or canonical URLs)",
+      "items": {
+        "type": "string"
+      },
+      "type": [
+        "array",
+        "null"
+      ],
+      "title": "Datasets"
+    },
+    "date_created": {
+      "description": "Date this catalog was created (ISO 8601)",
+      "format": "date",
+      "type": [
+        "string",
+        "null"
+      ],
+      "title": "Date Created"
+    },
+    "date_modified": {
+      "description": "Date this catalog definition was last modified (ISO 8601)",
+      "format": "date",
+      "type": [
+        "string",
+        "null"
+      ],
+      "title": "Date Modified"
+    },
+    "description": {
+      "description": "Comprehensive description of the catalog's purpose and scope.",
+      "type": "string",
+      "title": "Description"
+    },
+    "exclusion_criteria": {
+      "description": "Criteria that would exclude a dataset from this catalog.",
+      "items": {
+        "type": "string"
+      },
+      "type": [
+        "array",
+        "null"
+      ],
+      "title": "Exclusion Criteria"
+    },
+    "inclusion_criteria": {
+      "description": "Specific rules a dataset must meet to be included in this catalog (all criteria must be met)",
+      "items": {
+        "type": "string"
+      },
+      "type": "array",
+      "title": "Inclusion Criteria"
+    },
+    "keywords": {
+      "description": "Keywords describing the catalog's focus areas.",
+      "items": {
+        "type": "string"
+      },
+      "type": [
+        "array",
+        "null"
+      ],
+      "title": "Keywords"
+    },
+    "name": {
+      "description": "Short URL-friendly identifier.",
+      "pattern": "^[a-z0-9_-]+$",
+      "type": "string",
+      "title": "Name"
+    },
+    "pretty_name": {
+      "description": "Human-readable display title.",
+      "type": "string",
+      "title": "Pretty Name"
+    },
+    "related_catalogs": {
+      "description": "Names of other catalogs that frequently overlap with this one.",
+      "items": {
+        "type": "string"
+      },
+      "type": [
+        "array",
+        "null"
+      ],
+      "title": "Related Catalogs"
+    }
+  },
+  "required": [
+    "name",
+    "pretty_name",
+    "description",
+    "inclusion_criteria"
+  ],
+  "title": "catalog",
+  "type": "object",
+  "version": "26.1214"
+}
