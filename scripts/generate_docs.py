@@ -10,7 +10,9 @@ Source of truth per schema:
 - catalog, dataset: schema.linkml.yaml (the tree_root class attributes; the
   `field_groups` schema-level annotation drives Overview grouping + field order)
 - trial, event: field-definitions.json (generated render artifact)
-- studyflow: schema.linkml.yaml
+- studyflow: studyflow.moddle.yaml and plugins/<name>.moddle.yaml (Studyflow's own
+  schemas, copied from its repository); schema.linkml.yaml until main's family holds
+  those copies
 - bcsv: schema.json
 The deprecated field-definitions.yaml files are NOT read by any code path.
 
@@ -43,7 +45,9 @@ import re
 # `source` selects the loader branch in load_schema_data():
 #   'linkml'   -> read schema.linkml.yaml tree_root class + field_groups annotation
 #   'json'     -> read schema.json (bcsv)
-#   'studyflow'-> read schema.linkml.yaml via linkml_to_json (classes/enums listing)
+#   'moddle'   -> read studyflow.moddle.yaml and plugins/*.moddle.yaml, Studyflow's own
+#                 schemas (one Overview page); until main's family holds them,
+#                 schema.linkml.yaml via linkml_to_json (classes/enums listing)
 # `multi_table` / `vocabulary` -> read the generated field-definitions.json artifact.
 SCHEMAS = {
     'bcsv': {
@@ -62,8 +66,8 @@ SCHEMAS = {
         'icon': 'schema_D.png',
     },
     'studyflow': {
-        'source': 'studyflow',  # LinkML classes/enums listing
-        'name': 'Studyflow Schema',
+        'source': 'moddle',  # Studyflow's moddle packages, one per schema
+        'name': 'Studyflow Schemas',
         'icon': 'schema_S.png',
     },
     'trial': {
@@ -406,6 +410,45 @@ def load_vocabulary_terms(schema_dir: Path) -> Dict[str, Any]:
     }
 
 
+def load_moddle_packages(schema_dir: Path) -> Optional[Dict[str, Any]]:
+    """Studyflow's own schemas: `studyflow.moddle.yaml` and each `plugins/<name>.moddle.yaml`.
+
+    The files are copies of the schemas in Studyflow's repository. Each states its own
+    name, prefix, namespace (`uri`) and version, so this repository versions none of
+    them. Returns None while the family holds no such file.
+    """
+    packages = []
+    for path in [*sorted(schema_dir.glob('*.moddle.yaml')),
+                 *sorted(schema_dir.glob('plugins/*.moddle.yaml'))]:
+        with open(path, 'r') as f:
+            package = yaml.safe_load(f)
+        packages.append({
+            'file': path.relative_to(schema_dir).as_posix(),
+            'name': str(package.get('name', path.name)),
+            'prefix': str(package.get('prefix', '')),
+            'namespace': str(package.get('uri', '')),
+            'version': str(package.get('version', '')),
+            'description': str(package.get('description', '')),
+            'order': package.get('order', 1000),
+            'types': package.get('types') or [],
+            'enumerations': package.get('enumerations') or [],
+        })
+    if not packages:
+        return None
+    # Studyflow's own order: its core first, then each plugin's vocabulary.
+    packages.sort(key=lambda p: (p['order'], p['file']))
+    return {
+        'metadata': {
+            'name': 'Studyflow schemas',
+            'version': '',
+            'namespace': 'https://w3id.org/studyflow',
+            'description': "The schemas of Studyflow: its core, and the vocabulary each "
+                           "of its plugins brings.",
+        },
+        'packages': packages,
+    }
+
+
 def _json_metadata(data: Dict[str, Any], schema_name: str) -> Dict[str, Any]:
     """Map a field-definitions.json top level to the docs `metadata` dict."""
     return {
@@ -445,11 +488,16 @@ def load_schema_data(schema_name: str) -> Dict[str, Any]:
     if schema_info.get('source') == 'linkml':
         return load_linkml_tree_root(schema_name, schema_dir)
 
-    if schema_info.get('source') == 'studyflow':
-        # Load from LinkML format (classes/enums listing)
+    if schema_info.get('source') == 'moddle':
+        # Studyflow's own schemas: moddle packages copied from its repository.
+        data = load_moddle_packages(schema_dir)
+        if data is not None:
+            return data
+        # Until main's studyflow family holds those copies it is still one LinkML schema,
+        # listed as before (classes/enums). This fallback goes when that file does.
         linkml_path = schema_dir / 'schema.linkml.yaml'
         if not linkml_path.exists():
-            # Skip studyflow if schema.linkml.yaml doesn't exist
+            # Skip studyflow if it has neither
             return None
         with open(linkml_path, 'r') as f:
             linkml = yaml.safe_load(f)
@@ -1341,6 +1389,143 @@ def generate_vocabulary_pages(schema_name: str, data: Dict[str, Any],
     return sidebar
 
 
+# The site's baseUrl (docs/docusaurus.config.js): where the families' own files are served,
+# beside the pages. A `pathname://` link leaves the page for the file itself.
+_SITE_BASE_PATH = '/schemas'
+
+
+def _mdx_inline(text: str) -> str:
+    """A description as one line of MDX prose. Like `_mdx_text`, but `code spans` stay as
+    written: inside one MDX reads `<` and `{` literally, so an escape there would show as
+    the escape."""
+    out = []
+    for part in re.split(r'(`[^`]*`)', ' '.join((text or '').split())):
+        if not (len(part) >= 2 and part.startswith('`') and part.endswith('`')):
+            part = _mdx_text(part)
+        out.append(part)
+    return ''.join(out)
+
+
+def _moddle_names(value: Any) -> str:
+    """A moddle `superClass` / `extends` (one name or a list of them) as inline code."""
+    names = value if isinstance(value, list) else [value] if value else []
+    return ', '.join(f"`{name}`" for name in names)
+
+
+def generate_moddle_pages(schema_name: str, data: Dict[str, Any],
+                          schema_docs_dir: Path, dry_run: bool) -> List[Dict[str, Any]]:
+    """Studyflow (moddle): a single Overview page — a table of the schemas (prefix,
+    version, file), then one section per schema listing its element types and its lists
+    of values. The files are served beside the page, so each schema links to its own.
+    Sidebar mirrors the simpler schemas: Overview (+ About if present).
+
+    The types and lists are bullets, not tables: the site's stylesheet fixes a table's
+    columns at 25/15/16/44% and hyphenates its cells, which breaks a qualified name.
+    The one table has four columns that fit those widths.
+    """
+    packages = data['packages']
+    n_types = sum(len(p['types']) for p in packages)
+    # A list with no name of its own only adds values to another schema's list.
+    n_lists = sum(1 for p in packages for e in p['enumerations'] if e.get('name'))
+
+    def file_link(p: Dict[str, Any]) -> str:
+        return f"[`{p['file']}`](pathname://{_SITE_BASE_PATH}/{schema_name}/{p['file']})"
+
+    schema_icon = SCHEMAS.get(schema_name, {}).get('icon', '')
+    icon_html = f"<img src={{require('@site/static/assets/img/{schema_icon}').default}} height=\"80\" style={{{{verticalAlign: 'middle'}}}} /> " if schema_icon else ""
+
+    idx = [f"""---
+id: index
+title: {schema_name}
+sidebar_label: Overview
+slug: /{schema_name}
+---
+
+<!-- THIS FILE IS AUTO-GENERATED. DO NOT EDIT MANUALLY. -->
+
+# {icon_html}{schema_name}
+
+**Versions**: each schema's own, set by Studyflow{'  '}
+**Namespaces**: `https://w3id.org/studyflow/<name>`, one per schema
+
+The schemas of [Studyflow](https://behaverse.org/studyflow-modeler/docs/), a BPMN-based
+notation for experiments: its core, and the vocabulary each of its plugins brings. They
+define the elements and attributes a studyflow diagram uses beside BPMN's own. Each is a
+[moddle](https://github.com/bpmn-io/moddle) package written in YAML.
+
+:::note
+
+For now this family is a mirror. Studyflow's schemas are in active development, so they
+are kept in [Studyflow's repository](https://github.com/behaverse/studyflow-modeler) and
+the files here are exact copies. Once they are final they will be kept here, and the
+Studyflow Modeler will read them from this repository.
+
+:::
+
+These **{len(packages)} schemas** define **{n_types} element types** and **{n_lists} lists
+of values**.
+
+## Schemas
+
+| Schema | Prefix | Version | File |
+|:-------|:-------|:--------|:-----|"""]
+    for p in packages:
+        idx.append(f"| **{_mdx_cell(p['name'])}** | `{p['prefix']}` "
+                   f"| {_mdx_cell(p['version'])} | {file_link(p)} |")
+
+    for p in packages:
+        idx.append(f"\n## {_mdx_text(p['name'])}\n")
+        idx.append(f"`{p['prefix']}` · `{p['namespace']}` · version "
+                   f"{_mdx_text(p['version'])} · {file_link(p)}\n")
+        if p['description'].strip():
+            idx.append(f"{_mdx_inline(p['description'])}\n")
+
+        if p['types']:
+            idx.append("### Element types\n")
+            for t in p['types']:
+                item = f"- **`{p['prefix']}:{t['name']}`**"
+                # A type is a new element (`superClass`) or attributes added to
+                # existing ones (`extends`).
+                if t.get('superClass'):
+                    item += f", builds on {_moddle_names(t['superClass'])}"
+                elif t.get('extends'):
+                    item += f", adds to {_moddle_names(t['extends'])}"
+                if (t.get('description') or '').strip():
+                    item += f". {_mdx_inline(t['description'])}"
+                attributes = ', '.join(f"`{a['name']}`" for a in t.get('properties') or [])
+                if attributes:
+                    item += f"{'  '}\n  Attributes: {attributes}"
+                idx.append(item)
+            idx.append("")
+
+        if p['enumerations']:
+            idx.append("### Lists of values\n")
+            for e in p['enumerations']:
+                # A list with no name of its own adds its values to another schema's.
+                if e.get('name'):
+                    item = f"- **`{p['prefix']}:{e['name']}`**"
+                else:
+                    item = f"- Adds to {_moddle_names(e.get('extends'))}"
+                if (e.get('description') or '').strip():
+                    item += f". {_mdx_inline(e['description'])}"
+                values = ', '.join(f"`{v['value']}`" for v in e.get('literalValues') or [])
+                if values:
+                    item += f"{'  '}\n  Values: {values}"
+                idx.append(item)
+            idx.append("")
+
+    if not dry_run:
+        (schema_docs_dir / 'index.md').write_text("\n".join(idx) + "\n")
+
+    sidebar: List[Dict[str, Any]] = [
+        {'type': 'doc', 'id': f'{schema_name}/index', 'label': 'Overview'},
+    ]
+    if (schema_docs_dir / 'about.md').exists():
+        sidebar.append({'type': 'doc', 'id': f'{schema_name}/about', 'label': 'About'})
+
+    return sidebar
+
+
 def main():
     """Main execution function"""
     dry_run = '--check' in sys.argv
@@ -1393,6 +1578,13 @@ def main():
                 n = sum(len(s['concepts']) for s in data['schemes'])
                 print(f"   ✓ Generated Overview with {len(data['schemes'])} schemes, "
                       f"{n} concepts")
+                continue
+            if 'packages' in data:
+                sidebar_configs[f"{schema_name}Sidebar"] = generate_moddle_pages(
+                    schema_name, data, schema_docs_dir, dry_run)
+                n = sum(len(p['types']) for p in data['packages'])
+                print(f"   ✓ Generated Overview with {len(data['packages'])} schemas, "
+                      f"{n} element types")
                 continue
 
             # Generate index page

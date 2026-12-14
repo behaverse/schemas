@@ -42,7 +42,7 @@ Comprehensive metadata for cognitive science datasets with coverage of participa
 - Activities (e.g., cognitive tasks, questionnaires)
 - Ethics
 
-### <img src={require('@site/static/assets/img/schema_S.png').default} height="40" style={{verticalAlign: 'middle'}} /> [studyflow](https://github.com/behaverse/schemas/tree/main/studyflow)
+### <img src={require('@site/static/assets/img/schema_S.png').default} height="40" style={{verticalAlign: 'middle'}} /> [studyflow](/studyflow)
 
 Studyflow's own schemas for studyflow diagrams - sequences of activities and resources designed to facilitate experimental research and data analysis. They are kept in [Studyflow Modeler](https://github.com/behaverse/studyflow-modeler) and mirrored here, one file per plugin.
 
