@@ -337,7 +337,7 @@
           "title": "Duration"
         },
         "index_in_source": {
-          "description": "When an option is picked from a particular set (e.g., `digits1to9`), this index refers to the index within that set.",
+          "description": "When an option is picked from a particular set (e.g., `digits1to9`), this index refers to the index within that set: the option's `index` in the listing of the set, `instruments/<instrument_id>/options/<source>.csv`. Empty for an option generated on the trial.",
           "type": [
             "integer",
             "null"
@@ -976,7 +976,7 @@
           "title": "Option Id"
         },
         "option_source": {
-          "description": "Refers to the specific generator or set that determined the options on a given trial. Option that stem from the same source have the same data scheme and could thus be described in a table named after option_source (i.e., option_source indicates which table contains the full information about the option set).",
+          "description": "Refers to the specific generator or set that determined the options on a given trial. Options that stem from the same source have the same data scheme, and their features are in the source table `options/<option_source>.csv`, one row per distinct option of the run (see \"Source tables\" in the trial schema's README).",
           "type": [
             "string",
             "null"
@@ -1201,7 +1201,7 @@
           "title": "Stimulus Index"
         },
         "stimulus_index_in_source": {
-          "description": "Index of the stimulus within the table referred to by stimulus_source. : For example, if stimulus_source == \"digit1to9\", stimulus_index_in_source = 1 refers to \"1\" while for stimulus_source == \"LettersAtoD\", stimulus_index_in_source = 1 refers to \"A\".",
+          "description": "Index of the stimulus within the set named by stimulus_source: its `index` in the listing of the set, `instruments/<instrument_id>/stimuli/<stimulus_source>.csv`; empty for a stimulus generated on the trial. For example, if stimulus_source == \"digit1to9\", stimulus_index_in_source = 1 refers to \"1\" while for stimulus_source == \"LettersAtoD\", stimulus_index_in_source = 1 refers to \"A\".",
           "type": [
             "integer",
             "null"
@@ -1246,7 +1246,7 @@
           "title": "Stimulus Set Size"
         },
         "stimulus_source": {
-          "description": "Refers to the specific generator or set the stimulus belongs to. Stimuli that stem from the same source have the same data scheme and could thus be described in a table named after stimulus_source (i.e., stimulus_source indicates which table contains the full information about the stimulus; e.g., \"digit1to9\").",
+          "description": "Refers to the specific generator or set the stimulus belongs to (e.g., \"digit1to9\"). Stimuli that stem from the same source have the same data scheme, and their features are in the source table `stimuli/<stimulus_source>.csv`, one row per distinct stimulus of the run (see \"Source tables\" in the trial schema's README).",
           "type": [
             "string",
             "null"
@@ -1607,7 +1607,7 @@
           "title": "Duration"
         },
         "index_in_source": {
-          "description": "When a stimulus is picked from a particular set (e.g., \"digits1to9\"), this index refers to the index within that set.",
+          "description": "When a stimulus is picked from a particular set (e.g., \"digits1to9\"), this index refers to the index within that set: the stimulus's `index` in the listing of the set, `instruments/<instrument_id>/stimuli/<source>.csv`. Empty for a stimulus generated on the trial.",
           "type": [
             "integer",
             "null"

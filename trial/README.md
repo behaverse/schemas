@@ -40,6 +40,26 @@ A trial is a single instance of a participant interacting with a task. Trial inf
 
 Because it exists per run rather than per trial, it can represent a run that was started and abandoned before any trial finished — such a run produces no rows in any other table. Selecting the last complete attempt is a filter plus a join: keep `status = completed`, take the largest `attempt` per (`agent_id`, `instrument_id`), then join `Response` on `runtime_id`.
 
+## Source tables
+
+A source table gives the features of the stimuli, or of the options, that come from one source. It is the dataset's own table rather than a table of this schema: `schema.json` does not validate it, and a dataset without source tables stays valid.
+
+- **Name and place.** `stimuli/<source>.csv` for stimuli and `options/<source>.csv` for options, in the folder that holds the run's `stimulus.csv` and `option.csv`. `<source>` is the value of `source` in the `Stimulus` or `Option` table, which a `Response` row carries as `stimulus_source` or `option_source`.
+- **Key.** A stimulus's table is keyed by `runtime_id` with `stimulus_id`, which holds the stimulus's name: the value a `Response` row carries in `stimulus_id` and a `Stimulus` row in `object_id`. An option's table is keyed by `runtime_id` with `object_id`, the option's `object_id` in the `Option` table.
+- **Rows.** One row per distinct stimulus or option of the run, whether it was drawn from a set or generated on the trial.
+- **Features.** Every other column is a feature: a property of the stimulus or option itself, such as how it looks or sounds, or what is known about it (a word's frequency). What the task does with it is not a feature: the correct answer stays in the `expected_response_…` columns of `Response`, and a hidden value in `TrialParameter`. The dataset names the feature columns and describes them in its codebook. They take no `custom_` prefix, since the whole table is the dataset's, and their order is the order of the feature vector.
+
+The Shepard task draws its stimuli from a set of eight shapes, `shj_shapes`. Two stimuli of a run, in `stimuli/shj_shapes.csv` (the `runtime_id` column left out):
+
+| `stimulus_id` | `size` | `color` | `shape` |
+|---|---|---|---|
+| 1 | `big` | `black` | `triangle` |
+| 2 | `small` | `white` | `square` |
+
+A reader takes a `Response` row's `stimulus_source` and `stimulus_id`, and reads the row with that `stimulus_id` in `stimuli/<stimulus_source>.csv`.
+
+**The listing of a set.** An instrument that draws from a set lists the whole set once, in a folder named as the instrument's file: `instruments/<instrument_id>/stimuli/<source>.csv` for stimuli and `instruments/<instrument_id>/options/<source>.csv` for options. Its key is `index`, counted from 1, which `index_in_source` (in `Response`, `stimulus_index_in_source`) points to; its feature columns are those of the run's source table, and the row of a member drawn in a run carries the feature values of its row in the listing. The listing describes the instrument: every member the task could show, shown or not. Reading a run's data does not need it. A set that two instruments use is listed under each. The instrument's folder and file are not yet specified by a schema family of this repository.
+
 ## Artifacts
 
 | File | Status | Purpose |

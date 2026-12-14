@@ -1014,7 +1014,7 @@
           "name": "stimulus_source",
           "type": "string",
           "requirement": "optional",
-          "description": "Refers to the specific generator or set the stimulus belongs to. Stimuli that stem from the same source have the same data scheme and could thus be described in a table named after stimulus_source (i.e., stimulus_source indicates which table contains the full information about the stimulus; e.g., \"digit1to9\")."
+          "description": "Refers to the specific generator or set the stimulus belongs to (e.g., \"digit1to9\"). Stimuli that stem from the same source have the same data scheme, and their features are in the source table `stimuli/<stimulus_source>.csv`, one row per distinct stimulus of the run (see \"Source tables\" in the trial schema's README)."
         },
         {
           "categories": [
@@ -1023,7 +1023,7 @@
           "name": "stimulus_index_in_source",
           "type": "integer",
           "requirement": "optional",
-          "description": "Index of the stimulus within the table referred to by stimulus_source. : For example, if stimulus_source == \"digit1to9\", stimulus_index_in_source = 1 refers to \"1\" while for stimulus_source == \"LettersAtoD\", stimulus_index_in_source = 1 refers to \"A\".",
+          "description": "Index of the stimulus within the set named by stimulus_source: its `index` in the listing of the set, `instruments/<instrument_id>/stimuli/<stimulus_source>.csv`; empty for a stimulus generated on the trial. For example, if stimulus_source == \"digit1to9\", stimulus_index_in_source = 1 refers to \"1\" while for stimulus_source == \"LettersAtoD\", stimulus_index_in_source = 1 refers to \"A\".",
           "notes": [
             "It is not because a particular stimulus_source is used in a given timeline that all possible stimuli of that source are displayed to the user. For example, the AX-CPT may use \"upper-case-letters\" but only use a subset of those letters (e.g., \"A\", \"B\", \"X\", \"Y\"). Whenever possible, we specify the most relevant/specific set (e.g., \"digit1to9\" rather than \"digit\")."
           ]
@@ -1230,7 +1230,7 @@
           "name": "option_source",
           "type": "string",
           "requirement": "optional",
-          "description": "Refers to the specific generator or set that determined the options on a given trial. Option that stem from the same source have the same data scheme and could thus be described in a table named after option_source (i.e., option_source indicates which table contains the full information about the option set).",
+          "description": "Refers to the specific generator or set that determined the options on a given trial. Options that stem from the same source have the same data scheme, and their features are in the source table `options/<option_source>.csv`, one row per distinct option of the run (see \"Source tables\" in the trial schema's README).",
           "notes": [
             "While there is a stimulus_index_in_source to refer to the particular stimulus that was used, we don’t have an equivalent option_index_in_source since all options are displayed. Instead, we use response_option_index and expected_response_option_index to refer to a particular option within the set of options.",
             "Identifies where the option set came from (e.g. `likert_1_to_7`, `gender`). This is what lets a reader determine whether two datasets used the same scale, and it is the natural attachment point for psychometric metadata about that scale."
@@ -2090,9 +2090,9 @@
           "name": "index_in_source",
           "type": "integer",
           "requirement": "optional",
-          "description": "When a stimulus is picked from a particular set (e.g., \"digits1to9\"), this index refers to the index within that set.",
+          "description": "When a stimulus is picked from a particular set (e.g., \"digits1to9\"), this index refers to the index within that set: the stimulus's `index` in the listing of the set, `instruments/<instrument_id>/stimuli/<source>.csv`. Empty for a stimulus generated on the trial.",
           "notes": [
-            "In addition to `index_in_source`, `stimulus_id` can also be used to look up further information about the stimulus in the source."
+            "The features of the stimulus are in its source table, `stimuli/<source>.csv`, in the row whose `stimulus_id` is this row's `object_id` (see \"Source tables\" in the trial schema's README)."
           ]
         },
         {
@@ -2498,7 +2498,7 @@
           "name": "index_in_source",
           "type": "integer",
           "requirement": "optional",
-          "description": "When an option is picked from a particular set (e.g., `digits1to9`), this index refers to the index within that set."
+          "description": "When an option is picked from a particular set (e.g., `digits1to9`), this index refers to the index within that set: the option's `index` in the listing of the set, `instruments/<instrument_id>/options/<source>.csv`. Empty for an option generated on the trial."
         },
         {
           "categories": [
