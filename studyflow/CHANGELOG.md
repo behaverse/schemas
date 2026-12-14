@@ -22,10 +22,12 @@ file now has the name it has in Studyflow's repository. The files themselves are
   published at the family's unversioned URLs.
 
 ### Added
-- **`versions/v26.1210/`**: the eight files as published on 2026-12-10, under the names they
-  had then. A consumer of an old name can pin to it:
-  `…/studyflow/versions/v26.1210/studyflow.cognitive.moddle.yaml` is the file
-  `…/studyflow/studyflow.cognitive.moddle.yaml` served.
+- **`versions/v26.1210/`**: the eight files as published on 2026-12-10, in the root's layout
+  (`studyflow.moddle.yaml` and `plugins/`). A consumer of an old name can pin to it:
+  `…/studyflow/versions/v26.1210/plugins/cognitive.moddle.yaml` is the file
+  `…/studyflow/studyflow.cognitive.moddle.yaml` served. When it was first published, earlier
+  on 2026-12-14, it held the files under their old names
+  (`versions/v26.1210/studyflow.<name>.moddle.yaml`); those paths are no longer published.
 - **The family snapshots its sets again**, which the 2026-12-10 entry had stopped: each set of
   files it publishes is kept under `versions/vYY.MMDD/`, named for the day it was published,
   in the root's layout. Each file still carries the version Studyflow gives it.

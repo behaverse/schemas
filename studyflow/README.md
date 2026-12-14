@@ -57,13 +57,13 @@ For now this family is a mirror. Studyflow's schemas are in active development a
 
 Once the schemas are final this turns around: they will be kept in this repository, and the Studyflow Modeler will read them from here.
 
-Each file states its own `version`, as Studyflow sets it, and this repository changes none. What it versions is the set: each set of copies it publishes is kept under `versions/v<YY.MMDD>/`, named for the day it was published, and never changed after (see [`../VERSIONING.md`](../VERSIONING.md)). A schema's own history is its file's history in Studyflow's repository.
+Each file states its own `version`, as Studyflow sets it, and this repository changes none. What it versions is the set: each set of copies it publishes is kept under `versions/v<YY.MMDD>/` in the root's layout (`studyflow.moddle.yaml` and `plugins/`), named for the day it was published, and never changed after (see [`../VERSIONING.md`](../VERSIONING.md)). A schema's own history is its file's history in Studyflow's repository.
 
 To publish a new set, copy each file from Studyflow's repository to its place in [Files](#files), copy `studyflow.moddle.yaml` and `plugins/` to `versions/v<YY.MMDD>/`, and add a changelog entry headed by the same day.
 
 `versions/` holds:
 
 - `v26.0728`, `v26.0730` and `v26.0803`: the three releases of the LinkML schema this family published before, the last two with their `schema.json` and `field-definitions.json`.
-- `v26.1210`: the eight moddle files as published on 2026-12-10, under the names they had then, all in one folder. They are the files the root holds now: `studyflow.core.moddle.yaml` is `studyflow.moddle.yaml`, and each other `studyflow.<name>.moddle.yaml` is `plugins/<name>.moddle.yaml`.
+- `v26.1210`: the eight moddle files as published on 2026-12-10, in the root's layout; they are the files the root holds now. On 2026-12-10 they were published as `studyflow.<name>.moddle.yaml` in the family's root: `studyflow.core.moddle.yaml` is now `studyflow.moddle.yaml`, and each other `studyflow.<name>.moddle.yaml` is `plugins/<name>.moddle.yaml`.
 
 They stay as published.
