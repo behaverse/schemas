@@ -6,6 +6,20 @@ documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project uses [Calendar Versioning](https://calver.org/) (YY.MMDD).
 
+## [26.1214] - 2026-12-14
+
+### Changed
+
+- **`*_index`**: the example of a context within which an index counts is now
+  "`trial_index` indexes trials within a run (and within a task, when there are
+  several), and `activity_index` activities within a session"; it said that
+  `trial_index` may index trials within a block, which release `26.1214` of the trial
+  schema rules out: its `trial_index` counts through the whole run. The note on
+  1-based indexing now says that `task_index` takes 0 on a row in which the agent
+  reads messages and on the rows that concern it, and that `response_option_index`,
+  `expected_response_option_index` and `feedback_presented_option_index` take 0 when
+  no option is meant.
+
 ## [26.0809] - 2026-08-09
 
 ### Added
