@@ -27,10 +27,10 @@
     },
     "Input": {
       "additionalProperties": false,
-      "description": "A detailed log of all inputs and clicks recorded during the trial.",
+      "description": "A detailed log of all inputs recorded during the trial: each click and each key press is one row.",
       "properties": {
         "duration": {
-          "description": "Describes for how long the mouse button was pressed, in seconds.",
+          "description": "Describes for how long the mouse button or the key was pressed, in seconds.",
           "type": [
             "number",
             "null"
@@ -46,7 +46,7 @@
               "type": "integer"
             }
           ],
-          "description": "Primary key; each input or click has its own identifier value that is unique within the table.",
+          "description": "Primary key; each input (a click or a key press) has its own identifier value that is unique within the table.",
           "title": "Input Id"
         },
         "is_object_enabled": {
@@ -57,9 +57,20 @@
           ],
           "title": "Is Object Enabled"
         },
+        "key_name": {
+          "description": "The key pressed, named by its position on the keyboard as the W3C UI Events `KeyboardEvent.code` values name it (e.g., `KeyJ`, `Space`, `ArrowLeft`), whatever the keyboard's layout. Empty for a click.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Key Name"
+        },
         "object_name": {
-          "description": "The human-readable name of the object that was clicked on (e.g., \"sos_box_1_3\").",
-          "type": "string",
+          "description": "The human-readable name of the object on the screen that was clicked on (e.g., \"sos_box_1_3\"). Empty for a key press, whose key is in `key_name`.",
+          "type": [
+            "string",
+            "null"
+          ],
           "title": "Object Name"
         },
         "object_state": {
@@ -71,12 +82,15 @@
           "title": "Object State"
         },
         "object_type": {
-          "description": "Describes the type of object that was clicked on (e.g., \"button\").",
-          "type": "string",
+          "description": "Describes the type of object on the screen that was clicked on (e.g., \"button\"). Empty for a key press.",
+          "type": [
+            "string",
+            "null"
+          ],
           "title": "Object Type"
         },
         "onset": {
-          "description": "Duration between the start of the trial and the moment the mouse button press occurred, in seconds.",
+          "description": "Duration between the start of the trial and the moment the press occurred (of a mouse button or a key), in seconds.",
           "type": "number",
           "title": "Onset"
         },
@@ -92,11 +106,11 @@
               "type": "null"
             }
           ],
-          "description": "If the click is on an option, this variable indicates which option it was.",
+          "description": "If the input chose an option (a click on the option, or a key that answers with it), this variable indicates which option it was.",
           "title": "Option Id"
         },
         "response_element_index": {
-          "description": "Indicates which of the clicks is used and in what order to form the actual response in the response table when `response_structure` is \"sequence\" or \"set\".",
+          "description": "Indicates which of the inputs (clicks or key presses) is used and in what order to form the actual response in the response table when `response_structure` is \"sequence\" or \"set\".",
           "type": [
             "integer",
             "null"
@@ -195,9 +209,7 @@
         "runtime_id",
         "input_id",
         "response_id",
-        "onset",
-        "object_type",
-        "object_name"
+        "onset"
       ],
       "title": "Input",
       "type": "object",
