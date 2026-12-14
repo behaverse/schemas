@@ -119,6 +119,10 @@
       },
       "@id": "source_type"
     },
+    "subtrial_index": {
+      "@type": "xsd:integer",
+      "@id": "subtrial_index"
+    },
     "trial_index": {
       "@id": "trial_index"
     },
@@ -216,6 +220,10 @@
       "@type": "xsd:boolean",
       "@id": "correct"
     },
+    "current_state_index": {
+      "@type": "xsd:integer",
+      "@id": "current_state_index"
+    },
     "decided_by": {
       "@id": "decided_by"
     },
@@ -248,6 +256,13 @@
         "meaning": "@id"
       },
       "@id": "feedback_description"
+    },
+    "feedback_presented_description": {
+      "@id": "feedback_presented_description"
+    },
+    "feedback_presented_option_index": {
+      "@type": "xsd:integer",
+      "@id": "feedback_presented_option_index"
     },
     "group_name": {
       "@id": "group_name"
@@ -308,6 +323,10 @@
         "meaning": "@id"
       },
       "@id": "multitask_type"
+    },
+    "next_state_index": {
+      "@type": "xsd:integer",
+      "@id": "next_state_index"
     },
     "option_count": {
       "@type": "xsd:integer",
@@ -394,6 +413,10 @@
       "@type": "xsd:float",
       "@id": "response_validation_time"
     },
+    "response_window_duration": {
+      "@type": "xsd:float",
+      "@id": "response_window_duration"
+    },
     "score": {
       "@type": "xsd:float",
       "@id": "score"
@@ -419,6 +442,10 @@
     },
     "stimulus_description": {
       "@id": "stimulus_description"
+    },
+    "stimulus_duration": {
+      "@type": "xsd:float",
+      "@id": "stimulus_duration"
     },
     "stimulus_index": {
       "@type": "xsd:integer",
@@ -491,6 +518,9 @@
       },
       "@id": "stimulus_type"
     },
+    "study_id": {
+      "@id": "study_id"
+    },
     "study_name": {
       "@id": "study_name"
     },
@@ -553,6 +583,9 @@
     },
     "unit": {
       "@id": "unit"
+    },
+    "object_version": {
+      "@id": "object_version"
     },
     "presentation_id": {
       "@id": "presentation_id"
@@ -628,19 +661,12 @@
       "@type": "xsd:dateTime",
       "@id": "start_datetime"
     },
-    "study_id": {
-      "@id": "study_id"
-    },
     "y_sign": {
       "@type": "xsd:integer",
       "@id": "y_sign"
     },
     "subtrial_id": {
       "@id": "subtrial_id"
-    },
-    "subtrial_index": {
-      "@type": "xsd:integer",
-      "@id": "subtrial_index"
     },
     "parameter": {
       "@id": "parameter"

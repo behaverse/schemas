@@ -2,6 +2,67 @@
 
 All notable changes to the trial schema are documented here. CalVer `vYY.MMDD`.
 
+## [26.1214] - 2026-12-14
+
+### Added
+
+- **Seven optional columns in `Response`:**
+  - `study_id`: the `id` of the study in its studyflow file, as in `StudyflowLog`.
+  - `response_window_duration`: the time the agent had to complete the response, in
+    seconds. `timed_out` is TRUE exactly when no response was completed within it.
+  - `stimulus_duration`: from the appearance of the trial's stimulus to its
+    disappearance, in seconds; with several stimuli, from the first appearance to the
+    last disappearance.
+  - `feedback_presented_option_index` and `feedback_presented_description`: the answer
+    the feedback presented as the correct one, true or not.
+  - `current_state_index` and `next_state_index`: the state of the task in which the
+    trial starts and the state its last response leads to, numbered from 1 in the
+    dataset's list of the task's states.
+- **Five optional columns in `Subtrial`:** `current_state_index`, `next_state_index`,
+  `feedback_description`, `feedback_presented_option_index` and
+  `feedback_presented_description`, for one stage.
+- **Two optional columns in `Stimulus`:** `language`, a BCP 47 tag checked against the
+  pattern of the dataset card's `language`, and `object_version`, the version of the
+  stimulus that was shown (an integer or a text).
+- **One optional column in `Option`:** `subtrial_index`, the stage at which the option
+  was offered.
+- **`StimulusTypeEnum`:** `game_rules`, the task's instructions re-opened during a run,
+  and `hint`, a message shown to help an agent who is stuck. `message` is any other
+  message.
+
+### Changed
+
+No column changes type, and nothing valid against `26.1213` is refused.
+
+- **Counting.** `activity_index` counts within the session. `trial_index` counts
+  within the run, and within its task when there are several. `block_index` counts
+  within the run, and a replayed block takes the next `block_index`.
+- **`task_index`** is 0 on a row in which the agent reads messages (an instruction
+  screen, the game rules re-opened, a hint); such rows have a `trial_index` counter
+  of their own. `task_index` in `Subtrial`, `TrialParameter`, `TaskParameter` and
+  `TrialMeasure` takes the same 0.
+- **`stimulus_id`** in `Response` and `Subtrial` names the stimulus presented, the
+  `object_id` of its row in `Stimulus`; it is not the key of a row of `Stimulus`. `+`
+  joins the parts of one stimulus and `;` several stimuli, in the order shown.
+  **`option_id`** in `Response` names the options offered (e.g., `agreement_5`); it is
+  not the key of a row of `Option`. The keys of both tables and the README's
+  convention on `_id` name these exceptions, and **`Stimulus.object_id`** says that
+  it is the name carried in `stimulus_id`.
+- **`stimulus_role`** and **`Stimulus.role`** gain notes on the two groups of roles and
+  on joining several roles with `;`. **`stimulus_description`** gains a note for
+  instruction messages (the text in English, with its values filled in).
+- **`language`** in `Response` is a BCP 47 tag, of which a two-letter code is the
+  common case. It is not checked against a pattern in this release.
+- **`session_uuid`** is assigned once by whatever starts the session.
+- **The outcome columns** record only what the agent could observe; the value counted,
+  shown or not, goes in `score`.
+- **`decided_by`** and **`executed_by`** cover an agent that answers in this agent's
+  place.
+- **A stage's cycle** reads "stimulus → options → response → outcome → feedback, of
+  which a stage uses a part", in `Subtrial` and in `subtrial_count`.
+- **`stimulus_onset`** and **`Stimulus.index_in_trial`** gain one sentence each, for
+  trials with several stimuli.
+
 ## [26.1213] - 2026-12-13
 
 ### Added

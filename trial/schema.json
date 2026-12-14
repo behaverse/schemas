@@ -356,7 +356,7 @@
               "type": "integer"
             }
           ],
-          "description": "Primary key of the `Option` table. References to this identifier in other tables are thus named `option_id`.",
+          "description": "Primary key of the `Option` table. References to this identifier in other tables are thus named `option_id`. In the `Response` table, `option_id` is not this key: it names the options offered.",
           "title": "Option Id"
         },
         "panel_id": {
@@ -403,6 +403,14 @@
           "$ref": "#/$defs/SourceTypeEnum",
           "description": "An option is typically created using a particular procedure/algorithm or is sampled from a particular set. This variable indicates which of these two applies for the current option.",
           "title": "Source Type"
+        },
+        "subtrial_index": {
+          "description": "When the option was offered at a specific stage of a staged trial, the 1-based `subtrial_index` of that stage (see the `Subtrial` table). Empty for a trial with a single stage.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Subtrial Index"
         },
         "trial_index": {
           "anyOf": [
@@ -649,7 +657,7 @@
           "title": "Accuracy"
         },
         "activity_index": {
-          "description": "When agents complete multiple activities (e.g., a cognitive test followed by a questionnaire), this variable indicates the order of each activity (i.e., the first activity completed by the agent has `activity_index` = 1, the second activity has `activity_index` = 2; even if the second activity is an exact repetition of the first one).",
+          "description": "The 1-based order of this activity within the session. When agents complete multiple activities in a session (e.g., a cognitive test followed by a questionnaire), the first activity of the session has `activity_index` = 1 and the second has `activity_index` = 2, even if the second activity is an exact repetition of the first one.",
           "type": [
             "integer",
             "null"
@@ -712,7 +720,7 @@
           "title": "Attempt"
         },
         "block_index": {
-          "description": "Refers to the order in which this block has been experienced by the agent. When there are multiple blocks, this variable indicates the order of each block (i.e., the first block completed by the agent has `block_index=1`, the second block has `block_index=2`, even if the second block is an exact repetition of the first one).",
+          "description": "Refers to the order in which this block started within the run. Every block that starts in the run is counted from 1, of any `block_type`, in the order the blocks start (i.e., the first block that starts has `block_index=1`, the second has `block_index=2`). A replayed block is a new block: it takes the next number and keeps its `block_name`.",
           "type": "integer",
           "title": "Block Index"
         },
@@ -737,8 +745,16 @@
           ],
           "title": "Correct"
         },
+        "current_state_index": {
+          "description": "The state of the task in which the trial starts, as a number the dataset gives each state the agent can observe. The dataset numbers the states of the task from 1 and lists them in its codebook; one number is one state throughout the dataset. Empty for a task whose states cannot be listed.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Current State Index"
+        },
         "decided_by": {
-          "description": "Who chose this response's action: `self` (the row's own agent—the default), `task` (an instructed/forced trial: the task dictated the action), or the `agent_id` of another agent whose earlier or concurrent choice this row replays/observes (`other_agent` when that agent's identity is unknown).",
+          "description": "Who chose this response's action: `self` (the row's own agent—the default), `task` (an instructed/forced trial: the task dictated the action), or the `agent_id` of another agent whose earlier or concurrent choice this row replays/observes (`other_agent` when that agent's identity is unknown). When another agent answers the trial in this agent's place (e.g., a language model), the row stays this agent's and `decided_by` holds the `agent_id` of the agent that answered.",
           "type": [
             "string",
             "null"
@@ -759,7 +775,7 @@
           "title": "Evaluation Label"
         },
         "executed_by": {
-          "description": "Who physically performed the action: `self` (the row's own agent pressed/clicked—the default), `task` (the task executed it while the agent observed), or the `agent_id` of another agent who executed it on the deciding agent's behalf (`other_agent` when unknown).",
+          "description": "Who physically performed the action: `self` (the row's own agent pressed/clicked—the default), `task` (the task executed it while the agent observed), or the `agent_id` of another agent who executed it on the deciding agent's behalf (`other_agent` when unknown). When another agent answers the trial in this agent's place, `executed_by` holds that agent's `agent_id`, as `decided_by` does.",
           "type": [
             "string",
             "null"
@@ -786,6 +802,22 @@
           "$ref": "#/$defs/FeedbackTypeEnum",
           "description": "Lists the different kinds of feedback that were shown on a given trial. When multiple types of feedback were used, feedback will list them using `;` as a separator. If a given type of feedback was shown multiple times during a trial, that feedback type is listed only once (i.e., feedback_description does *not* represent the sequence of feedbacks).",
           "title": "Feedback Description"
+        },
+        "feedback_presented_description": {
+          "description": "The answer the feedback presented as the correct one, as text, when that answer is not an option (e.g., a category name).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Feedback Presented Description"
+        },
+        "feedback_presented_option_index": {
+          "description": "The option the feedback presented as the correct one, on the same scale as `response_option_index` and `expected_response_option_index`. `0` means the feedback said no response should have been made. Empty means the feedback presented no option.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Feedback Presented Option Index"
         },
         "group_name": {
           "description": "Agents may be assigned to different groups. Typically, different groups will have different experiences within a study.",
@@ -848,7 +880,7 @@
           "title": "Job Type"
         },
         "language": {
-          "description": "The language the task was completed in, expressed as a two-letter code within the [ISO_639-1 standard](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes).",
+          "description": "The language the task was completed in, as a BCP 47 language tag, of which the two-letter code is the common case (e.g., `en`, `pt-BR`, `fr-x-informal`).",
           "type": [
             "string",
             "null"
@@ -864,6 +896,14 @@
           "$ref": "#/$defs/MultitaskTypeEnum",
           "description": "Agents may be required to perform multiple tasks at the same time. This variable indicates the type of multitasking required.",
           "title": "Multitask Type"
+        },
+        "next_state_index": {
+          "description": "The state of the task the trial's last response leads to, numbered as in `current_state_index`. Empty when that response leads to no further state.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Next State Index"
         },
         "option_count": {
           "description": "The number of options the participant can choose from on a given trial.",
@@ -890,7 +930,7 @@
               "type": "null"
             }
           ],
-          "description": "Is a unique identifier for the option (set or generator) used on a given trial.",
+          "description": "Names the options (set or generator) offered on a given trial: the same value whenever the same options are offered again (e.g., `agreement_5`).",
           "title": "Option Id"
         },
         "option_source": {
@@ -907,7 +947,7 @@
           "title": "Option Source Type"
         },
         "outcome_description": {
-          "description": "Describes the observable consequences of the agent's response (e.g., \"the opened box is empty\").",
+          "description": "Describes the observable consequences of the agent's response (e.g., \"the opened box is empty\"). A consequence the agent could not observe is not recorded here; the value counted, shown or not, goes in `score`.",
           "type": [
             "string",
             "null"
@@ -915,7 +955,7 @@
           "title": "Outcome Description"
         },
         "outcome_numeric": {
-          "description": "A numeric value describing the observable consequences of the agent's response (e.g., +3 points).",
+          "description": "A numeric value describing the observable consequences of the agent's response (e.g., +3 points). A consequence the agent could not observe is not recorded here; the value counted, shown or not, goes in `score`.",
           "type": [
             "number",
             "null"
@@ -1025,6 +1065,14 @@
           ],
           "title": "Response Validation Time"
         },
+        "response_window_duration": {
+          "description": "The time the agent had to complete the response on this trial, in seconds, counted from the moment `response_time` counts from. Empty when the trial had no limit.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Response Window Duration"
+        },
         "runtime_id": {
           "anyOf": [
             {
@@ -1051,7 +1099,7 @@
           "title": "Session Index"
         },
         "session_uuid": {
-          "description": "A globally unique identifier (UUID) for the session, assigned by the recording engine when the session starts. Unlike `session_index` (a per-agent ordinal), `session_uuid` identifies the session across datasets and systems; it is the value event streams refer to when scoping events to a session.",
+          "description": "A globally unique identifier (UUID) for the session, assigned once by whatever starts the session: the study runner when there is one, otherwise the recording program. Every program that records during the session writes it unchanged. Unlike `session_index` (a per-agent ordinal), `session_uuid` identifies the session across datasets and systems; it is the value event streams refer to when scoping events to a session.",
           "type": [
             "string",
             "null"
@@ -1078,6 +1126,14 @@
             "null"
           ],
           "title": "Stimulus Description"
+        },
+        "stimulus_duration": {
+          "description": "Duration between the appearance and the disappearance of the trial's stimulus, in seconds. It starts at `stimulus_onset`. When the trial has several stimuli, it runs from the appearance of the first of them to the disappearance of the last.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Stimulus Duration"
         },
         "stimulus_id": {
           "anyOf": [
@@ -1111,7 +1167,7 @@
           "title": "Stimulus Index In Source"
         },
         "stimulus_onset": {
-          "description": "Duration between the start of the trial and the appearance of the stimulus, in seconds.",
+          "description": "Duration between the start of the trial and the appearance of the stimulus, in seconds. When the trial has several stimuli, it runs to the appearance of the first of them; each stimulus keeps its own `onset` and `duration` in the `Stimulus` table.",
           "type": [
             "number",
             "null"
@@ -1180,8 +1236,16 @@
         },
         "stimulus_type": {
           "$ref": "#/$defs/StimulusTypeEnum",
-          "description": "The kind of stimulus shown; BDM distinguishes messages and questions.",
+          "description": "The kind of stimulus shown: a message, the game rules re-opened during a run, a hint, or a question.",
           "title": "Stimulus Type"
+        },
+        "study_id": {
+          "description": "The identifier the study's design gives it: the `id` of the study in its studyflow file, written unchanged.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Study Id"
         },
         "study_name": {
           "description": "The name of the study or experiment.",
@@ -1189,7 +1253,7 @@
           "title": "Study Name"
         },
         "subtrial_count": {
-          "description": "The number of subtrials (successive dependent stages, each with its own stimulus → response → outcome cycle) that make up this trial; equals the largest `subtrial_index` among this trial's rows in the `Subtrial` table. Derived; 1 for simple single-stage trials.",
+          "description": "The number of subtrials (successive dependent stages, each with its own cycle of stimulus → options → response → outcome → feedback, of which a stage uses a part) that make up this trial; equals the largest `subtrial_index` among this trial's rows in the `Subtrial` table. Derived; 1 for simple single-stage trials.",
           "type": [
             "integer",
             "null"
@@ -1197,7 +1261,7 @@
           "title": "Subtrial Count"
         },
         "task_index": {
-          "description": "When `multitask_type` is not empty, `task_index` refers to each of the individual tasks. For example, for auditory-visual dual N-back, `task_index=1` is the auditory task and `task_index=2` is the visual task.",
+          "description": "When `multitask_type` is not empty, `task_index` refers to each of the individual tasks. For example, for auditory-visual dual N-back, `task_index=1` is the auditory task and `task_index=2` is the visual task. On a row in which the agent reads messages (an instruction screen, a re-opening of the game rules, a hint), `task_index` is 0: the row belongs to none of the tasks. Such rows have a `trial_index` counter of their own, from 1 in each run, and an empty `multitask_type`.",
           "type": [
             "integer",
             "null"
@@ -1205,7 +1269,7 @@
           "title": "Task Index"
         },
         "timed_out": {
-          "description": "Some tasks require agents to give a response within a certain time limit. When agents fail to respond before that time runs out, timed_out is set to TRUE.",
+          "description": "Some tasks require agents to give a response within a certain time limit. When agents fail to respond before that time runs out, timed_out is set to TRUE. It is TRUE exactly when no response was completed within `response_window_duration`.",
           "type": [
             "boolean",
             "null"
@@ -1242,7 +1306,7 @@
               "type": "integer"
             }
           ],
-          "description": "Sequential identifier representing number of times transformation rule to the events occurred. It increases with each re-computation of the trial based on updated or newly received events.",
+          "description": "The 1-based number of the trial within its run, and within its task when several tasks are done at once (see `task_index`). The count runs through the whole run and does not start again with a new block. Rows in which the agent reads messages (`task_index` 0) are counted separately, from 1.",
           "title": "Trial Index"
         },
         "trial_seed": {
@@ -1503,20 +1567,44 @@
           "title": "Index In Source"
         },
         "index_in_trial": {
-          "description": "Refers to individual stimuli within the sequence or set of stimuli shown during a trial.",
+          "description": "Refers to individual stimuli within the sequence or set of stimuli shown during a trial. Stimuli that appear at the same moment share a value, and a stimulus that appears later takes the next one.",
           "type": [
             "integer",
             "null"
           ],
           "title": "Index In Trial"
         },
+        "language": {
+          "description": "The language the stimulus was presented in, as a BCP 47 language tag, in the form of `language` in the `Response` table. Empty when the stimulus has no language (e.g., a dot, a tone).",
+          "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Language"
+        },
         "object_id": {
-          "description": "A stimulus is defined by a set of features. This variable is used to identify each time the same stimulus features were used.",
+          "description": "A stimulus is defined by a set of features. This variable is used to identify each time the same stimulus features were used. It is the name of the stimulus that the trial's `Response` row carries in `stimulus_id`.",
           "type": [
             "string",
             "null"
           ],
           "title": "Object Id"
+        },
+        "object_version": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The version of the stimulus that was shown, beside `object_id`, which names it. For a text shown in a given language, it is the version of the text in that language. Empty when the program's stimuli have no versions.",
+          "title": "Object Version"
         },
         "onset": {
           "description": "Duration between the start of the trial and the appearance of the stimulus, in seconds.",
@@ -1587,7 +1675,7 @@
               "type": "integer"
             }
           ],
-          "description": "Primary key of the `Stimulus` table. References to this identifier in other tables are thus named `stimulus_id`.",
+          "description": "Primary key of the `Stimulus` table: one row is one time a stimulus was shown in a trial. The `StimulusComponent` and `Input` tables refer to this identifier as `stimulus_id`. In the `Response` and `Subtrial` tables, `stimulus_id` is not this key: it names the stimulus presented, which is this table's `object_id`.",
           "title": "Stimulus Id"
         },
         "trial_index": {
@@ -1831,9 +1919,11 @@
       "type": "string"
     },
     "StimulusTypeEnum": {
-      "description": "The two stimulus types BDM distinguishes.",
+      "description": "The four stimulus types BDM distinguishes.",
       "enum": [
         "message",
+        "game_rules",
+        "hint",
         "question"
       ],
       "title": "StimulusTypeEnum",
@@ -2076,7 +2166,7 @@
     },
     "Subtrial": {
       "additionalProperties": false,
-      "description": "Per-stage detail for trials composed of successive, dependent stages, each with its own stimulus → response → outcome cycle (e.g., the two-step task). The trial row in `Response` remains *the* unit and carries the trial-level (aggregate or final) response and evaluation; each `Subtrial` row is a miniature trial anatomy for one stage.",
+      "description": "Per-stage detail for trials composed of successive, dependent stages, each with its own cycle of stimulus → options → response → outcome → feedback, of which a stage uses a part (e.g., the two-step task). The trial row in `Response` remains *the* unit and carries the trial-level (aggregate or final) response and evaluation; each `Subtrial` row is a miniature trial anatomy for one stage.",
       "properties": {
         "accuracy": {
           "description": "A task-dependent accuracy measure for this stage, ranging from 0 to 1 (inclusive).",
@@ -2093,6 +2183,14 @@
             "null"
           ],
           "title": "Correct"
+        },
+        "current_state_index": {
+          "description": "The state of the task in which the agent responds in this stage, numbered as `current_state_index` in the `Response` table.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Current State Index"
         },
         "decided_by": {
           "description": "Who chose this stage's action: `self` (the row's own agent—the default), `task` (an instructed/forced stage: the task dictated the action), or the `agent_id` of another agent whose earlier or concurrent choice this stage replays/observes (`other_agent` when that agent's identity is unknown).",
@@ -2130,6 +2228,35 @@
             "null"
           ],
           "title": "Expected Response Option Index"
+        },
+        "feedback_description": {
+          "$ref": "#/$defs/FeedbackTypeEnum",
+          "description": "Lists the kinds of feedback given within this stage, written as `feedback_description` in the `Response` table is. Feedback given within a stage belongs to that subtrial; feedback on the whole trial belongs to the trial's row in `Response`.",
+          "title": "Feedback Description"
+        },
+        "feedback_presented_description": {
+          "description": "The answer this stage's feedback presented as the correct one, as text, when that answer is not an option.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Feedback Presented Description"
+        },
+        "feedback_presented_option_index": {
+          "description": "The option this stage's feedback presented as the correct one, as `feedback_presented_option_index` in the `Response` table.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Feedback Presented Option Index"
+        },
+        "next_state_index": {
+          "description": "The state of the task this stage's response leads to. Empty where the trial ends.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Next State Index"
         },
         "onset": {
           "description": "Duration between the start of the trial and the start of this stage, in seconds.",
@@ -2255,7 +2382,7 @@
           "title": "Subtrial Index"
         },
         "task_index": {
-          "description": "When `multitask_type` is not empty, refers to the individual task this stage belongs to, so the same mechanism serves compound and concurrent multitasking. See `task_index` in the `Response` table.",
+          "description": "When `multitask_type` is not empty, refers to the individual task this stage belongs to, so the same mechanism serves compound and concurrent multitasking. It is 0 when the stage belongs to a row of the `Response` table in which the agent reads messages. See `task_index` in the `Response` table.",
           "type": [
             "integer",
             "null"
@@ -2348,7 +2475,7 @@
           "title": "Session Index"
         },
         "task_index": {
-          "description": "When `multitask_type` is not empty, the individual task this parameter belongs to.",
+          "description": "When `multitask_type` is not empty, the individual task this parameter belongs to. It is 0 when the parameter governs the rows of the `Response` table in which the agent reads messages; see `task_index` in the `Response` table.",
           "type": [
             "integer",
             "null"
@@ -2597,7 +2724,7 @@
           "title": "Subtrial Index"
         },
         "task_index": {
-          "description": "When `multitask_type` is not empty, the individual task this measure belongs to.",
+          "description": "When `multitask_type` is not empty, the individual task this measure belongs to. It is 0 when the measure belongs to a row of the `Response` table in which the agent reads messages; see `task_index` in the `Response` table.",
           "type": [
             "integer",
             "null"
@@ -2716,7 +2843,7 @@
           "title": "Subtrial Index"
         },
         "task_index": {
-          "description": "When `multitask_type` is not empty, the individual task this parameter belongs to.",
+          "description": "When `multitask_type` is not empty, the individual task this parameter belongs to. It is 0 when the parameter belongs to a row of the `Response` table in which the agent reads messages; see `task_index` in the `Response` table.",
           "type": [
             "integer",
             "null"
@@ -2764,7 +2891,7 @@
       "type": "object"
     }
   },
-  "$id": "https://behaverse.org/schemas/trial/v26.1213/schema.json",
+  "$id": "https://behaverse.org/schemas/trial/v26.1214/schema.json",
   "$schema": "https://json-schema.org/draft/2019-09/schema",
   "additionalProperties": true,
   "description": "Root container mapping each trial table to an array of its rows.",
@@ -2921,5 +3048,5 @@
   },
   "title": "trial",
   "type": "object",
-  "version": "26.1213"
+  "version": "26.1214"
 }
