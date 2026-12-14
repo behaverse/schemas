@@ -1287,7 +1287,7 @@ classes:
             value: "string"
       stimulus_index_in_source:
         range: integer
-        description: "Index of the stimulus within the set named by stimulus_source: its `index` in the listing of the set, `instruments/<instrument_id>/stimuli/<stimulus_source>.csv`; empty for a stimulus generated on the trial. For example, if stimulus_source == \"digit1to9\", stimulus_index_in_source = 1 refers to \"1\" while for stimulus_source == \"LettersAtoD\", stimulus_index_in_source = 1 refers to \"A\"."
+        description: "Index of the stimulus within the set named by stimulus_source: its `index` in the listing of the set, `instruments/<instrument_id>/stimuli/<stimulus_source>.csv` (see \"Source tables\" in the trial schema's README); empty for a stimulus generated on the trial. For example, if stimulus_source == \"digit1to9\", stimulus_index_in_source = 1 refers to \"1\" while for stimulus_source == \"LettersAtoD\", stimulus_index_in_source = 1 refers to \"A\"."
         annotations:
           categories:
             value:
@@ -2033,7 +2033,7 @@ classes:
             value: "enum"
       index_in_source:
         range: integer
-        description: "When a stimulus is picked from a particular set (e.g., \"digits1to9\"), this index refers to the index within that set: the stimulus's `index` in the listing of the set, `instruments/<instrument_id>/stimuli/<source>.csv`. Empty for a stimulus generated on the trial."
+        description: "When a stimulus is picked from a particular set (e.g., \"digits1to9\"), this index refers to the index within that set: the stimulus's `index` in the listing of the set, `instruments/<instrument_id>/stimuli/<source>.csv` (see \"Source tables\" in the trial schema's README). Empty for a stimulus generated on the trial."
         annotations:
           categories:
             value:
@@ -2042,7 +2042,7 @@ classes:
             value: "integer"
           notes:
             value:
-            - "The features of the stimulus are in its source table, `stimuli/<source>.csv`, in the row whose `stimulus_id` is this row's `object_id` (see \"Source tables\" in the trial schema's README)."
+            - "The features of the stimulus are in its source table, `stimuli/<source>.csv`, in the row of the same `runtime_id` whose `stimulus_id` is this row's `object_id` (see \"Source tables\" in the trial schema's README)."
       role:
         range: StimulusRoleEnum
         required: true
@@ -2328,7 +2328,7 @@ classes:
             value: "enum"
       index_in_source:
         range: integer
-        description: "When an option is picked from a particular set (e.g., `digits1to9`), this index refers to the index within that set: the option's `index` in the listing of the set, `instruments/<instrument_id>/options/<source>.csv`. Empty for an option generated on the trial."
+        description: "When an option is picked from a particular set (e.g., `digits1to9`), this index refers to the index within that set: the option's `index` in the listing of the set, `instruments/<instrument_id>/options/<source>.csv` (see \"Source tables\" in the trial schema's README). Empty for an option generated on the trial."
         annotations:
           categories:
             value:
@@ -2348,7 +2348,7 @@ classes:
             value:
             - "To maintain clarity and consistency, BDM recommends using CSS-style naming conventions for common animations (e.g., \"3s linear slide-in\")."
   Input:
-    description: "A detailed log of all inputs recorded during the trial: each click and each key press is one row."
+    description: "A detailed log of all inputs recorded during the trial, such as clicks and key presses: each input is one row."
     title: "Input"
     attributes:
       runtime_id:
@@ -2370,7 +2370,7 @@ classes:
         - range: string
         - range: integer
         required: true
-        description: "Primary key; each input (a click or a key press) has its own identifier value that is unique within the table."
+        description: "Primary key; each input (e.g., a click or a key press) has its own identifier value that is unique within the table."
         annotations:
           categories:
             value:
@@ -2966,7 +2966,7 @@ classes:
             value: "float"
           notes:
             value:
-            - "This is the stated amount, not the true one. An amount the task hides, or one that differs from what the agent was shown, goes in the `TrialParameter` table."
+            - "This is the stated amount, not the true one. An amount the task hides, or one that differs from what the agent was shown, goes in a parameter table: `TrialParameter` when it varies from trial to trial, `TaskParameter` when it is fixed for a block or for the run."
             - "`outcome_numeric` in the `Response` table is the outcome that happened; here it is an outcome that could happen. It is the same quantity at two moments, so it keeps one name."
             - "`value` in the `Option` table does not change: it stays one number for the whole option."
       outcome_probability:
@@ -2984,8 +2984,8 @@ classes:
             value: "0 to 1"
           notes:
             value:
-            - "This is the stated chance, not the true one. A chance the task hides, or one that differs from what the agent was shown, goes in the `TrialParameter` table."
-            - "For example, an option A that gives 3 points for sure and an option B that gives 4 points with a chance of 0.8, otherwise 0, are three rows: (A, `index` 1, 3, 1), (B, 1, 4, 0.8) and (B, 2, 0, 0.2)."
+            - "This is the stated chance, not the true one. A chance the task hides, or one that differs from what the agent was shown, goes in a parameter table: `TrialParameter` when it varies from trial to trial, `TaskParameter` when it is fixed for a block or for the run."
+            - "For example, an option A that gives 3 points for sure and an option B that gives 4 points with a chance of 0.8, otherwise 0, are three rows of (`option_id`, `index`, `outcome_numeric`, `outcome_probability`): (A, 1, 3, 1), (B, 1, 4, 0.8) and (B, 2, 0, 0.2)."
   Instrument:
     description: "Describes the instrument used for data acquisition."
     title: "Instrument"
@@ -3363,7 +3363,7 @@ classes:
       notes:
         value:
         - "The natural key is (`runtime_id`, `response_id`, `subtrial_index`, `task_index`, `parameter`, `parameter_index`)."
-        - "Values that are constant across a whole activity run belong in the `TaskParameter` table instead; joining the two on `runtime_id` reconstructs the full generative state in effect on any trial."
+        - "Values that are constant across a whole activity run, or across one block of it, belong in the `TaskParameter` table instead; joining the two on `runtime_id` reconstructs the full generative state in effect on any trial."
         - "These values are legitimate inputs for simulation and recovery tooling, but they are *not* legitimate predictors for models of behavior: analysis pipelines should refuse (or loudly flag) any model that consumes ground-truth task parameters when predicting the very responses those parameters generated."
     attributes:
       runtime_id:
@@ -3491,12 +3491,12 @@ classes:
             value: "string"
 
   TaskParameter:
-    description: "Per-activity-run ground-truth *generative* task parameters — latent task state, not behavior — in long format: one row per parameter and grid cell per run. These are the values that stay constant across one run of an activity but vary between runs and agents, such as a per-agent fixed reward mapping or a per-group volatility level."
+    description: "Per-activity-run ground-truth *generative* task parameters — latent task state, not behavior — in long format: one row per parameter and grid cell per run. These are the values that stay constant across one run of an activity, or across one block of it, but vary between runs and agents, such as a per-agent fixed reward mapping or a per-group volatility level."
     title: "TaskParameter"
     annotations:
       notes:
         value:
-        - "The natural key is (`runtime_id`, `task_index`, `parameter`, `parameter_index`). The grain is the activity run, so there is no `response_id` — the value applies to all of the run's trials."
+        - "The natural key is (`runtime_id`, `task_index`, `parameter`, `parameter_index`). The grain is the activity run, so there is no `response_id`—the value applies to all of the run's trials, or, for a row whose `parameter_dimensions` include `block`, to the trials of that block."
         - "Values that change from trial to trial belong in the `TrialParameter` table instead; joining the two on `runtime_id` reconstructs the full generative state in effect on any trial."
         - "A hidden value fixed for one block (e.g., a machine's true average payout in that block) is a row of this table with `parameter_dimensions` = `block` and `parameter_index` = the block's `block_index`, as the `Score` table records a score per block. `block_index` counts the blocks of the run, so the index always names a block of this run. A value shown to the agent (e.g., a block's horizon, \"5 choices\") is recorded on the trial rows instead, on every trial of the block, as `block_name` and `block_type` are; where BDM has no column for it, it is a `custom_` column (e.g., `custom_horizon`)."
         - "The instrument-level configuration that generated these values (drift hyperparameters, fixed task constants) is a different level of description and is not represented here."

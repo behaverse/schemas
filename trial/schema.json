@@ -27,7 +27,7 @@
     },
     "Input": {
       "additionalProperties": false,
-      "description": "A detailed log of all inputs recorded during the trial: each click and each key press is one row.",
+      "description": "A detailed log of all inputs recorded during the trial, such as clicks and key presses: each input is one row.",
       "properties": {
         "duration": {
           "description": "Describes for how long the mouse button or the key was pressed, in seconds.",
@@ -46,7 +46,7 @@
               "type": "integer"
             }
           ],
-          "description": "Primary key; each input (a click or a key press) has its own identifier value that is unique within the table.",
+          "description": "Primary key; each input (e.g., a click or a key press) has its own identifier value that is unique within the table.",
           "title": "Input Id"
         },
         "is_object_enabled": {
@@ -337,7 +337,7 @@
           "title": "Duration"
         },
         "index_in_source": {
-          "description": "When an option is picked from a particular set (e.g., `digits1to9`), this index refers to the index within that set: the option's `index` in the listing of the set, `instruments/<instrument_id>/options/<source>.csv`. Empty for an option generated on the trial.",
+          "description": "When an option is picked from a particular set (e.g., `digits1to9`), this index refers to the index within that set: the option's `index` in the listing of the set, `instruments/<instrument_id>/options/<source>.csv` (see \"Source tables\" in the trial schema's README). Empty for an option generated on the trial.",
           "type": [
             "integer",
             "null"
@@ -1209,7 +1209,7 @@
           "title": "Stimulus Index"
         },
         "stimulus_index_in_source": {
-          "description": "Index of the stimulus within the set named by stimulus_source: its `index` in the listing of the set, `instruments/<instrument_id>/stimuli/<stimulus_source>.csv`; empty for a stimulus generated on the trial. For example, if stimulus_source == \"digit1to9\", stimulus_index_in_source = 1 refers to \"1\" while for stimulus_source == \"LettersAtoD\", stimulus_index_in_source = 1 refers to \"A\".",
+          "description": "Index of the stimulus within the set named by stimulus_source: its `index` in the listing of the set, `instruments/<instrument_id>/stimuli/<stimulus_source>.csv` (see \"Source tables\" in the trial schema's README); empty for a stimulus generated on the trial. For example, if stimulus_source == \"digit1to9\", stimulus_index_in_source = 1 refers to \"1\" while for stimulus_source == \"LettersAtoD\", stimulus_index_in_source = 1 refers to \"A\".",
           "type": [
             "integer",
             "null"
@@ -1615,7 +1615,7 @@
           "title": "Duration"
         },
         "index_in_source": {
-          "description": "When a stimulus is picked from a particular set (e.g., \"digits1to9\"), this index refers to the index within that set: the stimulus's `index` in the listing of the set, `instruments/<instrument_id>/stimuli/<source>.csv`. Empty for a stimulus generated on the trial.",
+          "description": "When a stimulus is picked from a particular set (e.g., \"digits1to9\"), this index refers to the index within that set: the stimulus's `index` in the listing of the set, `instruments/<instrument_id>/stimuli/<source>.csv` (see \"Source tables\" in the trial schema's README). Empty for a stimulus generated on the trial.",
           "type": [
             "integer",
             "null"
@@ -2486,7 +2486,7 @@
     },
     "TaskParameter": {
       "additionalProperties": false,
-      "description": "Per-activity-run ground-truth *generative* task parameters — latent task state, not behavior — in long format: one row per parameter and grid cell per run. These are the values that stay constant across one run of an activity but vary between runs and agents, such as a per-agent fixed reward mapping or a per-group volatility level.",
+      "description": "Per-activity-run ground-truth *generative* task parameters — latent task state, not behavior — in long format: one row per parameter and grid cell per run. These are the values that stay constant across one run of an activity, or across one block of it, but vary between runs and agents, such as a per-agent fixed reward mapping or a per-group volatility level.",
       "properties": {
         "agent_id": {
           "description": "The agent whose run these parameters describe. Carried directly so the file can be read without resolving `runtime_id`.",

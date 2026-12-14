@@ -33,6 +33,7 @@ A trial is a single instance of a participant interacting with a task. Trial inf
 - When several entities occur in one trial (e.g. multiple stimuli), their ids/values are concatenated into a single string on CSV export.
 - **Every table carries `runtime_id`**, identifying the activity run — one execution of one activity by one agent, with restarts counted separately. Local keys (`response_id`, `stimulus_id`, …) are unique *within a run*, so the dataset-wide key is the pair, e.g. (`runtime_id`, `response_id`). This is what lets files of the same type be concatenated across agents, sessions, and attempts without losing scope: a data file carries the information needed to interpret it, and the folder layout is a view rather than the source of truth.
 - `runtime_id` is the same identifier the event layer carries as `bdm:runtime_id`, so events and trials join directly.
+- A dataset may add columns of its own to any table of this schema, each named `custom_` followed by a name that follows BDM's naming conventions (e.g., `custom_horizon`), and describes them in the codebook of its dataset card. `schema.json` refuses a column the schema does not define unless its name matches `^custom_[a-z][a-z0-9_]*$`.
 
 ## The run log
 
@@ -42,12 +43,12 @@ Because it exists per run rather than per trial, it can represent a run that was
 
 ## Source tables
 
-A source table gives the features of the stimuli, or of the options, that come from one source. It is the dataset's own table rather than a table of this schema: `schema.json` does not validate it, and a dataset without source tables stays valid.
+A source table gives the features of the stimuli, or of the options, that come from one source, the generator or set named in the `source` column of the `Stimulus` or `Option` table. It is the dataset's own table rather than a table of this schema: `schema.json` does not validate it, and a dataset without source tables stays valid.
 
 - **Name and place.** `stimuli/<source>.csv` for stimuli and `options/<source>.csv` for options, in the folder that holds the run's `stimulus.csv` and `option.csv`. `<source>` is the value of `source` in the `Stimulus` or `Option` table, which a `Response` row carries as `stimulus_source` or `option_source`.
-- **Key.** A stimulus's table is keyed by `runtime_id` with `stimulus_id`, which holds the stimulus's name: the value a `Response` row carries in `stimulus_id` and a `Stimulus` row in `object_id`. An option's table is keyed by `runtime_id` with `object_id`, the option's `object_id` in the `Option` table.
+- **Key.** A stimulus's table is keyed by `runtime_id` with `stimulus_id`, which holds the stimulus's name: the value a `Response` row carries in `stimulus_id` and a `Stimulus` row in `object_id`. An option's table is keyed by `runtime_id` with `object_id`, the option's `object_id` in the `Option` table; it is not keyed by `option_id`, which in the `Response` table names the options offered rather than one option, nor by the `option_id` of the `Option` table, which identifies one presentation of an option.
 - **Rows.** One row per distinct stimulus or option of the run, whether it was drawn from a set or generated on the trial.
-- **Features.** Every other column is a feature: a property of the stimulus or option itself, such as how it looks or sounds, or what is known about it (a word's frequency). What the task does with it is not a feature: the correct answer stays in the `expected_response_…` columns of `Response`, and a hidden value in `TrialParameter`. The dataset names the feature columns and describes them in its codebook. They take no `custom_` prefix, since the whole table is the dataset's, and their order is the order of the feature vector.
+- **Features.** Every other column is a feature: a property of the stimulus or option itself, such as how it looks or sounds, or what is known about it (a word's frequency). What the task does with it is not a feature: the correct answer stays in the `expected_response_…` columns of `Response`, and a hidden value in `TrialParameter` or `TaskParameter`. The dataset names the feature columns and describes them in its codebook. They take no `custom_` prefix, since the whole table is the dataset's, and their order is the order of the feature vector.
 
 The Shepard task draws its stimuli from a set of eight shapes, `shj_shapes`. Two stimuli of a run, in `stimuli/shj_shapes.csv` (the `runtime_id` column left out):
 
@@ -56,7 +57,7 @@ The Shepard task draws its stimuli from a set of eight shapes, `shj_shapes`. Two
 | 1 | `big` | `black` | `triangle` |
 | 2 | `small` | `white` | `square` |
 
-A reader takes a `Response` row's `stimulus_source` and `stimulus_id`, and reads the row with that `stimulus_id` in `stimuli/<stimulus_source>.csv`.
+A reader takes a `Response` row's `stimulus_source` and `stimulus_id`, and reads the row with the same `runtime_id` and that `stimulus_id` in `stimuli/<stimulus_source>.csv`.
 
 **The listing of a set.** An instrument that draws from a set lists the whole set once, in a folder named as the instrument's file: `instruments/<instrument_id>/stimuli/<source>.csv` for stimuli and `instruments/<instrument_id>/options/<source>.csv` for options. Its key is `index`, counted from 1, which `index_in_source` (in `Response`, `stimulus_index_in_source`) points to; its feature columns are those of the run's source table, and the row of a member drawn in a run carries the feature values of its row in the listing. The listing describes the instrument: every member the task could show, shown or not. Reading a run's data does not need it. A set that two instruments use is listed under each. The instrument's folder and file are not yet specified by a schema family of this repository.
 
