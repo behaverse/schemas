@@ -362,9 +362,15 @@ concepts:
   range: 1-based indices
   notes:
   - Note that "index" typically implies a context, within which the indexing occurs and that context must
-    be made explicit. For example, `trial_index` may index trials within a block.
+    be made explicit. For example, `trial_index` indexes trials within a run (and within a task, when there
+    are several), and `activity_index` activities within a session.
   - 'BDM follows the convention of 1-based indexing: always starting counting/indexing from 1 rather than
-    0.'
+    0. `task_index` takes 0 on a row in which the agent reads messages (an instruction screen, the game rules
+    re-opened, a hint), which belongs to none of the tasks, and on the rows of the other trial tables that
+    concern such a row. The option indices `response_option_index`,
+    `expected_response_option_index` and `feedback_presented_option_index` take 0 when no option is meant:
+    none was chosen, none should have been, or the feedback said none should have been. In both cases 0 points
+    at no entry and is not an index.'
   - .warning Avoid the use of `*_number` because it is ambiguous.
 - id: repetition
   label: '*_repetition'
