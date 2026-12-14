@@ -138,17 +138,6 @@ A generated LinkML-sourced schema (`catalog`, `dataset`, `trial`, `event`) has:
 resource: source `terms.yaml` → generated `terms.jsonld` (no `schema.json`). Both follow the
 same CalVer + changelog conventions.
 
-`studyflow` is the exception. It holds Studyflow's moddle files
-(`studyflow.<name>.moddle.yaml`), copied from
-[behaverse/studyflow-modeler](https://github.com/behaverse/studyflow-modeler), and each file
-carries the version Studyflow gives it. `studyflow`'s three LinkML releases (`v26.0728`,
-`v26.0730` and `v26.0803`) each took a CalVer version, a snapshot and a release tag, and stay
-under `studyflow/versions/`. Since then the family takes no CalVer version, no snapshot and
-no release tag; each new entry of its changelog is headed by its date, and each file's
-history is in Studyflow's repository. The family's unversioned `schema.json` and
-`field-definitions.json` are no longer published; the snapshots under `studyflow/versions/`
-still are. See [`studyflow/README.md`](studyflow/README.md).
-
 ## Documentation Deployment
 
 The build+deploy is defined once, in the reusable workflow

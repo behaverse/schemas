@@ -64,7 +64,7 @@ The device roster of a dataset: `devices.csv` at the dataset root, one row per r
 - **JSON Schema**: [`devices/schema.json`](devices/schema.json) · **Render artifact**: [`devices/field-definitions.json`](devices/field-definitions.json) · **Docs**: [`devices/README.md`](devices/README.md)
 
 ### <img src="assets/img/schema_S.png" height="40" style="vertical-align: middle;"> studyflow
-Studyflow's schemas for studyflow diagrams, which describe a study as sequences of activities and resources: Studyflow's core and provenance schemas, and the vocabulary of each plugin that brings one, one moddle file each (`studyflow.<name>.moddle.yaml`). They are kept in [behaverse/studyflow-modeler](https://github.com/behaverse/studyflow-modeler) while they are in development, and copied here. The Studyflow Modeler reads them from there.
+Studyflow's schemas for studyflow diagrams, which describe a study as sequences of activities and resources: Studyflow's core and provenance schemas, and the vocabulary of each plugin that brings one, one moddle file each (`studyflow.moddle.yaml` for the core, `plugins/<name>.moddle.yaml` for the others). They are kept in [behaverse/studyflow-modeler](https://github.com/behaverse/studyflow-modeler) while they are in development, and copied here. The Studyflow Modeler reads them from there.
 
 - **Version**: each file's own, as Studyflow sets it (for instance `26.9.1`)  ·  **Source**: moddle packages copied from behaverse/studyflow-modeler (not LinkML)
 - **Namespace**: `https://w3id.org/studyflow/<name>`, one per file (for instance `https://w3id.org/studyflow/core`)
@@ -113,7 +113,6 @@ Example:
 - Current: `dataset/context.jsonld`
 - Archived: `dataset/versions/v25.1201/context.jsonld`
 
-**studyflow** is the exception: its files carry the versions Studyflow gives them (such as `26.9.1`), and no CalVer version or snapshot is added for it. Its three LinkML releases stay under `studyflow/versions/`.
 
 ### Stability Promise
 

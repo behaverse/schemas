@@ -22,7 +22,7 @@ generated file drifts from its source.
 | **trial** | `schema.linkml.yaml` | `scripts/generate.py` | `schema.json`, `context.jsonld`, `field-definitions.json` (multi-table render artifact) |
 | **timeseries** | `schema.linkml.yaml` | `scripts/generate.py` | `schema.json` |
 | **event** | `schema.linkml.yaml` | `scripts/generate.py` | `schema.json`, `context.jsonld`, `field-definitions.json` |
-| **studyflow** | the moddle files in behaverse/studyflow-modeler; the `studyflow.<name>.moddle.yaml` files here are copies, not edited here | — | — |
+| **studyflow** | the moddle files in behaverse/studyflow-modeler; the `studyflow.moddle.yaml` and `plugins/<name>.moddle.yaml` files here are copies, not edited here | — | — |
 | **vocabulary** | `terms.yaml` (SKOS) | `vocabulary/scripts/generate.py` | `terms.jsonld` |
 | **bcsv** | hand-maintained `schema.json` + `context.jsonld` | — | — |
 

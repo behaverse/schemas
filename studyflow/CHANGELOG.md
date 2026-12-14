@@ -5,7 +5,35 @@ All notable changes to the Studyflow schemas in this repository will be document
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Releases up to
 26.0803 used [Calendar Versioning](https://calver.org/) (YY.MMDD). Since then the family holds
 Studyflow's own schemas, each with the version Studyflow gives it, so an entry is headed by
-its date; what changed inside a schema is in Studyflow's repository.
+its date, and the set of files it publishes is kept under `versions/` by that date
+(`versions/vYY.MMDD/`); what changed inside a schema is in Studyflow's repository.
+
+## 2026-12-14
+
+The family takes the layout it keeps from here on: Studyflow's core in the root, the schema
+each plugin brings in `plugins/`, and each set of files it publishes under `versions/`. Each
+file now has the name it has in Studyflow's repository. The files themselves are unchanged.
+
+### Breaking
+- **The files have moved.** `studyflow.core.moddle.yaml` is now `studyflow.moddle.yaml`, and
+  each other `studyflow.<name>.moddle.yaml` is now `plugins/<name>.moddle.yaml`, the provenance
+  schema's included (`plugins/prov.moddle.yaml`): it is a plugin's in Studyflow's repository,
+  where it ships with the core in the `studyflow` plugin. The old names are no longer
+  published at the family's unversioned URLs.
+
+### Added
+- **`versions/v26.1210/`**: the eight files as published on 2026-12-10, under the names they
+  had then. A consumer of an old name can pin to it:
+  `…/studyflow/versions/v26.1210/studyflow.cognitive.moddle.yaml` is the file
+  `…/studyflow/studyflow.cognitive.moddle.yaml` served.
+- **The family snapshots its sets again**, which the 2026-12-10 entry had stopped: each set of
+  files it publishes is kept under `versions/vYY.MMDD/`, named for the day it was published,
+  in the root's layout. Each file still carries the version Studyflow gives it.
+
+### Changed
+- `scripts/validate_schemas.py` checks the layout: the core, `studyflow.moddle.yaml`, is the
+  one schema in the root, and each other is `plugins/<name>.moddle.yaml`, defining
+  `https://w3id.org/studyflow/<name>`.
 
 ## 2026-12-10
 

@@ -239,26 +239,28 @@ def check_version_strings(failures: list[str]) -> None:
 
 
 def check_moddle_files(failures: list[str]) -> None:
-    """Every `studyflow/studyflow.<name>.moddle.yaml` must be named for the namespace it defines.
+    """The core must be `studyflow/studyflow.moddle.yaml`, a plugin's `plugins/<name>.moddle.yaml`.
 
     The files are moddle packages copied from Studyflow's repository, which owns their
     content and their versions (its own scheme, not CalVer). So this checks only what can
     go wrong here: a file that does not parse, declares no `name`, `prefix`, `uri` or quoted
-    `version`, is not named for its namespace (`https://w3id.org/studyflow/<name>`), or
-    shares its prefix with another.
+    `version`, is not named for its namespace (`https://w3id.org/studyflow/<name>`; the
+    core's is `…/core`), or shares its prefix with another.
     """
     import yaml
 
     files = sorted((ROOT / "studyflow").glob("*.moddle.yaml"))
-    if not files:
-        failures.append("studyflow: no *.moddle.yaml found")
-    named = re.compile(r"^studyflow\.([a-z0-9-]+)\.moddle\.yaml$")
+    files += sorted((ROOT / "studyflow" / "plugins").glob("*.moddle.yaml"))
+    if not (ROOT / "studyflow" / "studyflow.moddle.yaml").exists():
+        failures.append("studyflow: no studyflow.moddle.yaml (the core) found")
+    named = re.compile(r"^studyflow/(?:studyflow|plugins/([a-z0-9-]+))\.moddle\.yaml$")
     prefixes: dict[str, Path] = {}
     for path in files:
         rel = path.relative_to(ROOT)
-        m = named.match(path.name)
+        m = named.match(rel.as_posix())
         if not m:
-            failures.append(f"{rel}: not named `studyflow.<name>.moddle.yaml`")
+            failures.append(f"{rel}: not `studyflow/studyflow.moddle.yaml` or "
+                            f"`studyflow/plugins/<name>.moddle.yaml`")
             continue
         try:
             doc = yaml.safe_load(path.read_text())
@@ -275,7 +277,7 @@ def check_moddle_files(failures: list[str]) -> None:
             elif not isinstance(value, str):
                 failures.append(f"{rel}: `{key}` is {type(value).__name__} {value!r}, not a "
                                 f"string — quote it")
-        expected = f"https://w3id.org/studyflow/{m.group(1)}"
+        expected = f"https://w3id.org/studyflow/{m.group(1) or 'core'}"
         if isinstance(doc.get("uri"), str) and doc["uri"] != expected:
             failures.append(f"{rel}: `uri` is {doc['uri']!r}, but the file is named for "
                             f"{expected!r}")
