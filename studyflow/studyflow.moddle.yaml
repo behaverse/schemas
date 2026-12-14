@@ -5,18 +5,17 @@
 name: Core
 prefix: studyflow
 description: >-
-  The building blocks every study uses: the study, its events, flows,
-  activities, data elements, and what an engine needs to run them.
+  Studies, steps, flows and data. The building blocks every study uses, and what an engine needs to run them.
 uri: https://w3id.org/studyflow/core
 icon: iconify tabler--hexagon-letter-s
 order: 1
 required: true
 xml:
   tagAlias: lowerCase
-version: '26.9.1'
+version: '26.12.2'
 
-# Inspector tabs, in the order they appear; an attribute joins one by naming it in `meta.categories`.
-# A `synthetic` tab is drawn by its own section rather than from attributes.
+# The inspector's sections, in the order they appear; an attribute joins one by naming it in `meta.categories`.
+# A `synthetic` one is drawn by the app itself rather than from attributes.
 categories:
   - name: General
     order: 10

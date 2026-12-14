@@ -3,14 +3,14 @@
 name: EEG & Biosignals
 prefix: eeg
 description: >-
-  EEG and biosignal acquisition: time series, event tables, BIDS datasets, sessions, recordings, and
+  EEG and biosignal recording. Time series, event tables, BIDS datasets, sessions, recordings, and
   preprocessing presets.
 uri: https://w3id.org/studyflow/eeg
 icon: iconify tabler--hexagon-letter-e
 order: 101
 xml:
   tagAlias: lowerCase
-version: '26.9.1'
+version: '26.12.2'
 
 enumerations:
   - extends: studyflow:DatasetFormatEnum
