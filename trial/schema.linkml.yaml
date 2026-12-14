@@ -3415,6 +3415,9 @@ classes:
             - "What"
           bdm_type:
             value: "string"
+          notes:
+            value:
+            - "A parameter that a study can set keeps the same name in the study's settings, in the instrument's file, and here. A parameter that sets a value BDM records takes the name of that column (e.g., `run_seed`, `response_window_duration`); a task's own parameters are named by the battery that defines the task."
       parameter_dimensions:
         range: string
         multivalued: true
@@ -3471,6 +3474,7 @@ classes:
         value:
         - "The natural key is (`runtime_id`, `task_index`, `parameter`, `parameter_index`). The grain is the activity run, so there is no `response_id` — the value applies to all of the run's trials."
         - "Values that change from trial to trial belong in the `TrialParameter` table instead; joining the two on `runtime_id` reconstructs the full generative state in effect on any trial."
+        - "A hidden value fixed for one block (e.g., a machine's true average payout in that block) is a row of this table with `parameter_dimensions` = `block` and `parameter_index` = the block's `block_index`, as the `Score` table records a score per block. `block_index` counts the blocks of the run, so the index always names a block of this run. A value shown to the agent (e.g., a block's horizon, \"5 choices\") is recorded on the trial rows instead, on every trial of the block, as `block_name` and `block_type` are; where BDM has no column for it, it is a `custom_` column (e.g., `custom_horizon`)."
         - "The instrument-level configuration that generated these values (drift hyperparameters, fixed task constants) is a different level of description and is not represented here."
         - "The `TrialParameter` rule applies here too: ground-truth parameters are inputs for simulation and recovery tooling, never predictors of the responses they generated."
     attributes:
@@ -3545,6 +3549,9 @@ classes:
             - "What"
           bdm_type:
             value: "string"
+          notes:
+            value:
+            - "A parameter that a study can set keeps the same name in the study's settings, in the instrument's file, and here. A parameter that sets a value BDM records takes the name of that column (e.g., `run_seed`, `response_window_duration`); a task's own parameters are named by the battery that defines the task."
       parameter_dimensions:
         range: string
         multivalued: true
