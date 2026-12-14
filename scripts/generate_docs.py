@@ -1461,9 +1461,9 @@ def generate_moddle_pages(schema_name: str, data: Dict[str, Any],
                           schema_docs_dir: Path, dry_run: bool) -> List[Dict[str, Any]]:
     """Studyflow (moddle), laid out as trial is: the Overview links to a page per schema (the
     core, then each plugin's), and each schema's page to a page per element type and per list
-    of values. The sidebar nests them the same way: Overview, Core, then Plugins. The names
-    are Studyflow's own (its plugins/SCHEMAS.md): element types, attributes, lists of values,
-    templates.
+    of values. In the sidebar each schema sits beside the Overview, with its element types and
+    lists of values in one list under it. The names are Studyflow's own (its
+    plugins/SCHEMAS.md): element types, attributes, lists of values, templates.
 
     A page's path follows its schema's file: `plugins/<name>` for `plugins/<name>.moddle.yaml`,
     and `core` for the core's (`studyflow/studyflow.md` would take the family's own URL). A
@@ -1740,32 +1740,22 @@ of values**. Open a schema to browse them.
                 write(pages[(p['prefix'], e['name'])], list_page(p, e))
 
     def schema_item(p: Dict[str, Any]) -> Dict[str, Any]:
-        """A schema in the sidebar: its page, with its element types and lists under it."""
-        groups = []
-        for label, items in (('Element types', p['types']),
-                             ('Lists of values', [e for e in p['enumerations'] if e.get('name')])):
-            if items:
-                groups.append({'type': 'category', 'label': label, 'collapsed': False,
-                               'items': [f"{schema_name}/{pages[(p['prefix'], i['name'])]}"
-                                         for i in items]})
+        """A schema in the sidebar: its page, with one list of its element types and lists
+        of values under it. Which is which, a page says."""
+        items = [f"{schema_name}/{pages[(p['prefix'], i['name'])]}"
+                 for i in p['types'] + p['enumerations'] if i.get('name')]
         page = {'type': 'doc', 'id': f"{schema_name}/{home[p['prefix']]}"}
-        if not groups:
+        if not items:
             return {**page, 'label': p['name']}
         return {'type': 'category', 'label': p['name'], 'collapsed': True, 'link': page,
-                'items': groups}
+                'items': items}
 
     sidebar: List[Dict[str, Any]] = [
         {'type': 'doc', 'id': f'{schema_name}/index', 'label': 'Overview'},
     ]
     if (schema_docs_dir / 'about.md').exists():
         sidebar.append({'type': 'doc', 'id': f'{schema_name}/about', 'label': 'About'})
-    # The core sits in the family's folder, each plugin's schema in `plugins/`.
-    sidebar += [schema_item(p) for p in packages if '/' not in p['file']]
-    plugins = [schema_item(p) for p in packages if '/' in p['file']]
-    if plugins:
-        sidebar.append({'type': 'category', 'label': 'Plugins', 'collapsed': False,
-                        'items': plugins})
-    return sidebar
+    return sidebar + [schema_item(p) for p in packages]
 
 
 def main():
