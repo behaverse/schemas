@@ -3365,7 +3365,7 @@ classes:
             value: "1-based index"
       task_index:
         range: integer
-        description: "When `multitask_type` is not empty, the individual task this parameter belongs to."
+        description: "When `multitask_type` is not empty, the individual task this parameter belongs to. It is 0 when the parameter belongs to a row of the `Response` table in which the agent reads messages; see `task_index` in the `Response` table."
         annotations:
           categories:
             value:
@@ -3373,7 +3373,7 @@ classes:
           bdm_type:
             value: "index"
           range_description:
-            value: "1-based index"
+            value: "1-based index; 0 as in the `Response` table"
       parameter:
         range: string
         required: true
@@ -3495,7 +3495,7 @@ classes:
             value: "`instrument_id` in the `Instrument` table"
       task_index:
         range: integer
-        description: "When `multitask_type` is not empty, the individual task this parameter belongs to."
+        description: "When `multitask_type` is not empty, the individual task this parameter belongs to. It is 0 when the parameter governs the rows of the `Response` table in which the agent reads messages; see `task_index` in the `Response` table."
         annotations:
           categories:
             value:
@@ -3503,7 +3503,7 @@ classes:
           bdm_type:
             value: "index"
           range_description:
-            value: "1-based index"
+            value: "1-based index; 0 as in the `Response` table"
       parameter:
         range: string
         required: true
@@ -3625,7 +3625,7 @@ classes:
             value: "1-based index"
       task_index:
         range: integer
-        description: "When `multitask_type` is not empty, the individual task this measure belongs to."
+        description: "When `multitask_type` is not empty, the individual task this measure belongs to. It is 0 when the measure belongs to a row of the `Response` table in which the agent reads messages; see `task_index` in the `Response` table."
         annotations:
           categories:
             value:
@@ -3633,7 +3633,7 @@ classes:
           bdm_type:
             value: "index"
           range_description:
-            value: "1-based index"
+            value: "1-based index; 0 as in the `Response` table"
       measure:
         range: string
         required: true
