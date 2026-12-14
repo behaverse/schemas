@@ -40,13 +40,15 @@ from typing import Dict, Any, List, Optional
 from datetime import datetime
 import sys
 import re
+import posixpath
 
 # Schema directories to process.
 # `source` selects the loader branch in load_schema_data():
 #   'linkml'   -> read schema.linkml.yaml tree_root class + field_groups annotation
 #   'json'     -> read schema.json (bcsv)
 #   'moddle'   -> read studyflow.moddle.yaml and plugins/*.moddle.yaml, Studyflow's own
-#                 schemas (one Overview page); until main's family holds them,
+#                 schemas (an Overview, then a page per schema, element type and list
+#                 of values); until main's family holds them,
 #                 schema.linkml.yaml via linkml_to_json (classes/enums listing)
 # `multi_table` / `vocabulary` -> read the generated field-definitions.json artifact.
 SCHEMAS = {
@@ -430,6 +432,8 @@ def load_moddle_packages(schema_dir: Path) -> Optional[Dict[str, Any]]:
             'version': str(package.get('version', '')),
             'description': str(package.get('description', '')),
             'order': package.get('order', 1000),
+            'required': bool(package.get('required')),
+            'templates': package.get('templates') or [],
             'types': package.get('types') or [],
             'enumerations': package.get('enumerations') or [],
         })
@@ -1406,30 +1410,277 @@ def _mdx_inline(text: str) -> str:
     return ''.join(out)
 
 
-def _moddle_names(value: Any) -> str:
-    """A moddle `superClass` / `extends` (one name or a list of them) as inline code."""
-    names = value if isinstance(value, list) else [value] if value else []
-    return ', '.join(f"`{name}`" for name in names)
+def _moddle_list(value: Any) -> List[Any]:
+    """A moddle `superClass` / `extends`: one name or a list of them."""
+    return value if isinstance(value, list) else [value] if value else []
+
+
+def _moddle_slug(name: str) -> str:
+    """A type's or list's page name: `CognitiveTask` -> `cognitive-task`. Unlike `_slug`,
+    an acronym stays one word: `BIDSDataset` -> `bids-dataset`."""
+    s = re.sub(r'(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])', '-', str(name))
+    return re.sub(r'[^A-Za-z0-9]+', '-', s).strip('-').lower() or 'item'
+
+
+def _moddle_anchor(name: str) -> str:
+    """The id Docusaurus gives a heading that reads `name`."""
+    return re.sub(r'[^a-z0-9 _-]', '', str(name).lower()).replace(' ', '-')
+
+
+def _moddle_code(value: Any) -> str:
+    """A value as inline code, written as in YAML (`true`, not `True`)."""
+    s = str(value).lower() if isinstance(value, bool) else str(value)
+    if not s:
+        return '`""`'
+    return f"`` {s} ``" if '`' in s else f"`{s}`"
+
+
+def _moddle_cell(text: str) -> str:
+    """`_mdx_inline` for a table cell, where a `|` ends the cell, in a code span too."""
+    return _mdx_inline(text).replace('|', '\\|')
+
+
+def _moddle_frontmatter(doc_id: str, title: str) -> str:
+    """`_doc_frontmatter` with the title quoted: a schema's name may hold `&`."""
+    quoted = json.dumps(title, ensure_ascii=False)
+    return (f"---\nid: {doc_id}\ntitle: {quoted}\nsidebar_label: {quoted}\n---\n\n"
+            f"<!-- THIS FILE IS AUTO-GENERATED. DO NOT EDIT MANUALLY. -->\n")
+
+
+def _moddle_details(rows: List[tuple]) -> List[str]:
+    """A Details table, as the other schemas' property pages draw one."""
+    out = ['<div className="property-details">', '',
+           '| Property | Value |', '|:---------|:------|']
+    for label, value in rows:
+        value = value.replace('|', '\\|')
+        out.append(f"| **{label}** | {value} |")
+    return out + ['', '</div>', '']
 
 
 def generate_moddle_pages(schema_name: str, data: Dict[str, Any],
                           schema_docs_dir: Path, dry_run: bool) -> List[Dict[str, Any]]:
-    """Studyflow (moddle): a single Overview page — a table of the schemas (prefix,
-    version, file), then one section per schema listing its element types and its lists
-    of values. The files are served beside the page, so each schema links to its own.
-    Sidebar mirrors the simpler schemas: Overview (+ About if present).
+    """Studyflow (moddle), laid out as trial is: the Overview links to a page per schema (the
+    core, then each plugin's), and each schema's page to a page per element type and per list
+    of values. The sidebar nests them the same way: Overview, Core, then Plugins. The names
+    are Studyflow's own (its plugins/SCHEMAS.md): element types, attributes, lists of values,
+    templates.
 
-    The types and lists are bullets, not tables: the site's stylesheet fixes a table's
-    columns at 25/15/16/44% and hyphenates its cells, which breaks a qualified name.
-    The one table has four columns that fit those widths.
+    A page's path follows its schema's file: `plugins/<name>` for `plugins/<name>.moddle.yaml`,
+    and `core` for the core's (`studyflow/studyflow.md` would take the family's own URL). A
+    name one of the schemas defines links to its page wherever it is used: a type's
+    superclasses, an attribute's type, a list another schema adds values to. Each page also
+    lists what points back at it.
+
+    The site's stylesheet sizes a table's columns by their count (2: 30/70%, 3: 25/15/60%,
+    4: 25/15/16/44%) and hyphenates its cells, which breaks a name in a narrow column. So a
+    name sits in a table's first column, and each attribute gets a heading and a Details
+    table, as the other schemas' property pages do.
     """
     packages = data['packages']
     n_types = sum(len(p['types']) for p in packages)
     # A list with no name of its own only adds values to another schema's list.
     n_lists = sum(1 for p in packages for e in p['enumerations'] if e.get('name'))
 
+    # Where each page goes: a path in the family's docs folder, without `.md`.
+    home: Dict[str, str] = {}     # a schema's page, by its prefix
+    pages: Dict[tuple, str] = {}  # an element type's or list's page, by (prefix, name)
+    for p in packages:
+        stem = p['file'][:-len('.moddle.yaml')]
+        home[p['prefix']] = 'core' if stem == schema_name else stem
+        folder = posixpath.basename(home[p['prefix']])
+        for kind, items in (('type', p['types']), ('list', p['enumerations'])):
+            for item in items:
+                if item.get('name'):
+                    page = _moddle_slug(item['name'])
+                    if page in ('index', 'readme', folder):
+                        page = f"{page}-{kind}"  # it would take its folder's URL
+                    pages[(p['prefix'], item['name'])] = f"{home[p['prefix']]}/{page}"
+
+    def key(name: Any, p: Dict[str, Any]) -> tuple:
+        """The (prefix, name) a reference means: a bare name is the schema's own."""
+        prefix, _, local = str(name).rpartition(':')
+        return (prefix or p['prefix'], local)
+
+    def link(target: str, here: str) -> str:
+        """The relative file path from the page at `here` to the page at `target`."""
+        return posixpath.relpath(f"{target}.md", posixpath.dirname(here) or '.')
+
+    def ref(name: Any, p: Dict[str, Any], here: str) -> str:
+        """A name as written, linked to its page when one of the schemas defines it."""
+        target = pages.get(key(name, p))
+        return f"[`{name}`]({link(target, here)})" if target else f"`{name}`"
+
+    def ref_to(q: Dict[str, Any], item: Dict[str, Any], here: str, anchor: str = '') -> str:
+        """A link to a type or list, by its qualified name."""
+        target = link(pages[(q['prefix'], item['name'])], here)
+        return f"[`{q['prefix']}:{item['name']}`]({target}{anchor})"
+
+    def schema_link(p: Dict[str, Any], here: str) -> str:
+        return f"[{_mdx_text(p['name'])}]({link(home[p['prefix']], here)})"
+
     def file_link(p: Dict[str, Any]) -> str:
         return f"[`{p['file']}`](pathname://{_SITE_BASE_PATH}/{schema_name}/{p['file']})"
+
+    # What points back at a type or list: its subtypes, the attributes of its type, and the
+    # values other schemas add to it.
+    subtypes: Dict[tuple, list] = {}
+    used_by: Dict[tuple, list] = {}
+    additions: Dict[tuple, list] = {}
+    for p in packages:
+        for t in p['types']:
+            for name in _moddle_list(t.get('superClass')):
+                subtypes.setdefault(key(name, p), []).append((p, t))
+            for a in t.get('properties') or []:
+                used_by.setdefault(key(a.get('type', ''), p), []).append((p, t, a))
+        for e in p['enumerations']:
+            if not e.get('name'):
+                for name in _moddle_list(e.get('extends')):
+                    additions.setdefault(key(name, p), []).append((p, e))
+
+    def used_by_section(k: tuple, here: str) -> List[str]:
+        if not used_by.get(k):
+            return []
+        out = ['## Used by\n']
+        for q, s, a in used_by[k]:
+            out.append(f"- `{a['name']}` of {ref_to(q, s, here, '#' + _moddle_anchor(a['name']))}")
+        return out + ['']
+
+    def values_table(literals: List[Dict[str, Any]]) -> List[str]:
+        """A list's values: what the file stores, the label shown, and what it means."""
+        described = any(str(v.get('description') or '').strip() for v in literals)
+        out = (['| Value | Label | Description |', '|:------|:------|:------------|']
+               if described else ['| Value | Label |', '|:------|:------|'])
+        for v in literals:
+            cells = [_moddle_code(v.get('value', '')).replace('|', '\\|'),
+                     _moddle_cell(str(v.get('name', '')))]
+            if described:
+                cells.append(_moddle_cell(str(v.get('description') or '')))
+            out.append(f"| {' | '.join(cells)} |")
+        return out + ['']
+
+    def attribute_rows(p: Dict[str, Any], a: Dict[str, Any], here: str) -> List[tuple]:
+        meta = a.get('meta') or {}
+        kind = ''
+        if a.get('isReference'):
+            kind = 'a list of references to ' if a.get('isMany') else 'a reference to '
+        elif a.get('isMany'):
+            kind = 'a list of '
+        value_type = kind + ref(a.get('type', ''), p, here)
+        if meta.get('allowCustom'):
+            value_type += ', or any other text'
+        rows = [('Type', value_type)]
+        if 'default' in a:
+            rows.append(('Default', _moddle_code(a['default'])))
+        if meta.get('unit'):
+            rows.append(('Unit', _mdx_text(str(meta['unit']))))
+        if a.get('redefines'):
+            rows.append(('Redefines', f"`{a['redefines']}`"))
+        return rows
+
+    def type_page(p: Dict[str, Any], t: Dict[str, Any]) -> str:
+        k = (p['prefix'], t['name'])
+        here = pages[k]
+        out = [_moddle_frontmatter(posixpath.basename(here), t['name']), f"# {t['name']}\n"]
+        if str(t.get('description') or '').strip():
+            out.append(f"{_mdx_inline(t['description'])}\n")
+        out.append(f":::info\nAn element type of the **{schema_link(p, here)}** schema.\n:::\n")
+        rows = [('Name', f"`{p['prefix']}:{t['name']}`")]
+        if t.get('superClass'):
+            rows.append(('Builds on', ', '.join(
+                ref(name, p, here) for name in _moddle_list(t['superClass']))))
+        if t.get('extends'):
+            rows.append(('Adds attributes to', ', '.join(
+                ref(name, p, here) for name in _moddle_list(t['extends']))))
+        if t.get('isAbstract'):
+            rows.append(('Abstract', 'yes'))
+        out += ['## Details\n', *_moddle_details(rows)]
+        attributes = t.get('properties') or []
+        if attributes:
+            out.append('## Attributes\n')
+            for a in attributes:
+                out.append(f"### `{a['name']}`\n")
+                if str(a.get('description') or '').strip():
+                    out.append(f"{_mdx_inline(a['description'])}\n")
+                out += _moddle_details(attribute_rows(p, a, here))
+        if subtypes.get(k):
+            out.append('## Subtypes\n')
+            out += [f"- {ref_to(q, s, here)}" for q, s in subtypes[k]] + ['']
+        return '\n'.join(out + used_by_section(k, here))
+
+    def list_page(p: Dict[str, Any], e: Dict[str, Any]) -> str:
+        k = (p['prefix'], e['name'])
+        here = pages[k]
+        out = [_moddle_frontmatter(posixpath.basename(here), e['name']), f"# {e['name']}\n"]
+        if str(e.get('description') or '').strip():
+            out.append(f"{_mdx_inline(e['description'])}\n")
+        out.append(f":::info\nA list of values of the **{schema_link(p, here)}** schema: "
+                   f"`{p['prefix']}:{e['name']}`.\n:::\n")
+        out.append('## Values\n')
+        if e.get('literalValues'):
+            out += values_table(e['literalValues'])
+        else:
+            out.append('None of its own: other schemas add them.\n' if additions.get(k)
+                       else 'None.\n')
+        if additions.get(k):
+            out.append('## Values other schemas add\n')
+            for q, x in additions[k]:
+                line = f"Added by the {schema_link(q, here)} schema."
+                if str(x.get('description') or '').strip():
+                    line += f" {_mdx_inline(x['description'])}"
+                out += [f"### {_mdx_text(q['name'])}\n", f"{line}\n",
+                        *values_table(x.get('literalValues') or [])]
+        return '\n'.join(out + used_by_section(k, here))
+
+    def template_name(template: Dict[str, Any]) -> str:
+        """A template is named for its first element, the one it drops."""
+        elements = template.get('elements')
+        if isinstance(elements, dict) and elements:
+            element_id, element = next(iter(elements.items()))
+            return str((element or {}).get('name') or element_id)
+        return ''
+
+    def schema_page(p: Dict[str, Any]) -> str:
+        here = home[p['prefix']]
+        out = [_moddle_frontmatter(posixpath.basename(here), p['name']),
+               f"# {_mdx_text(p['name'])}\n"]
+        loaded = ('always: it cannot be switched off' if p['required']
+                  else "when it is switched on, in Studyflow's Settings, Advanced")
+        out.append(f"**Prefix**: `{p['prefix']}`{'  '}\n"
+                   f"**Namespace**: `{p['namespace']}`{'  '}\n"
+                   f"**Version**: {_mdx_text(p['version'])}{'  '}\n"
+                   f"**File**: {file_link(p)}{'  '}\n"
+                   f"**Loaded**: {loaded}\n")
+        if p['description'].strip():
+            out.append(f"{_mdx_inline(p['description'])}\n")
+        if p['types']:
+            out += ['## Element types\n', '| Element type | Description |',
+                    '|:-------------|:------------|']
+            out += [f"| {ref(t['name'], p, here)} | {_moddle_cell(str(t.get('description') or ''))} |"
+                    for t in p['types']] + ['']
+        lists = [e for e in p['enumerations'] if e.get('name')]
+        if lists:
+            out += ['## Lists of values\n', '| List of values | Description |',
+                    '|:---------------|:------------|']
+            out += [f"| {ref(e['name'], p, here)} | {_moddle_cell(str(e.get('description') or ''))} |"
+                    for e in lists] + ['']
+        extensions = [e for e in p['enumerations'] if not e.get('name')]
+        if extensions:
+            out += ['## Values added to other lists\n', '| List of values | Values added |',
+                    '|:---------------|:-------------|']
+            for e in extensions:
+                extended = ', '.join(ref(name, p, here) for name in _moddle_list(e.get('extends')))
+                values = ', '.join(_moddle_code(v.get('value', ''))
+                                   for v in e.get('literalValues') or []).replace('|', '\\|')
+                out.append(f"| {extended} | {values} |")
+            out.append('')
+        if p['templates']:
+            out += ['## Templates\n',
+                    "Ready-made pieces of a study, which Studyflow's Add panel offers.\n",
+                    '| Template | Description |', '|:---------|:------------|']
+            out += [f"| {_moddle_cell(template_name(t))} "
+                    f"| {_moddle_cell(str(t.get('description') or ''))} |"
+                    for t in p['templates']] + ['']
+        return '\n'.join(out)
 
     schema_icon = SCHEMAS.get(schema_name, {}).get('icon', '')
     icon_html = f"<img src={{require('@site/static/assets/img/{schema_icon}').default}} height=\"80\" style={{{{verticalAlign: 'middle'}}}} /> " if schema_icon else ""
@@ -1463,66 +1714,57 @@ Studyflow Modeler will read them from this repository.
 :::
 
 These **{len(packages)} schemas** define **{n_types} element types** and **{n_lists} lists
-of values**.
+of values**. Open a schema to browse them.
 
 ## Schemas
 
 | Schema | Prefix | Version | File |
 |:-------|:-------|:--------|:-----|"""]
     for p in packages:
-        idx.append(f"| **{_mdx_cell(p['name'])}** | `{p['prefix']}` "
+        idx.append(f"| **{schema_link(p, 'index')}** | `{p['prefix']}` "
                    f"| {_mdx_cell(p['version'])} | {file_link(p)} |")
 
+    def write(path: str, text: str) -> None:
+        if not dry_run:
+            target = schema_docs_dir / f"{path}.md"
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(text.rstrip('\n') + '\n')
+
+    write('index', '\n'.join(idx))
     for p in packages:
-        idx.append(f"\n## {_mdx_text(p['name'])}\n")
-        idx.append(f"`{p['prefix']}` · `{p['namespace']}` · version "
-                   f"{_mdx_text(p['version'])} · {file_link(p)}\n")
-        if p['description'].strip():
-            idx.append(f"{_mdx_inline(p['description'])}\n")
+        write(home[p['prefix']], schema_page(p))
+        for t in p['types']:
+            write(pages[(p['prefix'], t['name'])], type_page(p, t))
+        for e in p['enumerations']:
+            if e.get('name'):
+                write(pages[(p['prefix'], e['name'])], list_page(p, e))
 
-        if p['types']:
-            idx.append("### Element types\n")
-            for t in p['types']:
-                item = f"- **`{p['prefix']}:{t['name']}`**"
-                # A type is a new element (`superClass`) or attributes added to
-                # existing ones (`extends`).
-                if t.get('superClass'):
-                    item += f", builds on {_moddle_names(t['superClass'])}"
-                elif t.get('extends'):
-                    item += f", adds to {_moddle_names(t['extends'])}"
-                if (t.get('description') or '').strip():
-                    item += f". {_mdx_inline(t['description'])}"
-                attributes = ', '.join(f"`{a['name']}`" for a in t.get('properties') or [])
-                if attributes:
-                    item += f"{'  '}\n  Attributes: {attributes}"
-                idx.append(item)
-            idx.append("")
-
-        if p['enumerations']:
-            idx.append("### Lists of values\n")
-            for e in p['enumerations']:
-                # A list with no name of its own adds its values to another schema's.
-                if e.get('name'):
-                    item = f"- **`{p['prefix']}:{e['name']}`**"
-                else:
-                    item = f"- Adds to {_moddle_names(e.get('extends'))}"
-                if (e.get('description') or '').strip():
-                    item += f". {_mdx_inline(e['description'])}"
-                values = ', '.join(f"`{v['value']}`" for v in e.get('literalValues') or [])
-                if values:
-                    item += f"{'  '}\n  Values: {values}"
-                idx.append(item)
-            idx.append("")
-
-    if not dry_run:
-        (schema_docs_dir / 'index.md').write_text("\n".join(idx) + "\n")
+    def schema_item(p: Dict[str, Any]) -> Dict[str, Any]:
+        """A schema in the sidebar: its page, with its element types and lists under it."""
+        groups = []
+        for label, items in (('Element types', p['types']),
+                             ('Lists of values', [e for e in p['enumerations'] if e.get('name')])):
+            if items:
+                groups.append({'type': 'category', 'label': label, 'collapsed': False,
+                               'items': [f"{schema_name}/{pages[(p['prefix'], i['name'])]}"
+                                         for i in items]})
+        page = {'type': 'doc', 'id': f"{schema_name}/{home[p['prefix']]}"}
+        if not groups:
+            return {**page, 'label': p['name']}
+        return {'type': 'category', 'label': p['name'], 'collapsed': True, 'link': page,
+                'items': groups}
 
     sidebar: List[Dict[str, Any]] = [
         {'type': 'doc', 'id': f'{schema_name}/index', 'label': 'Overview'},
     ]
     if (schema_docs_dir / 'about.md').exists():
         sidebar.append({'type': 'doc', 'id': f'{schema_name}/about', 'label': 'About'})
-
+    # The core sits in the family's folder, each plugin's schema in `plugins/`.
+    sidebar += [schema_item(p) for p in packages if '/' not in p['file']]
+    plugins = [schema_item(p) for p in packages if '/' in p['file']]
+    if plugins:
+        sidebar.append({'type': 'category', 'label': 'Plugins', 'collapsed': False,
+                        'items': plugins})
     return sidebar
 
 
@@ -1583,8 +1825,8 @@ def main():
                 sidebar_configs[f"{schema_name}Sidebar"] = generate_moddle_pages(
                     schema_name, data, schema_docs_dir, dry_run)
                 n = sum(len(p['types']) for p in data['packages'])
-                print(f"   ✓ Generated Overview with {len(data['packages'])} schemas, "
-                      f"{n} element types")
+                print(f"   ✓ Generated {len(data['packages'])} schema pages, "
+                      f"{n} element type pages")
                 continue
 
             # Generate index page
