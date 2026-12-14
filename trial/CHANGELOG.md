@@ -2,6 +2,50 @@
 
 All notable changes to the trial schema are documented here. CalVer `vYY.MMDD`.
 
+## [26.1215] - 2026-12-15
+
+### Added
+
+- **Two optional columns in `OptionComponent`:** `outcome_numeric`, the amount one
+  possible outcome of the option would give, and `outcome_probability`, its chance,
+  from 0 to 1, both as stated to the agent. Each possible outcome is one row. A hidden
+  amount or chance, or one that differs from what the agent was shown, goes in
+  `TrialParameter` when it varies from trial to trial and in `TaskParameter` when it
+  is fixed for a block or for the run. On a row that is an outcome and is not displayed,
+  `index` only numbers the row.
+- **One optional column in `Input`:** `key_name`, the key pressed, named by its
+  position as the W3C UI Events `KeyboardEvent.code` values name it (e.g., `KeyJ`,
+  `Space`), whatever the keyboard's layout.
+- **One optional column in `Option`:** `task_index`, as in `Response`. With
+  `trial_index`, it says which of the run's `trial_index` counters an option's row
+  belongs to.
+- **Custom columns.** Every table accepts a column a dataset adds, when its name matches
+  `^custom_[a-z][a-z0-9_]*$` (e.g., `custom_horizon`). Any other column the schema does
+  not define is still refused, and each custom column is described in the codebook of the
+  dataset card. The README states the rule under Conventions.
+
+### Changed
+
+No column changes its range, and nothing valid against `26.1214` is refused.
+
+- **A key press is a row of `Input`**, as a click is. `object_type` and `object_name`
+  are no longer required: they stay empty for a key press, as do the position columns.
+  `onset`, `duration`, `response_element_index` and `option_id` cover a press of a
+  mouse button or of a key. The table records clicks and key presses; other inputs are
+  not yet recorded in it.
+- **Source tables.** The README gains a section "Source tables": the features of the
+  stimuli or options of one source, in `stimuli/<source>.csv` or `options/<source>.csv`
+  beside the run's `stimulus.csv` and `option.csv`, and the listing of a set in the
+  instrument's folder. `stimulus_source`, `option_source` and the `source` columns of
+  `Stimulus` and `Option` point to the source table. `stimulus_index_in_source`,
+  `Stimulus.index_in_source` and `Option.index_in_source` give the member's `index` in
+  the listing of its set, and are empty for a stimulus or option generated on the
+  trial.
+- **`TaskParameter`** gains a note on a hidden value fixed for one block, a row that
+  applies to the trials of that block rather than to the whole run; the description of
+  `TaskParameter` and a note of `TrialParameter` say so. **`parameter`** in
+  `TaskParameter` and `TrialParameter` gains a note on how parameters are named.
+
 ## [26.1214] - 2026-12-14
 
 ### Added

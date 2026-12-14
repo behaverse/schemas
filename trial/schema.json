@@ -27,10 +27,10 @@
     },
     "Input": {
       "additionalProperties": false,
-      "description": "A detailed log of all inputs and clicks recorded during the trial.",
+      "description": "A detailed log of the clicks and key presses recorded during the trial: each click and each key press is one row.",
       "properties": {
         "duration": {
-          "description": "Describes for how long the mouse button was pressed, in seconds.",
+          "description": "Describes for how long the mouse button or the key was pressed, in seconds.",
           "type": [
             "number",
             "null"
@@ -46,7 +46,7 @@
               "type": "integer"
             }
           ],
-          "description": "Primary key; each input or click has its own identifier value that is unique within the table.",
+          "description": "Primary key; each input (a click or a key press) has its own identifier value that is unique within the table.",
           "title": "Input Id"
         },
         "is_object_enabled": {
@@ -57,9 +57,20 @@
           ],
           "title": "Is Object Enabled"
         },
+        "key_name": {
+          "description": "The key pressed, named by its position on the keyboard as the W3C UI Events `KeyboardEvent.code` values name it (e.g., `KeyJ`, `Space`, `ArrowLeft`), whatever the keyboard's layout. Empty for a click.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Key Name"
+        },
         "object_name": {
-          "description": "The human-readable name of the object that was clicked on (e.g., \"sos_box_1_3\").",
-          "type": "string",
+          "description": "The human-readable name of the object on the screen that was clicked on (e.g., \"sos_box_1_3\"). Empty for a key press, whose key is in `key_name`.",
+          "type": [
+            "string",
+            "null"
+          ],
           "title": "Object Name"
         },
         "object_state": {
@@ -71,12 +82,15 @@
           "title": "Object State"
         },
         "object_type": {
-          "description": "Describes the type of object that was clicked on (e.g., \"button\").",
-          "type": "string",
+          "description": "Describes the type of object on the screen that was clicked on (e.g., \"button\"). Empty for a key press.",
+          "type": [
+            "string",
+            "null"
+          ],
           "title": "Object Type"
         },
         "onset": {
-          "description": "Duration between the start of the trial and the moment the mouse button press occurred, in seconds.",
+          "description": "Duration between the start of the trial and the moment the press occurred (of a mouse button or a key), in seconds.",
           "type": "number",
           "title": "Onset"
         },
@@ -92,11 +106,11 @@
               "type": "null"
             }
           ],
-          "description": "If the click is on an option, this variable indicates which option it was.",
+          "description": "If the input chose an option (a click on the option, or a key that answers with it), this variable indicates which option it was.",
           "title": "Option Id"
         },
         "response_element_index": {
-          "description": "Indicates which of the clicks is used and in what order to form the actual response in the response table when `response_structure` is \"sequence\" or \"set\".",
+          "description": "Indicates which of the inputs (clicks or key presses) is used and in what order to form the actual response in the response table when `response_structure` is \"sequence\" or \"set\".",
           "type": [
             "integer",
             "null"
@@ -195,12 +209,13 @@
         "runtime_id",
         "input_id",
         "response_id",
-        "onset",
-        "object_type",
-        "object_name"
+        "onset"
       ],
       "title": "Input",
-      "type": "object"
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
     },
     "InputActionTypeEnum": {
       "description": "Actions an agent can perform to give a response. The list is not exhaustive.",
@@ -268,7 +283,10 @@
         "name"
       ],
       "title": "Instrument",
-      "type": "object"
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
     },
     "JobRepeatEnum": {
       "description": "Whether the trial's job is new, repeated, or switched-to, relative to the agent's history in this timeline.",
@@ -319,7 +337,7 @@
           "title": "Duration"
         },
         "index_in_source": {
-          "description": "When an option is picked from a particular set (e.g., `digits1to9`), this index refers to the index within that set.",
+          "description": "When an option is picked from a particular set (e.g., `digits1to9`), this index refers to the index within that set: the option's `index` in the listing of the set, `instruments/<instrument_id>/options/<source>.csv` (see \"Source tables\" in the trial schema's README). Empty for an option generated on the trial.",
           "type": [
             "integer",
             "null"
@@ -395,7 +413,7 @@
           "title": "Runtime Id"
         },
         "source": {
-          "description": "Refers to the specific generator or set from which the option originates. Options sharing the same source have the same data structure and can be thus collectively described in a table named after `option_source` (e.g., \"digit1to9\").",
+          "description": "Refers to the specific generator or set from which the option originates (e.g., \"digit1to9\"). Options sharing the same source have the same data structure, and their features are in the source table `options/<source>.csv` (see \"Source tables\" in the trial schema's README).",
           "type": "string",
           "title": "Source"
         },
@@ -411,6 +429,14 @@
             "null"
           ],
           "title": "Subtrial Index"
+        },
+        "task_index": {
+          "description": "When `multitask_type` is not empty, the individual task of the trial in which this option was shown. It is 0 when the option was shown on a row of the `Response` table in which the agent reads messages; see `task_index` in the `Response` table. With `trial_index`, it says which of the run's `trial_index` counters the row belongs to.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Task Index"
         },
         "trial_index": {
           "anyOf": [
@@ -491,7 +517,10 @@
         "source"
       ],
       "title": "Option",
-      "type": "object"
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
     },
     "OptionComponent": {
       "additionalProperties": false,
@@ -539,6 +568,24 @@
           "$ref": "#/$defs/OrientationEnum",
           "description": "Indicates the symbol orientation.",
           "title": "Orientation"
+        },
+        "outcome_numeric": {
+          "description": "The amount that one possible outcome of the option would give, as stated to the agent (e.g., 4 points). Each possible outcome of an option is one row: \"80% chance of 4 points, otherwise 0\" is two rows, and \"3 points for sure\" is one row with `outcome_probability` = 1.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Outcome Numeric"
+        },
+        "outcome_probability": {
+          "description": "The chance of the outcome in `outcome_numeric`, as stated to the agent, from 0 to 1. Empty when the chance is not stated (e.g., an ambiguous gamble).",
+          "maximum": 1,
+          "minimum": 0,
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Outcome Probability"
         },
         "panel_id": {
           "description": "Identifier of the panel this option is displayed over.",
@@ -637,7 +684,10 @@
         "description"
       ],
       "title": "OptionComponent",
-      "type": "object"
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
     },
     "OrientationEnum": {
       "description": "Predefined symbol orientations. If none applies, the field is left empty or carries a custom, clearly documented label.",
@@ -934,7 +984,7 @@
           "title": "Option Id"
         },
         "option_source": {
-          "description": "Refers to the specific generator or set that determined the options on a given trial. Option that stem from the same source have the same data scheme and could thus be described in a table named after option_source (i.e., option_source indicates which table contains the full information about the option set).",
+          "description": "Refers to the specific generator or set that determined the options on a given trial. Options that stem from the same source have the same data scheme, and their features are in the source table `options/<option_source>.csv`, one row per distinct option of the run (see \"Source tables\" in the trial schema's README).",
           "type": [
             "string",
             "null"
@@ -1159,7 +1209,7 @@
           "title": "Stimulus Index"
         },
         "stimulus_index_in_source": {
-          "description": "Index of the stimulus within the table referred to by stimulus_source. : For example, if stimulus_source == \"digit1to9\", stimulus_index_in_source = 1 refers to \"1\" while for stimulus_source == \"LettersAtoD\", stimulus_index_in_source = 1 refers to \"A\".",
+          "description": "Index of the stimulus within the set named by stimulus_source: its `index` in the listing of the set, `instruments/<instrument_id>/stimuli/<stimulus_source>.csv` (see \"Source tables\" in the trial schema's README); empty for a stimulus generated on the trial. For example, if stimulus_source == \"digit1to9\", stimulus_index_in_source = 1 refers to \"1\" while for stimulus_source == \"LettersAtoD\", stimulus_index_in_source = 1 refers to \"A\".",
           "type": [
             "integer",
             "null"
@@ -1204,7 +1254,7 @@
           "title": "Stimulus Set Size"
         },
         "stimulus_source": {
-          "description": "Refers to the specific generator or set the stimulus belongs to. Stimuli that stem from the same source have the same data scheme and could thus be described in a table named after stimulus_source (i.e., stimulus_source indicates which table contains the full information about the stimulus; e.g., \"digit1to9\").",
+          "description": "Refers to the specific generator or set the stimulus belongs to (e.g., \"digit1to9\"). Stimuli that stem from the same source have the same data scheme, and their features are in the source table `stimuli/<stimulus_source>.csv`, one row per distinct stimulus of the run (see \"Source tables\" in the trial schema's README).",
           "type": [
             "string",
             "null"
@@ -1342,7 +1392,10 @@
         "stimulus_type"
       ],
       "title": "Response",
-      "type": "object"
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
     },
     "ResponseStructureEnum": {
       "description": "The structure of the response required from the agent.",
@@ -1508,7 +1561,10 @@
         "method"
       ],
       "title": "Score",
-      "type": "object"
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
     },
     "ScreenDistanceMethodEnum": {
       "description": "How a viewing-distance value was obtained. The list is not exhaustive.",
@@ -1559,7 +1615,7 @@
           "title": "Duration"
         },
         "index_in_source": {
-          "description": "When a stimulus is picked from a particular set (e.g., \"digits1to9\"), this index refers to the index within that set.",
+          "description": "When a stimulus is picked from a particular set (e.g., \"digits1to9\"), this index refers to the index within that set: the stimulus's `index` in the listing of the set, `instruments/<instrument_id>/stimuli/<source>.csv` (see \"Source tables\" in the trial schema's README). Empty for a stimulus generated on the trial.",
           "type": [
             "integer",
             "null"
@@ -1753,7 +1809,10 @@
         "role"
       ],
       "title": "Stimulus",
-      "type": "object"
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
     },
     "StimulusComponent": {
       "additionalProperties": false,
@@ -1891,7 +1950,10 @@
         "description"
       ],
       "title": "StimulusComponent",
-      "type": "object"
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
     },
     "StimulusRoleEnum": {
       "description": "Roles a stimulus can play. The values form two groups: the roles of a stimulus in a trial of a task (`target` to `response_mapping`) and the roles of a message (`progression` to `thank_you`), which state what the message is for. A row uses one group or the other. The list is not exhaustive; use a custom label when none applies.",
@@ -2162,7 +2224,10 @@
         "status"
       ],
       "title": "StudyflowLog",
-      "type": "object"
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
     },
     "Subtrial": {
       "additionalProperties": false,
@@ -2409,7 +2474,10 @@
         "subtrial_index"
       ],
       "title": "Subtrial",
-      "type": "object"
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
     },
     "SymbolLayoutEnum": {
       "description": "Predefined symbol layouts. If none applies, the field is left empty or carries a custom, clearly documented label.",
@@ -2418,7 +2486,7 @@
     },
     "TaskParameter": {
       "additionalProperties": false,
-      "description": "Per-activity-run ground-truth *generative* task parameters — latent task state, not behavior — in long format: one row per parameter and grid cell per run. These are the values that stay constant across one run of an activity but vary between runs and agents, such as a per-agent fixed reward mapping or a per-group volatility level.",
+      "description": "Per-activity-run ground-truth *generative* task parameters — latent task state, not behavior — in long format: one row per parameter and grid cell per run. These are the values that stay constant across one run of an activity, or across one block of it, but vary between runs and agents, such as a per-agent fixed reward mapping or a per-group volatility level.",
       "properties": {
         "agent_id": {
           "description": "The agent whose run these parameters describe. Carried directly so the file can be read without resolving `runtime_id`.",
@@ -2507,7 +2575,10 @@
         "parameter"
       ],
       "title": "TaskParameter",
-      "type": "object"
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
     },
     "TrialData": {
       "additionalProperties": false,
@@ -2777,7 +2848,10 @@
         "measure"
       ],
       "title": "TrialMeasure",
-      "type": "object"
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
     },
     "TrialParameter": {
       "additionalProperties": false,
@@ -2888,10 +2962,13 @@
         "parameter"
       ],
       "title": "TrialParameter",
-      "type": "object"
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
     }
   },
-  "$id": "https://behaverse.org/schemas/trial/v26.1214/schema.json",
+  "$id": "https://behaverse.org/schemas/trial/v26.1215/schema.json",
   "$schema": "https://json-schema.org/draft/2019-09/schema",
   "additionalProperties": true,
   "description": "Root container mapping each trial table to an array of its rows.",
@@ -3048,5 +3125,5 @@
   },
   "title": "trial",
   "type": "object",
-  "version": "26.1214"
+  "version": "26.1215"
 }

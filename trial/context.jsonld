@@ -16,6 +16,9 @@
       "@type": "xsd:boolean",
       "@id": "is_object_enabled"
     },
+    "key_name": {
+      "@id": "key_name"
+    },
     "object_name": {
       "@id": "object_name"
     },
@@ -123,6 +126,10 @@
       "@type": "xsd:integer",
       "@id": "subtrial_index"
     },
+    "task_index": {
+      "@type": "xsd:integer",
+      "@id": "task_index"
+    },
     "trial_index": {
       "@id": "trial_index"
     },
@@ -147,6 +154,14 @@
         "meaning": "@id"
       },
       "@id": "orientation"
+    },
+    "outcome_numeric": {
+      "@type": "xsd:float",
+      "@id": "outcome_numeric"
+    },
+    "outcome_probability": {
+      "@type": "xsd:float",
+      "@id": "outcome_probability"
     },
     "symbol_count": {
       "@type": "xsd:integer",
@@ -354,10 +369,6 @@
     "outcome_description": {
       "@id": "outcome_description"
     },
-    "outcome_numeric": {
-      "@type": "xsd:float",
-      "@id": "outcome_numeric"
-    },
     "response_count": {
       "@type": "xsd:integer",
       "@id": "response_count"
@@ -527,10 +538,6 @@
     "subtrial_count": {
       "@type": "xsd:integer",
       "@id": "subtrial_count"
-    },
-    "task_index": {
-      "@type": "xsd:integer",
-      "@id": "task_index"
     },
     "timed_out": {
       "@type": "xsd:boolean",
