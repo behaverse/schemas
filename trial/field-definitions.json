@@ -2308,6 +2308,16 @@
           "categories": [
             "Context"
           ],
+          "name": "task_index",
+          "type": "index",
+          "requirement": "optional",
+          "description": "When `multitask_type` is not empty, the individual task of the trial in which this option was shown. It is 0 when the option was shown on a row of the `Response` table in which the agent reads messages; see `task_index` in the `Response` table. With `trial_index`, it says which of the run's `trial_index` counters the row belongs to.",
+          "range": "1-based index; 0 as in the `Response` table"
+        },
+        {
+          "categories": [
+            "Context"
+          ],
           "name": "response_id",
           "type": "id",
           "requirement": "optional",

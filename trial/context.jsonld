@@ -126,6 +126,10 @@
       "@type": "xsd:integer",
       "@id": "subtrial_index"
     },
+    "task_index": {
+      "@type": "xsd:integer",
+      "@id": "task_index"
+    },
     "trial_index": {
       "@id": "trial_index"
     },
@@ -534,10 +538,6 @@
     "subtrial_count": {
       "@type": "xsd:integer",
       "@id": "subtrial_count"
-    },
-    "task_index": {
-      "@type": "xsd:integer",
-      "@id": "task_index"
     },
     "timed_out": {
       "@type": "xsd:boolean",
