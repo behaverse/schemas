@@ -200,7 +200,10 @@
         "object_name"
       ],
       "title": "Input",
-      "type": "object"
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
     },
     "InputActionTypeEnum": {
       "description": "Actions an agent can perform to give a response. The list is not exhaustive.",
@@ -268,7 +271,10 @@
         "name"
       ],
       "title": "Instrument",
-      "type": "object"
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
     },
     "JobRepeatEnum": {
       "description": "Whether the trial's job is new, repeated, or switched-to, relative to the agent's history in this timeline.",
@@ -491,7 +497,10 @@
         "source"
       ],
       "title": "Option",
-      "type": "object"
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
     },
     "OptionComponent": {
       "additionalProperties": false,
@@ -655,7 +664,10 @@
         "description"
       ],
       "title": "OptionComponent",
-      "type": "object"
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
     },
     "OrientationEnum": {
       "description": "Predefined symbol orientations. If none applies, the field is left empty or carries a custom, clearly documented label.",
@@ -1360,7 +1372,10 @@
         "stimulus_type"
       ],
       "title": "Response",
-      "type": "object"
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
     },
     "ResponseStructureEnum": {
       "description": "The structure of the response required from the agent.",
@@ -1526,7 +1541,10 @@
         "method"
       ],
       "title": "Score",
-      "type": "object"
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
     },
     "ScreenDistanceMethodEnum": {
       "description": "How a viewing-distance value was obtained. The list is not exhaustive.",
@@ -1771,7 +1789,10 @@
         "role"
       ],
       "title": "Stimulus",
-      "type": "object"
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
     },
     "StimulusComponent": {
       "additionalProperties": false,
@@ -1909,7 +1930,10 @@
         "description"
       ],
       "title": "StimulusComponent",
-      "type": "object"
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
     },
     "StimulusRoleEnum": {
       "description": "Roles a stimulus can play. The values form two groups: the roles of a stimulus in a trial of a task (`target` to `response_mapping`) and the roles of a message (`progression` to `thank_you`), which state what the message is for. A row uses one group or the other. The list is not exhaustive; use a custom label when none applies.",
@@ -2180,7 +2204,10 @@
         "status"
       ],
       "title": "StudyflowLog",
-      "type": "object"
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
     },
     "Subtrial": {
       "additionalProperties": false,
@@ -2427,7 +2454,10 @@
         "subtrial_index"
       ],
       "title": "Subtrial",
-      "type": "object"
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
     },
     "SymbolLayoutEnum": {
       "description": "Predefined symbol layouts. If none applies, the field is left empty or carries a custom, clearly documented label.",
@@ -2525,7 +2555,10 @@
         "parameter"
       ],
       "title": "TaskParameter",
-      "type": "object"
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
     },
     "TrialData": {
       "additionalProperties": false,
@@ -2795,7 +2828,10 @@
         "measure"
       ],
       "title": "TrialMeasure",
-      "type": "object"
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
     },
     "TrialParameter": {
       "additionalProperties": false,
@@ -2906,7 +2942,10 @@
         "parameter"
       ],
       "title": "TrialParameter",
-      "type": "object"
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
     }
   },
   "$id": "https://behaverse.org/schemas/trial/v26.1214/schema.json",

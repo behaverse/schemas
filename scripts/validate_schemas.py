@@ -340,7 +340,9 @@ def check_custom_columns(failures: list[str]) -> None:
 
     # One table and one valid row of it per family that opts in.
     rows = {"agents": ("Agent", {"agent_id": "a1", "agent_index": "agent_001"}),
-            "devices": ("Device", {"device_id": "d1"})}
+            "devices": ("Device", {"device_id": "d1"}),
+            "trial": ("Instrument", {"instrument_id": "i1", "timeline_id": "t1",
+                                     "block_id": "b1", "name": "n"})}
     accepted = [{"custom_handedness": "left"}, {"custom_x1_y": 3}, {"custom_note": None}]
     refused = [{"handedness": "left"}, {"agent_typ": "human"}, {"custom_Handedness": "left"},
                {"custom_": 1}, {"custom_1st": 1}, {"Custom_x": 1},
