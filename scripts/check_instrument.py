@@ -3,7 +3,7 @@
 
 Each file is validated against instrument/schema.json first; then:
 
-  - `instrument_id` equals the file's base name;
+  - `instrument_id` equals the file's name without `.yaml`;
   - block names are unique, and so are message ids;
   - every message a screen shows is held under `instructions`;
   - every generator a block names is defined under `generators`;
@@ -101,7 +101,7 @@ def check(path: Path) -> list[str]:
             report(err.absolute_path, err.message)
 
     if doc.get("instrument_id") != path.stem:
-        report(("instrument_id",), f"{doc.get('instrument_id')!r} differs from the file's base name {path.stem!r}")
+        report(("instrument_id",), f"{doc.get('instrument_id')!r} differs from the file's name without .yaml, {path.stem!r}")
 
     messages = [m for m in doc.get("instructions") or [] if isinstance(m, dict)]
     blocks = [b for b in doc.get("blocks") or [] if isinstance(b, dict)]

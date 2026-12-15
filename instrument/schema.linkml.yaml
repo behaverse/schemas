@@ -43,14 +43,14 @@ classes:
     attributes:
       instrument_id:
         required: true
-        description: "The configured instrument (`XCIT_MOT_02`), as every `instrument_id` column of the dataset writes it, and the file's base name. A change a participant can see makes a new instrument."
+        description: "The configured instrument (`XCIT_MOT_02`), as every `instrument_id` column of the dataset writes it, and the file's name without `.yaml`. A change an agent can see makes a new instrument."
       name:
         required: true
         description: "The instrument's name for people (`Multiple object tracking, pick every target`). Neither the task nor the program that plays it."
       task_family:
-        description: "The task's id, as its battery or laboratory gives it (`MOT`). Absent for an instruction, which is not a task."
+        description: "The task's id, as its battery or laboratory gives it (`MOT`). Absent for an instrument that holds only instructions, such as a study-level instruction."
       version:
-        description: "The revision of the instrument's definition: a revision that changes nothing a participant sees."
+        description: "The revision of the instrument's definition: a revision that changes nothing an agent sees."
       description:
         description: "What the instrument is, in words."
       link:
@@ -134,7 +134,7 @@ classes:
         description: "The versions under that tag, oldest first."
 
   Version:
-    description: "One version of a message under one language tag: a text; a picture, a video or a sound with its description; a marker that the tag shows its parent's text; or a version a run showed whose text is no longer held (`version` alone)."
+    description: "One version of a message under one language tag: a text; an image, a video, or an audio recording with its description; a marker that the tag shows its parent's text; or a version a run showed whose text is no longer held (`version` alone)."
     attributes:
       version:
         any_of:
@@ -144,13 +144,13 @@ classes:
       text:
         description: "The text. Braces mark a placeholder the program fills at run time (`{ok_button_label}`)."
       image:
-        description: "A picture, by its path within the dataset."
+        description: "An image, by its path within the dataset."
       video:
         description: "A video, by its path within the dataset."
       audio:
-        description: "A sound, by its path within the dataset."
+        description: "An audio recording, by its path within the dataset."
       description:
-        description: "The picture, video or sound described in words."
+        description: "The image, video, or audio recording described in words."
       source_version:
         any_of:
           - range: integer
@@ -160,7 +160,7 @@ classes:
         description: "Whether the translation was checked, as the program names it (`draft`, `validated`)."
       same_as_parent:
         range: boolean
-        description: "True when the tag, a variant, shows its parent's text, and this was checked."
+        description: "True when the tag, a variant, shows its parent's text rather than a text of its own; `status` says whether this was checked."
       parent_version:
         any_of:
           - range: integer
@@ -215,13 +215,15 @@ classes:
         description: "An instruction block whose screens differ between the instrument's two forms gives each form's screens here, in place of `screens`."
 
   Faces:
-    description: "The screens of an instruction block in each of the instrument's two forms."
+    description: "The screens of an instruction block in each of the instrument's two forms. A block shown in one form only gives `screens`."
     attributes:
       standalone:
         range: Face
+        required: true
         description: "When the instrument runs alone."
       continued:
         range: Face
+        required: true
         description: "Right after an instrument it continues (see `continues`)."
 
   Face:
