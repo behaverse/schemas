@@ -93,6 +93,13 @@ Sidecar metadata for continuous sampled signals (mouse trajectories, gaze, EEG):
 - **Namespace**: `https://behaverse.org/schemas/timeseries#`
 - **JSON Schema**: [`timeseries/schema.json`](timeseries/schema.json) · **Render artifact**: [`timeseries/field-definitions.json`](timeseries/field-definitions.json) · **Docs**: [`timeseries/README.md`](timeseries/README.md)
 
+### instrument
+The file a dataset holds for each instrument it used, `instruments/<instrument_id>.yaml`. It describes the instrument the same for every agent: its identity, languages, instruction messages with their texts and versions, and blocks with their parameters, screens, and exit conditions. It is a YAML document, not a set of tables, and `scripts/check_instrument.py` checks what its schema cannot.
+
+- **Version**: v26.1215  ·  **Source**: [`instrument/schema.linkml.yaml`](instrument/schema.linkml.yaml)
+- **Namespace**: `https://behaverse.org/schemas/instrument#`
+- **JSON Schema**: [`instrument/schema.json`](instrument/schema.json) · **Docs**: [`instrument/README.md`](instrument/README.md)
+
 ### vocabulary
 Cross-cutting controlled terminology (SKOS concept schemes + concepts): general terms, demographics, clock/timing terms, and the suffix conventions used in variable names — the terms no single schema owns.
 
