@@ -15,6 +15,9 @@ Per family:
   custom_columns          optional; true when its tables accept `custom_` columns. The source
                           sets the annotation `custom_columns: true` as well, and
                           `validate_schemas.py` checks that the two agree
+  custom_keys             optional; true when every mapping of its documents, the root
+                          included, accepts `custom_` keys. The source sets the annotation
+                          `custom_keys: true` as well, checked the same way
 """
 from __future__ import annotations
 
@@ -43,6 +46,8 @@ FAMILIES: List[Dict[str, Any]] = [
      "emits_field_definitions": True, "has_schema_json": True},
     {"name": "timeseries", "source": "linkml", "emits_context": False,
      "emits_field_definitions": True, "has_schema_json": True},
+    {"name": "instrument", "source": "linkml", "emits_context": False,
+     "emits_field_definitions": False, "has_schema_json": True, "custom_keys": True},
     {"name": "vocabulary", "source": "terms", "emits_context": False,
      "emits_field_definitions": False, "has_schema_json": False},
 ]
@@ -56,3 +61,6 @@ NAMES = [f["name"] for f in FAMILIES]
 SCHEMA_JSON = [f["name"] for f in FAMILIES if f["has_schema_json"]]
 CONTEXTS = [f["name"] for f in FAMILIES if f["emits_context"]]
 CUSTOM_COLUMNS = [f["name"] for f in FAMILIES if f.get("custom_columns")]
+# A family whose documents accept `custom_` keys in every mapping, the root included (A file,
+# not a set of tables: the instrument family).
+CUSTOM_KEYS = [f["name"] for f in FAMILIES if f.get("custom_keys")]

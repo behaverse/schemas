@@ -1,0 +1,23 @@
+# Refused: a message with no source language.
+instrument_id: X
+name: An instrument
+instructions:
+- id: m1
+  roles:
+  - job
+  content:
+    en:
+    - version: 1
+      text: Hi.
+blocks:
+- name: intro
+  type: instruction
+  screens:
+  - messages:
+    - id: m1
+      roles:
+      - job
+- name: test
+  type: test
+  exit:
+  - trial_count: 3

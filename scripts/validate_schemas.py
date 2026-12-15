@@ -39,7 +39,8 @@ import jsonschema
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from families import (CONTEXTS as CONTEXT_SCHEMAS, CUSTOM_COLUMNS, NAMES as ALL_FAMILIES,  # noqa: E402
+from families import (CONTEXTS as CONTEXT_SCHEMAS, CUSTOM_COLUMNS, CUSTOM_KEYS,  # noqa: E402
+                      NAMES as ALL_FAMILIES,
                       SCHEMA_JSON as SCHEMAS)
 
 
@@ -51,6 +52,33 @@ def _validator_cls(schema: dict):
     if "2019-09" in s:
         return jsonschema.Draft201909Validator
     return jsonschema.Draft7Validator
+
+
+def _load_document(path: Path):
+    """A JSON or YAML document, by its extension."""
+    if path.suffix in (".yaml", ".yml"):
+        import yaml
+        return yaml.safe_load(path.read_text())
+    return json.loads(path.read_text())
+
+
+def check_instrument_conformance(failures: list[str]) -> None:
+    """The instrument family accepts every file of conformance/positive and refuses every file of
+    conformance/negative, each of which departs from positive/base.yaml by one change."""
+    conf = ROOT / "instrument" / "conformance"
+    schema_path = ROOT / "instrument" / "schema.json"
+    if not schema_path.exists():
+        failures.append("instrument/schema.json not found")
+        return
+    schema = json.loads(schema_path.read_text())
+    validator = _validator_cls(schema)(schema)
+    for path in sorted((conf / "positive").glob("*.yaml")):
+        for err in validator.iter_errors(_load_document(path)):
+            loc = "/".join(map(str, err.path)) or "<root>"
+            failures.append(f"{path.relative_to(ROOT)}: {loc}: {err.message}")
+    for path in sorted((conf / "negative").glob("*.yaml")):
+        if validator.is_valid(_load_document(path)):
+            failures.append(f"{path.relative_to(ROOT)}: accepted, and should be refused")
 
 
 def check_bcsv_conformance(failures: list[str]) -> None:
@@ -317,6 +345,27 @@ def check_custom_columns(failures: list[str]) -> None:
             failures.append(f"{name}: the source's `custom_columns` annotation is "
                             f"{str(annotated).lower()}, but scripts/families.py declares "
                             f"{str(opted_in).lower()}")
+        keys_annotated = (doc.get("annotations") or {}).get("custom_keys") is True
+        keys_opted_in = name in CUSTOM_KEYS
+        if keys_annotated != keys_opted_in:
+            failures.append(f"{name}: the source's `custom_keys` annotation is "
+                            f"{str(keys_annotated).lower()}, but scripts/families.py declares "
+                            f"{str(keys_opted_in).lower()}")
+        if keys_opted_in:
+            full = json.loads((ROOT / name / "schema.json").read_text())
+            blocks = {"<root>": full, **full.get("$defs", {})}
+            for cls, d in blocks.items():
+                if not isinstance(d.get("properties"), dict):
+                    continue
+                for prop in d["properties"]:
+                    if prop.startswith("custom_"):
+                        failures.append(f"{name}: {cls}.{prop}: the `custom_` prefix is reserved "
+                                        f"for keys a document defines")
+                if d.get("additionalProperties") is False and d.get("patternProperties") != expected:
+                    failures.append(f"{name}: {cls}: closed to undefined keys, but "
+                                    f"`patternProperties` is {d.get('patternProperties')!r}, "
+                                    f"not {expected!r}")
+            continue
         roots = {c for c, d in (doc.get("classes") or {}).items() if (d or {}).get("tree_root")}
         defs = json.loads((ROOT / name / "schema.json").read_text()).get("$defs", {})
         for cls, d in defs.items():
@@ -336,7 +385,7 @@ def check_custom_columns(failures: list[str]) -> None:
                 if d.get("patternProperties") != expected:
                     failures.append(f"{name}: {cls}: `patternProperties` is "
                                     f"{d.get('patternProperties')!r}, not {expected!r}")
-            elif "patternProperties" in d:
+            elif "patternProperties" in d and name not in CUSTOM_KEYS:
                 failures.append(f"{name}: {cls}: has `patternProperties`, but "
                                 f"scripts/families.py does not declare `custom_columns`")
 
@@ -349,6 +398,25 @@ def check_custom_columns(failures: list[str]) -> None:
     refused = [{"handedness": "left"}, {"agent_typ": "human"}, {"custom_Handedness": "left"},
                {"custom_": 1}, {"custom_1st": 1}, {"Custom_x": 1},
                {"custom_xY": 1}, {"custom_x-y": 1}, {"my_custom_x": 1}]
+    # A family that opts in to custom keys is tested on its root, from its valid base document.
+    for name in CUSTOM_KEYS:
+        base_path = ROOT / name / "conformance" / "positive" / "base.yaml"
+        if not base_path.exists():
+            failures.append(f"{name}: opts in to custom keys, but has no "
+                            f"conformance/positive/base.yaml to test the pattern on")
+            continue
+        base = _load_document(base_path)
+        schema = json.loads((ROOT / name / "schema.json").read_text())
+        validator = _validator_cls(schema)(schema)
+        for extra, want in [(e, True) for e in accepted] + [(e, False) for e in refused]:
+            if extra.keys() & {"handedness", "agent_typ"}:
+                extra = {"engine": 1}
+            valid = validator.is_valid({**base, **extra})
+            if valid != want:
+                failures.append(f"{name}: a document with the key {next(iter(extra))!r} is "
+                                f"{'accepted' if valid else 'refused'}, and should be "
+                                f"{'accepted' if want else 'refused'}")
+
     for name in CUSTOM_COLUMNS:
         if name not in rows:
             failures.append(f"{name}: opts in to custom columns, but `check_custom_columns` "
@@ -387,9 +455,9 @@ def main() -> int:
             continue
 
         validator = vcls(schema)
-        for example in sorted((sdir / "examples").glob("*.json")):
-            errors = sorted(validator.iter_errors(json.loads(example.read_text())),
-                            key=lambda e: e.path)
+        examples = sorted((sdir / "examples").glob("*.json")) + sorted((sdir / "examples").glob("*.yaml"))
+        for example in examples:
+            errors = sorted(validator.iter_errors(_load_document(example)), key=lambda e: e.path)
             rel = example.relative_to(ROOT)
             if errors:
                 for err in errors:
@@ -400,6 +468,7 @@ def main() -> int:
 
     for check, label in [
         (check_bcsv_conformance, "bcsv conformance fixtures agree with schema.json + expected.json"),
+        (check_instrument_conformance, "instrument conformance fixtures are accepted or refused"),
         (check_jsonld_contexts, "JSON-LD contexts expand"),
         (check_linkml_enum_consistency, "LinkML enum examples/defaults are permissible values"),
         (check_version_strings, "every source versioned here declares a CalVer version string"),

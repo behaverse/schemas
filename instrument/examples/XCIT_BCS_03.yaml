@@ -1,0 +1,65 @@
+# Card sorting: its tutorial and practice are shown only when the instrument runs alone,
+# and its continued form starts at the test. Abridged; the texts are the Godot build's
+# library's, and `name` is illustrative.
+instrument_id: "XCIT_BCS_03"
+name: "Card sorting, three rules"
+task_family: "BCS"
+expected_duration: 840
+languages: ["en"]
+continues: ["XCIT_BCS_02", "XCIT_BCS_04", "XCIT_BCS_05"]
+blocks:
+  - name: "practice_intro"
+    type: "instruction"
+    standalone_only: true
+    screens:
+      - messages:
+          - {id: "msg_lets_do_a_few_practice_trials", roles: ["purpose"]}
+  - name: "practice"
+    type: "practice"
+    standalone_only: true
+    feedback: true
+    parameters:
+      card_numbers: [1, 2, 3, 4, 5]
+    exit:
+      - trial_count: 5
+    custom_generated_trial_count: 5
+  - name: "test_intro"
+    type: "instruction"
+    faces:
+      standalone:
+        screens:
+          - messages:
+              - {id: "msg_fast_without_too_many_errors", roles: ["objective"]}
+              - {id: "msg_ready_for_test_press_ok", roles: ["get_ready"], custom_min_reading_time: 2.0}
+      continued:
+        screens:
+          - messages:
+              - {id: "msg_ready_for_test_press_ok", roles: ["get_ready"]}
+  - name: "main"
+    type: "test"
+    parameters:
+      card_numbers: [1, 2, 3, 4, 5]
+    exit:
+      - trial_count: 60
+      - consecutive_failure_count: 10
+instructions:
+  - id: "msg_lets_do_a_few_practice_trials"
+    roles: ["purpose"]
+    source_language: "en"
+    content:
+      en:
+        - {version: 1, text: "Let’s do a few practice trials to warm up."}
+  - id: "msg_fast_without_too_many_errors"
+    roles: ["objective"]
+    source_language: "en"
+    content:
+      en:
+        - {version: 1, text: "Respond as fast as you can without making too many errors."}
+  - id: "msg_ready_for_test_press_ok"
+    roles: ["get_ready"]
+    source_language: "en"
+    content:
+      en:
+        - {version: 1, text: "You are now ready for the test. Press {ok_button_label} to start."}
+custom_engine: "card_sorting"
+custom_input_modes: ["click"]
