@@ -1,0 +1,396 @@
+{
+  "$defs": {
+    "Actor": {
+      "additionalProperties": false,
+      "description": "Who or what performed/experienced the event.",
+      "properties": {
+        "id": {
+          "description": "Stable identifier for the actor.",
+          "type": "string",
+          "title": "Id"
+        },
+        "name": {
+          "description": "Human-readable display name.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Name"
+        },
+        "objectType": {
+          "$ref": "#/$defs/ActorTypeEnum",
+          "description": "The actor type (one of the bdm: actor types).",
+          "title": "Objecttype"
+        }
+      },
+      "required": [
+        "objectType",
+        "id"
+      ],
+      "title": "Actor",
+      "type": "object"
+    },
+    "ActorTypeEnum": {
+      "description": "The canonical bdm: actor-type vocabulary.",
+      "enum": [
+        "bdm:Agent",
+        "bdm:Group",
+        "bdm:Engine",
+        "bdm:Orchestrator",
+        "bdm:Researcher"
+      ],
+      "title": "ActorTypeEnum",
+      "type": "string"
+    },
+    "Attachment": {
+      "additionalProperties": false,
+      "description": "A reference to an additional file/data object associated with the event (stimulus blob, recording file, timeseries sidecar). Payloads are never inlined. Field names follow xAPI's attachment conventions where a standard name exists (contentType, length).",
+      "properties": {
+        "contentType": {
+          "description": "MIME type of the referenced file (e.g. application/json, application/x-ndjson, application/x-edf).",
+          "type": "string",
+          "title": "Contenttype"
+        },
+        "description": {
+          "description": "Human-readable note about the attachment.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Description"
+        },
+        "length": {
+          "description": "Size of the referenced file in bytes.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Length"
+        },
+        "sha256": {
+          "description": "SHA-256 hash of the referenced file's bytes, lowercase hex. Recommended for integrity checking.",
+          "pattern": "^[a-f0-9]{64}$",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Sha256"
+        },
+        "type": {
+          "description": "What kind of thing the attachment is, as a bdm:-prefixed term (e.g. bdm:Timeseries, bdm:StimulusBlob). Plays the role of xAPI's usageType.",
+          "type": "string",
+          "title": "Type"
+        },
+        "url": {
+          "description": "Where the referenced file lives: a relative path resolved against the location of the file containing the reference (for an at-rest events file, the activity folder), or an absolute URL.",
+          "type": "string",
+          "title": "Url"
+        }
+      },
+      "required": [
+        "type",
+        "contentType",
+        "url"
+      ],
+      "title": "Attachment",
+      "type": "object"
+    },
+    "Authority": {
+      "additionalProperties": true,
+      "description": "The authority that generated the event.",
+      "title": "Authority",
+      "type": [
+        "null",
+        "boolean",
+        "object",
+        "number",
+        "string"
+      ]
+    },
+    "Context": {
+      "additionalProperties": false,
+      "description": "Contextual information for an event; scoping payload under `extensions`.",
+      "properties": {
+        "extensions": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Extensions"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Contextual payload keyed by `bdm:*` extension keys.",
+          "title": "Extensions"
+        }
+      },
+      "title": "Context",
+      "type": "object"
+    },
+    "Event": {
+      "additionalProperties": false,
+      "description": "A single event/statement — the xAPI-style envelope (actor / verb / object) for one observed occurrence.",
+      "properties": {
+        "actor": {
+          "$ref": "#/$defs/Actor",
+          "description": "Who or what performed/experienced the event — `{objectType, id, name?}`, where objectType is one of the actor types below. (Renamed from `agent`; an Agent is one type of actor — BDM deviation D5.)",
+          "title": "Actor"
+        },
+        "attachments": {
+          "description": "References to additional files/data associated with the event (stimulus blobs, recording files, timeseries), each with its own metadata. Payloads are not inlined.",
+          "items": {
+            "$ref": "#/$defs/Attachment"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "title": "Attachments"
+        },
+        "authority": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Authority"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The authority that generated the event (e.g. the client app/developer). Populated by the LRS.",
+          "title": "Authority"
+        },
+        "context": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Context"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Contextual information (study, studyflow, and the session→activity→runtime→block→trial scoping hierarchy) under `context.extensions`, keyed by `bdm:*` extension keys.",
+          "title": "Context"
+        },
+        "object": {
+          "$ref": "#/$defs/EventObject",
+          "description": "What the action was performed on — `{objectType, id, name?}`, where objectType is one of the object types below.",
+          "title": "Object"
+        },
+        "result": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Result"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The outcome of the event (e.g. accuracy, response_time, score). Domain-specific payload lives under `result.extensions` keyed by `bdm:*` extension keys.",
+          "title": "Result"
+        },
+        "stored": {
+          "description": "When the event was stored in the LRS. Populated by the LRS.",
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Stored"
+        },
+        "timestamp": {
+          "description": "When the event occurred, as an ISO 8601 / RFC 9557 datetime with timezone offset.",
+          "format": "date-time",
+          "type": "string",
+          "title": "Timestamp"
+        },
+        "updated": {
+          "description": "When the event was last updated in the LRS. Populated by the LRS.",
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Updated"
+        },
+        "verb": {
+          "$ref": "#/$defs/VerbEnum",
+          "description": "The action that occurred, drawn from the canonical verb vocabulary below.",
+          "title": "Verb"
+        },
+        "version": {
+          "description": "The associated BDM/schema version (e.g. `v26.0608`). Typically populated by the LRS.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Version"
+        }
+      },
+      "required": [
+        "actor",
+        "verb",
+        "object",
+        "timestamp"
+      ],
+      "title": "Event",
+      "type": "object"
+    },
+    "EventBatch": {
+      "additionalProperties": false,
+      "description": "A batch of events — the shape returned by a collection endpoint.",
+      "properties": {
+        "batch_id": {
+          "description": "Optional identifier for the batch.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Batch Id"
+        },
+        "events": {
+          "description": "The events in this batch.",
+          "items": {
+            "$ref": "#/$defs/Event"
+          },
+          "type": "array",
+          "title": "Events"
+        }
+      },
+      "required": [
+        "events"
+      ],
+      "title": "EventBatch",
+      "type": "object"
+    },
+    "EventObject": {
+      "additionalProperties": false,
+      "description": "What the action was performed on.",
+      "properties": {
+        "id": {
+          "description": "Stable identifier for the object.",
+          "type": "string",
+          "title": "Id"
+        },
+        "name": {
+          "description": "Human-readable display name.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Name"
+        },
+        "objectType": {
+          "$ref": "#/$defs/ObjectTypeEnum",
+          "description": "The object type (one of the bdm: object types).",
+          "title": "Objecttype"
+        }
+      },
+      "required": [
+        "objectType",
+        "id"
+      ],
+      "title": "EventObject",
+      "type": "object"
+    },
+    "Extensions": {
+      "additionalProperties": true,
+      "description": "An open map of `bdm:*` extension keys to arbitrary values.",
+      "title": "Extensions",
+      "type": [
+        "null",
+        "boolean",
+        "object",
+        "number",
+        "string"
+      ]
+    },
+    "ObjectTypeEnum": {
+      "description": "The canonical bdm: object-type vocabulary.",
+      "enum": [
+        "bdm:RuntimeInstance",
+        "bdm:Screen",
+        "bdm:Panel",
+        "bdm:Stimulus",
+        "bdm:Option",
+        "bdm:Trial",
+        "bdm:UIComponent",
+        "bdm:Window",
+        "bdm:Feedback",
+        "bdm:ConsentForm",
+        "bdm:Consent",
+        "bdm:Recording",
+        "bdm:Timer",
+        "bdm:Scorer",
+        "bdm:LocaleSwitch"
+      ],
+      "title": "ObjectTypeEnum",
+      "type": "string"
+    },
+    "Result": {
+      "additionalProperties": false,
+      "description": "The outcome of an event; domain payload under `extensions`.",
+      "properties": {
+        "extensions": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Extensions"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Domain-specific payload keyed by `bdm:*` extension keys.",
+          "title": "Extensions"
+        }
+      },
+      "title": "Result",
+      "type": "object"
+    },
+    "VerbEnum": {
+      "description": "The canonical bdm: verb vocabulary.",
+      "enum": [
+        "bdm:initialized",
+        "bdm:started",
+        "bdm:paused",
+        "bdm:resumed",
+        "bdm:completed",
+        "bdm:submitted",
+        "bdm:abandoned",
+        "bdm:presented",
+        "bdm:clicked",
+        "bdm:released",
+        "bdm:drag_and_dropped",
+        "bdm:key_pressed",
+        "bdm:key_released",
+        "bdm:typed",
+        "bdm:selected",
+        "bdm:deselected",
+        "bdm:adjusted",
+        "bdm:got_focus",
+        "bdm:lost_focus",
+        "bdm:consented",
+        "bdm:trial_started",
+        "bdm:trial_ended",
+        "bdm:state_changed",
+        "bdm:recording_started",
+        "bdm:recording_ended",
+        "bdm:navigated"
+      ],
+      "title": "VerbEnum",
+      "type": "string"
+    }
+  },
+  "$id": "https://behaverse.org/schemas/event/v26.1215/schema.json",
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "metamodel_version": "1.7.0",
+  "title": "event",
+  "version": "26.1215",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/Event"
+    },
+    {
+      "$ref": "#/$defs/EventBatch"
+    }
+  ]
+}
