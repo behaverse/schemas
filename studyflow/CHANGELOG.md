@@ -3,10 +3,28 @@
 All notable changes to the Studyflow schemas in this repository will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Releases up to
-26.0803 used [Calendar Versioning](https://calver.org/) (YY.MMDD). Since then the family holds
-Studyflow's own schemas, each with the version Studyflow gives it, so an entry is headed by
-its date, and the set of files it publishes is kept under `versions/` by that date
-(`versions/vYY.MMDD/`); what changed inside a schema is in Studyflow's repository.
+26.0803 used [Calendar Versioning](https://calver.org/) (YY.MMDD), and the two entries
+before 26.12.2 are headed by their date. Since 26.12.2 the family holds the
+schemas of a Studyflow release and takes its version (`YY.M.N`); each release published here
+is kept under `versions/v<version>/` and tagged `studyflow-v<version>`. What changed inside a
+schema is in Studyflow's repository.
+
+## [26.12.2] - 2026-12-14
+
+The schemas of [Studyflow 26.12.2](https://github.com/behaverse/studyflow-modeler/releases/tag/v26.12.2),
+the first set published from a Studyflow release.
+
+### Changed
+- **One version for every file.** Each schema's `version` is now the Studyflow release's,
+  `26.12.2`, in place of one of its own (`26.9.1`, `26.9.2` and `26.11.1` before).
+- **Sets are named for the release they come from**, not for the day they are published:
+  `versions/v26.12.2/`, tagged `studyflow-v26.12.2`. A script in Studyflow's repository copies
+  the files from the release's tag, so each set can be checked against its source.
+- Each schema but the provenance one has a new `description`, which opens with a few words on
+  what the schema is for. No type, attribute or list value changed.
+
+### Added
+- **`versions/v26.12.2/`**: the eight files, in the root's layout.
 
 ## 2026-12-14
 

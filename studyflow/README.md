@@ -1,7 +1,7 @@
 # Studyflow schemas
 
 **Namespaces:** `https://w3id.org/studyflow/<name>`, one per file
-**Versions:** each file's own, as Studyflow sets it; each set published here is kept under [`versions/`](versions/)
+**Version:** the Studyflow release the files come from, such as `26.12.2`, the same in every file; each release published here is kept under [`versions/`](versions/)
 **Status:** a mirror of the schemas in Studyflow's repository, for now (see [Source and versions](#source-and-versions))
 
 ## Overview
@@ -21,7 +21,7 @@ studyflow/
 │   ├── prov.moddle.yaml
 │   ├── cognitive.moddle.yaml
 │   └── …
-└── versions/               # each set as it was published, never changed
+└── versions/               # each release's files as published, never changed
 ```
 
 The core is the one schema in the root: every study uses it. Every other schema is a plugin's, in `plugins/`. The provenance schema is one of them. In Studyflow's repository it ships beside the core, in the `studyflow` plugin, and like the core it says `required: true`, so it is always loaded.
@@ -53,17 +53,18 @@ The Behaverse plugin is the one that knows the Behaverse battery and the Behaver
 
 ## Source and versions
 
-For now this family is a mirror. Studyflow's schemas are in active development and not final, so they are kept where they change, in [behaverse/studyflow-modeler](https://github.com/behaverse/studyflow-modeler), and the files here are exact copies of them. Do not edit them here: change a schema there, then copy its file to its place in [Files](#files). A path in a file's comments, such as `plugins/SCHEMAS.md` or `plugins/reachy/local.py`, is a path in Studyflow's repository.
+For now this family is a mirror. Studyflow's schemas are in active development and not final, so they are kept where they change, in [behaverse/studyflow-modeler](https://github.com/behaverse/studyflow-modeler), and the files here are exact copies of a release's. Do not edit them here: propose a change there, as an issue or a pull request, and it arrives with the next release published here. A path in a file's comments, such as `plugins/SCHEMAS.md` or `plugins/reachy/local.py`, is a path in Studyflow's repository.
 
-Once the schemas are final this turns around: they will be kept in this repository, and the Studyflow Modeler will read them from here.
+The Studyflow Modeler already reads the files on this repository's `main`, unless its settings name another source, and falls back on the copies packaged with it. An edit made here would therefore reach its users at once, and the next release would overwrite it. Once the schemas are final this turns around: they will be kept in this repository.
 
-Each file states its own `version`, as Studyflow sets it, and this repository changes none. What it versions is the set: each set of copies it publishes is kept under `versions/v<YY.MMDD>/` in the root's layout (`studyflow.moddle.yaml` and `plugins/`), named for the day it was published, and never changed after (see [`../VERSIONING.md`](../VERSIONING.md)). A schema's own history is its file's history in Studyflow's repository.
+Studyflow and its schemas share one version, `YY.M.N`, which is not this repository's `YY.MMDD`. Each file's `version` is the release it comes from, and Studyflow's tag `v<version>` holds its source. A schema's own history is its file's history in Studyflow's repository.
 
-To publish a new set, copy each file from Studyflow's repository to its place in [Files](#files), copy `studyflow.moddle.yaml` and `plugins/` to `versions/v<YY.MMDD>/`, and add a changelog entry headed by the same day.
+A release is published here by a script in Studyflow's repository, `npm run release:schemas`, when its maintainers run it, so not every Studyflow release is here. The script reads the files from the release's tag and commits them alone, as `chore(studyflow): release <version>`: each at its place in [Files](#files), and all of them again under `versions/v<version>/`, in the root's layout (`studyflow.moddle.yaml` and `plugins/`). It tags the commit `studyflow-v<version>`. A snapshot is never changed after (see [`../VERSIONING.md`](../VERSIONING.md)).
 
 `versions/` holds:
 
 - `v26.0728`, `v26.0730` and `v26.0803`: the three releases of the LinkML schema this family published before, the last two with their `schema.json` and `field-definitions.json`.
-- `v26.1210`: the eight moddle files as published on 2026-12-10, in the root's layout; they are the files the root holds now. On 2026-12-10 they were published as `studyflow.<name>.moddle.yaml` in the family's root: `studyflow.core.moddle.yaml` is now `studyflow.moddle.yaml`, and each other `studyflow.<name>.moddle.yaml` is `plugins/<name>.moddle.yaml`.
+- `v26.1210`: the eight moddle files as published on 2026-12-10, in the root's layout, copied by hand and named for that day. Each carries a version of its own, and all are identical to Studyflow's at [`86d07d5`](https://github.com/behaverse/studyflow-modeler/tree/86d07d58c753637ed2c7c6b043abf28505b73d4a/plugins). On 2026-12-10 they were published as `studyflow.<name>.moddle.yaml` in the family's root: `studyflow.core.moddle.yaml` is now `studyflow.moddle.yaml`, and each other `studyflow.<name>.moddle.yaml` is `plugins/<name>.moddle.yaml`.
+- `v26.12.2`: the first set published from a Studyflow release, and named for it. Every later one is too.
 
 They stay as published.
