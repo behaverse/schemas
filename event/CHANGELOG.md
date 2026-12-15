@@ -2,6 +2,34 @@
 
 All notable changes to the event schema are documented here. CalVer `vYY.MMDD`.
 
+## [26.1215] - 2026-12-15
+
+### Added
+
+- **`bdm:key_pressed` and `bdm:key_released` may be on a `bdm:Option`**: on an option, the
+  key chose that option. Where a button leaves an instruction screen, a key that leaves the
+  screen is a press on that button (e.g., `next`), as a click on it is.
+- **`bdm:abandoned` may carry `bdm:abandon_description`**, the specific cause in the
+  program's own words, as `abandon_description` in the trial family's `StudyflowLog` table.
+
+### Changed
+
+- **`bdm:Option` includes buttons.** A control is a `bdm:Option` when it is one of the
+  choices the trial offers, such as the button that leaves an instruction screen; any other
+  control is a `bdm:UIComponent`. The description of `bdm:UIComponent` says so too.
+- **`bdm:trial_index` and `bdm:block_index` on `bdm:trial_started`** are the numbers
+  `trial_index` and `block_index` of the trial family's `Response` table.
+- `bdm:Screen` says "instruction screen", as the trial and vocabulary families do, where it
+  said "instructions screen".
+- No document valid against `26.0811` is refused: `schema.json` does not check which object
+  types a verb takes, and the other changes are texts.
+
+### Fixed
+
+- The kitchensink example's `bdm:abandon_reason` is `withdrew`, the trial family's value,
+  where it was `participant_withdrew`.
+- `README.md` states the family's version, which had stayed at `v26.0721`.
+
 ## [26.0811] - 2026-08-11
 
 ### Added

@@ -82,7 +82,7 @@ Tidy, multi-table schema describing trial-level behavioral data (responses, stim
 ### event
 Raw experimental events — an xAPI-style envelope (actor / verb / object) carrying the canonical Behaverse `bdm:` vocabulary. Modeled as `EventDocument = Event | EventBatch`.
 
-- **Version**: v26.0811  ·  **Source**: [`event/schema.linkml.yaml`](event/schema.linkml.yaml)
+- **Version**: v26.1215  ·  **Source**: [`event/schema.linkml.yaml`](event/schema.linkml.yaml)
 - **Namespace**: `https://behaverse.org/schemas/event#`
 - **Context**: [`event/context.jsonld`](event/context.jsonld) · **JSON Schema**: [`event/schema.json`](event/schema.json) · **Render artifact**: [`event/field-definitions.json`](event/field-definitions.json) · **Docs**: [`event/README.md`](event/README.md)
 

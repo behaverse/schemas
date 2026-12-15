@@ -13,7 +13,7 @@ id: https://behaverse.org/schemas/event
 name: event
 title: "Behaverse Event Schema"
 description: "Raw experimental events for cognitive tests, questionnaires, and games. An xAPI-style envelope (actor / verb / object) carrying a single canonical `bdm:` vocabulary, so one set of analytics tooling can process every domain. Continuous signals (mouse, keyboard, EEG) are referenced via attachments, not inlined."
-version: "26.0811"
+version: "26.1215"
 license: MIT
 
 prefixes:
@@ -74,7 +74,7 @@ annotations:
         - name: 'bdm:abandoned'
           object_types: ['bdm:RuntimeInstance']
           layer: lifecycle
-          description: RuntimeInstance ended without completion. Carries bdm:abandon_reason.
+          description: RuntimeInstance ended without completion. Carries bdm:abandon_reason, and may carry bdm:abandon_description, the specific cause in the program's own words (as abandon_description in the trial family's StudyflowLog table).
         - name: 'bdm:presented'
           object_types: ['bdm:Screen', 'bdm:Panel', 'bdm:Stimulus', 'bdm:Option', 'bdm:Feedback', 'bdm:ConsentForm']
           layer: presentation
@@ -92,11 +92,11 @@ annotations:
           layer: interaction
           description: A drag-and-drop gesture completed. Carries bdm:drag_source and bdm:drop_target.
         - name: 'bdm:key_pressed'
-          object_types: ['bdm:UIComponent', 'bdm:Stimulus']
+          object_types: ['bdm:UIComponent', 'bdm:Stimulus', 'bdm:Option']
           layer: interaction
-          description: A single key event. Carries bdm:key and bdm:key_code.
+          description: A single key event. Carries bdm:key and bdm:key_code. On a bdm:Option, the key chose that option; where a button leaves an instruction screen, a key that leaves the screen is a press on that button (e.g., next), as a click on it is.
         - name: 'bdm:key_released'
-          object_types: ['bdm:UIComponent', 'bdm:Stimulus']
+          object_types: ['bdm:UIComponent', 'bdm:Stimulus', 'bdm:Option']
           layer: interaction
           description: A key released after bdm:key_pressed. Carries bdm:key and bdm:key_code; press duration is derivable from the paired bdm:key_pressed timestamp.
         - name: 'bdm:typed'
@@ -130,7 +130,7 @@ annotations:
         - name: 'bdm:trial_started'
           object_types: ['bdm:Trial']
           layer: system
-          description: A trial began. Carries bdm:trial_index and (when applicable) bdm:block_index / bdm:block_type.
+          description: A trial began. Carries bdm:trial_index and (when applicable) bdm:block_index / bdm:block_type. bdm:trial_index and bdm:block_index are the numbers trial_index and block_index of the trial family's Response table.
         - name: 'bdm:trial_ended'
           object_types: ['bdm:Trial']
           layer: system
@@ -155,17 +155,17 @@ annotations:
         - name: 'bdm:RuntimeInstance'
           description: One specific runtime execution of an Activity (distinguishes restarts).
         - name: 'bdm:Screen'
-          description: One screen unit (questionnaire page, instructions screen, trial screen).
+          description: One screen unit (questionnaire page, instruction screen, trial screen).
         - name: 'bdm:Panel'
           description: A within-screen layout grouping (e.g. matrix rows).
         - name: 'bdm:Stimulus'
           description: A displayed/audible thing the participant perceives within a trial.
         - name: 'bdm:Option'
-          description: A response option shown to the participant (radio, checkbox, dropdown entry).
+          description: A response option shown to the participant (radio, checkbox, dropdown entry, button). A control is a bdm:Option when it is one of the choices the trial offers, such as the button that leaves an instruction screen; any other control is a bdm:UIComponent.
         - name: 'bdm:Trial'
           description: The participant-administered unit; one Response (trial) row per Trial.
         - name: 'bdm:UIComponent'
-          description: An interactive UI control (radio, checkbox, slider, text field, button, key listener).
+          description: An interactive UI control (radio, checkbox, slider, text field, button, key listener) that is not one of the choices the trial offers; one that is, is a bdm:Option.
         - name: 'bdm:Window'
           description: The runtime window or browser tab (system-wide focus context).
         - name: 'bdm:Feedback'

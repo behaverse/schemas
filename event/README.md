@@ -1,6 +1,6 @@
 # Behaverse Event Schema (WIP)
 
-**Version:** v26.0721
+**Version:** v26.1215
 **Namespace:** `https://behaverse.org/schemas/event#`
 **Source of truth:** [`schema.linkml.yaml`](schema.linkml.yaml) (envelope + vocabulary) — run `python scripts/generate.py`. [`schema.json`](schema.json) is the validation contract.
 

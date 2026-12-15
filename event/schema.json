@@ -380,11 +380,11 @@
       "type": "string"
     }
   },
-  "$id": "https://behaverse.org/schemas/event/v26.0811/schema.json",
+  "$id": "https://behaverse.org/schemas/event/v26.1215/schema.json",
   "$schema": "https://json-schema.org/draft/2019-09/schema",
   "metamodel_version": "1.7.0",
   "title": "event",
-  "version": "26.0811",
+  "version": "26.1215",
   "oneOf": [
     {
       "$ref": "#/$defs/Event"

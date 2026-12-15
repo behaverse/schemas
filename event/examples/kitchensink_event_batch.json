@@ -879,7 +879,7 @@
       },
       "result": {
         "extensions": {
-          "bdm:abandon_reason": "participant_withdrew",
+          "bdm:abandon_reason": "withdrew",
           "bdm:abandon_at_trial": "5"
         }
       },
