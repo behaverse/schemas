@@ -81,6 +81,18 @@ def check_instrument_conformance(failures: list[str]) -> None:
             failures.append(f"{path.relative_to(ROOT)}: accepted, and should be refused")
 
 
+def check_instrument_files(failures: list[str]) -> None:
+    """scripts/check_instrument.py finds nothing in the instrument examples, and exactly one
+    finding in each file of conformance/negative-crossfile."""
+    from check_instrument import check
+    for path in sorted((ROOT / "instrument" / "examples").glob("*.yaml")):
+        failures.extend(check(path))
+    for path in sorted((ROOT / "instrument" / "conformance" / "negative-crossfile").glob("*.yaml")):
+        found = check(path)
+        if len(found) != 1:
+            failures.append(f"{path.relative_to(ROOT)}: {len(found)} findings, and should have one: {found}")
+
+
 def check_bcsv_conformance(failures: list[str]) -> None:
     """Assert the conformance fixtures agree with bcsv/schema.json and their own expected.json."""
     schema = json.loads((ROOT / "bcsv" / "schema.json").read_text())
@@ -469,6 +481,7 @@ def main() -> int:
     for check, label in [
         (check_bcsv_conformance, "bcsv conformance fixtures agree with schema.json + expected.json"),
         (check_instrument_conformance, "instrument conformance fixtures are accepted or refused"),
+        (check_instrument_files, "check_instrument.py passes the examples and reports each cross-file fixture once"),
         (check_jsonld_contexts, "JSON-LD contexts expand"),
         (check_linkml_enum_consistency, "LinkML enum examples/defaults are permissible values"),
         (check_version_strings, "every source versioned here declares a CalVer version string"),

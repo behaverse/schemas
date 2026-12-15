@@ -1,0 +1,32 @@
+# Refused by scripts/check_instrument.py: two messages share an id.
+instrument_id: "duplicate-message"
+name: An instrument
+instructions:
+- id: m1
+  roles:
+  - job
+  source_language: en
+  content:
+    en:
+    - version: 1
+      text: Hi.
+- id: m1
+  roles:
+  - job
+  source_language: en
+  content:
+    en:
+    - version: 1
+      text: Hello.
+blocks:
+- name: intro
+  type: instruction
+  screens:
+  - messages:
+    - id: m1
+      roles:
+      - job
+- name: test
+  type: test
+  exit:
+  - trial_count: 3

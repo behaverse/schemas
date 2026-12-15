@@ -1,0 +1,31 @@
+# Refused by scripts/check_instrument.py: a fallback chain names a tag the instrument is not available in.
+instrument_id: "fallback-unknown-tag"
+name: An instrument
+languages:
+- en
+- fr
+fallback:
+  fr:
+  - de
+  - en
+instructions:
+- id: m1
+  roles:
+  - job
+  source_language: en
+  content:
+    en:
+    - version: 1
+      text: Hi.
+blocks:
+- name: intro
+  type: instruction
+  screens:
+  - messages:
+    - id: m1
+      roles:
+      - job
+- name: test
+  type: test
+  exit:
+  - trial_count: 3
