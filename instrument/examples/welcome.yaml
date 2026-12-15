@@ -1,0 +1,20 @@
+# A study-level instruction (an instrument of its own): one message, no blocks yet.
+instrument_id: "welcome"
+name: "Welcome to the study"
+languages: ["en", "de"]
+instructions:
+  - id: "msg_welcome"
+    roles: ["introduction"]
+    source_language: "en"
+    content:
+      en:
+        - {version: 1}
+        - {version: 2, text: "Welcome, and thank you for taking part in this study."}
+      de:
+        - {version: 2, text: "Willkommen, und danke, dass Sie an dieser Studie teilnehmen.", source_version: 2, status: "draft"}
+  - id: "msg_welcome_picture"
+    roles: ["introduction"]
+    source_language: "en"
+    content:
+      en:
+        - {version: 1, image: "media/msg_welcome_picture/en.png", description: "The study's logo above a waving hand."}

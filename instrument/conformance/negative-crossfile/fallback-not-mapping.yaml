@@ -1,0 +1,26 @@
+# Refused by scripts/check_instrument.py: fallback is a list, not a mapping (the schema's finding, without a crash).
+instrument_id: "fallback-not-mapping"
+name: An instrument
+fallback:
+- en
+instructions:
+- id: m1
+  roles:
+  - job
+  source_language: en
+  content:
+    en:
+    - version: 1
+      text: Hi.
+blocks:
+- name: intro
+  type: instruction
+  screens:
+  - messages:
+    - id: m1
+      roles:
+      - job
+- name: test
+  type: test
+  exit:
+  - trial_count: 3

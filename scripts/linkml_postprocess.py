@@ -102,6 +102,21 @@ def postprocess_schema(schema: Dict[str, Any], sv: SchemaView) -> Dict[str, Any]
             if isinstance(d, dict) and (tree_root is None or str(cname) != str(tree_root.name)):
                 d["patternProperties"] = {CUSTOM_COLUMN_PATTERN: {}}
 
+    # (k) Custom keys: a family annotated `custom_keys: true` describes one document, not a
+    # set of tables, and lets it add keys of its own in every mapping, the root included,
+    # each named by CUSTOM_COLUMN_PATTERN. Every closed class gets the pattern; the root,
+    # which LinkML leaves open, is closed the same way, so any other undefined key is refused.
+    if isinstance(defs, dict) and _schema_annotation_json(sv, "custom_keys") is True:
+        for d in defs.values():
+            if isinstance(d, dict) and d.get("additionalProperties") is False:
+                d["patternProperties"] = {CUSTOM_COLUMN_PATTERN: {}}
+        schema["additionalProperties"] = False
+        schema["patternProperties"] = {CUSTOM_COLUMN_PATTERN: {}}
+
+    # (l) The instrument family's shapes that LinkML does not emit (see _instrument_shapes).
+    if str(sv.schema.name) == "instrument" and isinstance(defs, dict):
+        _instrument_shapes(schema)
+
     # (f) Per-property titles on every `properties` block (top-level + $defs).
     for props in _iter_property_blocks(schema):
         for pname, pschema in props.items():
@@ -142,6 +157,115 @@ def postprocess_schema(schema: Dict[str, Any], sv: SchemaView) -> Dict[str, Any]
     _normalize_sdo_in_place(schema)
 
     return schema
+
+
+# A language tag, as the dataset card writes one.
+LANGUAGE_TAG_PATTERN = "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$"
+
+# The six exit conditions, the six kinds of trial event and the three control items.
+_EXIT_KEYS = ["trial_count", "success_count", "failure_count",
+              "consecutive_failure_count", "completed_trial_count", "window_duration"]
+_EVENT_KINDS = ["instruction", "stimulus", "options", "response", "outcome", "feedback"]
+_CONTROL_KEYS = ["repeat", "parallel", "if"]
+
+
+def _required_one(keys):
+    return [{"required": [k]} for k in keys]
+
+
+def _none_of(keys):
+    return {"not": {"anyOf": _required_one(keys)}}
+
+
+def _instrument_shapes(schema: Dict[str, Any]) -> None:
+    """Give the instrument family's schema.json the shapes LinkML 1.8 does not emit.
+
+    gen-json-schema ignores a class's `exactly_one_of`, has no exclusive minimum, and emits
+    a dict-inlined class (`content`) in its long form as well as its list form. These are
+    the rules of the instrument file that need them; the rest is in the LinkML source.
+    """
+    defs = schema["$defs"]
+    tag = {"pattern": LANGUAGE_TAG_PATTERN}
+
+    def _replace(props: Dict[str, Any], name: str, shape: Dict[str, Any]) -> None:
+        props[name] = {"description": props[name].get("description", ""), **shape}
+
+    # `linkml:Any` leaves lists out; a parameter's value may be one.
+    defs["Anything"].pop("type", None)
+
+    # Mappings: `fallback` from a tag to a list of tags; `parameters` and `produces` from a
+    # name to any value.
+    for props in (schema["properties"], defs["Instrument"]["properties"]):
+        _replace(props, "fallback", {
+            "type": ["object", "null"], "propertyNames": tag,
+            "additionalProperties": {"type": "array", "items": {"type": "string", **tag}}})
+        _replace(props, "parameters", {"type": ["object", "null"]})
+    _replace(defs["Block"]["properties"], "parameters", {"type": ["object", "null"]})
+    for g in ("Generator", "Generator__identifier_optional"):
+        _replace(defs[g]["properties"], "produces", {"type": "object"})
+
+    # `content`: a mapping from a tag to a non-empty list of versions, the list form only.
+    _replace(defs["Message"]["properties"], "content", {
+        "type": "object", "minProperties": 1, "propertyNames": tag,
+        "additionalProperties": {"type": "array", "minItems": 1,
+                                 "items": {"$ref": "#/$defs/Version"}}})
+    defs.pop("LanguageContent", None)
+    defs.pop("LanguageContent__identifier_optional", None)
+
+    # The outline parts accept any further key in this version.
+    for name in ("TrialItem", "Generator", "Generator__identifier_optional"):
+        defs[name]["additionalProperties"] = True
+        defs[name].pop("patternProperties", None)
+
+    # An exit item: exactly one of the six conditions; a window longer than zero.
+    defs["ExitCondition"]["oneOf"] = _required_one(_EXIT_KEYS)
+    window = defs["ExitCondition"]["properties"]["window_duration"]
+    window.pop("minimum", None)
+    window["exclusiveMinimum"] = 0
+
+    # A trial item: an event of exactly one kind, or a control item.
+    defs["TrialItem"]["oneOf"] = _required_one(_EVENT_KINDS) + [
+        {**_none_of(_EVENT_KINDS), "anyOf": _required_one(_CONTROL_KEYS)}]
+
+    # A version: one of four shapes, each refusing the keys of the others.
+    version_keys = ["version", "text", "image", "video", "audio", "description",
+                    "source_version", "status", "same_as_parent", "parent_version"]
+
+    def _shape(required, allowed=(), **extra):
+        others = [k for k in version_keys if k not in required and k not in allowed]
+        return {"required": list(required), **_none_of(others), **extra}
+
+    media = ["image", "video", "audio"]
+    defs["Version"]["oneOf"] = [
+        _shape(["version", "text"], ["source_version", "status"]),
+        _shape(["version", "description"], media + ["source_version", "status"],
+               oneOf=_required_one(media)),
+        _shape(["same_as_parent", "parent_version"], ["status"],
+               properties={"same_as_parent": {"const": True}}),
+        _shape(["version"]),
+    ]
+
+    # An instruction block (with `screens` or `faces`) has none of the keys of a block of trials.
+    defs["Block"]["allOf"] = [{
+        "if": {"anyOf": _required_one(["screens", "faces"])},
+        "then": _none_of(["parameters", "feedback", "exit", "generators"]),
+    }]
+
+    # A key with no value is left out: no property of the file accepts null.
+    for props in _iter_property_blocks(schema):
+        for pschema in props.values():
+            if not isinstance(pschema, dict):
+                continue
+            if isinstance(pschema.get("type"), list) and "null" in pschema["type"]:
+                kept = [t for t in pschema["type"] if t != "null"]
+                pschema["type"] = kept[0] if len(kept) == 1 else kept
+            if "anyOf" in pschema:
+                kept = [b for b in pschema["anyOf"] if b != {"type": "null"}]
+                if len(kept) == 1:
+                    del pschema["anyOf"]
+                    pschema.update(kept[0])
+                else:
+                    pschema["anyOf"] = kept
 
 
 def _abstract_root_to_oneof(schema: Dict[str, Any], sv: SchemaView, tree_root) -> None:

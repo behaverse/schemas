@@ -1,0 +1,25 @@
+# Refused: a custom_ key outside the pattern, on a version.
+instrument_id: X
+name: An instrument
+instructions:
+- id: m1
+  roles:
+  - job
+  source_language: en
+  content:
+    en:
+    - version: 1
+      text: Hi.
+      custom_X: 1
+blocks:
+- name: intro
+  type: instruction
+  screens:
+  - messages:
+    - id: m1
+      roles:
+      - job
+- name: test
+  type: test
+  exit:
+  - trial_count: 3

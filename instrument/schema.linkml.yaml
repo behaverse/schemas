@@ -1,0 +1,331 @@
+# yaml-language-server: $schema=https://linkml.io/linkml-model/linkml_model/jsonschema/meta.schema.json
+id: https://behaverse.org/schemas/instrument
+name: instrument
+title: Behaverse Instrument Schema
+description: >-
+  The instrument's file of a BDM dataset, instruments/<instrument_id>.yaml: the instrument's
+  identity, the languages it is available in, every instruction message with its texts and
+  their versions, and its blocks in order with their parameters, instruction screens and
+  exit rules. The same for every agent; what each agent did and saw is in the run's tables.
+version: "26.1215"
+license: MIT
+
+prefixes:
+  instrument: https://behaverse.org/schemas/instrument#
+  linkml: https://w3id.org/linkml/
+default_prefix: instrument
+default_range: string
+imports:
+  - linkml:types
+
+annotations:
+  # Every mapping of the file, the root included, accepts keys named `custom_<name>`, and
+  # refuses any other key the schema does not define (scripts/linkml_postprocess.py).
+  custom_keys: true
+
+enums:
+  GeneratorAppliesEnum:
+    description: "Whether a generator produces the content of one trial or the sequence of trials."
+    permissible_values:
+      within_trial:
+        description: "Produces one trial's content from that trial's parameters and the constants, and from nothing earlier (a digit sequence, a dot layout)."
+      across_trials:
+        description: "Produces each trial's parameters from earlier trials, state, or a schedule (the items of an n-back, a staircase)."
+
+classes:
+  Anything:
+    class_uri: linkml:Any
+    description: "Any value: a number, a text, a boolean, or a list or mapping of them."
+
+  Instrument:
+    tree_root: true
+    description: "The file instruments/<instrument_id>.yaml of a dataset: one instrument, described the same for every agent."
+    attributes:
+      instrument_id:
+        required: true
+        description: "The configured instrument (`XCIT_MOT_02`), as every `instrument_id` column of the dataset writes it, and the file's name without `.yaml`. A change an agent can see makes a new instrument."
+      name:
+        required: true
+        description: "The instrument's name for people (`Multiple object tracking, pick every target`). Neither the task nor the program that plays it."
+      task_family:
+        description: "The task's id, as its battery or laboratory gives it (`MOT`). Absent for an instrument that holds only instructions, such as a study-level instruction."
+      version:
+        any_of:
+          - range: integer
+          - range: string
+        description: "The revision of the instrument's definition, an integer or a text: a revision that changes nothing an agent sees."
+      description:
+        description: "What the instrument is, in words."
+      link:
+        range: uri
+        description: "Where more about the instrument is published."
+      expected_duration:
+        range: float
+        minimum_value: 0
+        description: "How long the instrument is expected to take one agent, in seconds."
+      languages:
+        multivalued: true
+        pattern: "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$"
+        description: "The language tags the instrument is available in (`en`, `fr`, `fr-x-informal`), as the dataset card writes a tag."
+      fallback:
+        range: Anything
+        description: "The fallback chains the study declared: for a requested language tag, the tags read in order when a text is missing under it (`fr-x-informal: [fr, en]`). Without a chain for a tag, a variant's missing text is read under its parent's tag (`fr` for `fr-x-informal`)."
+      continues:
+        multivalued: true
+        description: "The instruments this one can follow in its `continued` form: right after a run of one of them in the same session, the instrument is presented in that form."
+      instructions:
+        range: Message
+        multivalued: true
+        inlined_as_list: true
+        description: "Each instruction message the instrument can present, once, with its texts in every language the instrument is available in."
+      blocks:
+        range: Block
+        multivalued: true
+        inlined_as_list: true
+        minimum_cardinality: 1
+        description: "The blocks, in the order the instrument presents them."
+      parameters:
+        range: Anything
+        description: "Values that apply to every block of trials unless a block gives its own: a mapping from a parameter's name to its value. A parameter that sets a value BDM records takes that column's name (`response_window_duration`); a task's own parameters are named by its battery."
+      trial:
+        range: TrialItem
+        multivalued: true
+        inlined_as_list: true
+        description: "The trial, as a list of events in order, each of one of six kinds: instruction, stimulus, options, response, outcome, feedback. This version checks the outline only: an event's kind and its `depends_on`, `via` and `discloses`. Control items (`repeat`, `parallel`, `if`) and further keys are accepted unchecked; their full form follows in a later version."
+      generators:
+        range: Generator
+        multivalued: true
+        inlined: true
+        description: "How values are generated, within a trial or across trials: a mapping from a generator's name to its entry. A block names the generators it uses. This version checks the outline only."
+
+  Message:
+    description: "One instruction message, with its roles in the instrument and its texts by language tag."
+    attributes:
+      id:
+        required: true
+        description: "The message's identifier, as a Stimulus row's `object_id` names it."
+      roles:
+        required: true
+        multivalued: true
+        minimum_cardinality: 1
+        description: "The roles the message has in the instrument, from the trial family's stimulus roles (`job`, `objective`, `get_ready`). The list is not closed; another label is accepted."
+      source_language:
+        required: true
+        pattern: "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$"
+        description: "The language tag of the text the others are translated from."
+      content:
+        range: LanguageContent
+        required: true
+        multivalued: true
+        inlined: true
+        minimum_cardinality: 1
+        description: "The message's versions under each language tag, as a list, oldest first (`en: [{version: 1, text: ...}]`)."
+
+  LanguageContent:
+    description: "The versions of a message under one language tag."
+    attributes:
+      language:
+        key: true
+        pattern: "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$"
+        description: "The language tag."
+      versions:
+        range: Version
+        required: true
+        multivalued: true
+        inlined_as_list: true
+        minimum_cardinality: 1
+        description: "The versions under that tag, oldest first."
+
+  Version:
+    description: "One version of a message under one language tag: a text; an image, a video, or an audio recording with its description; a marker that the tag shows its parent's text; or a version a run showed whose text is no longer held (`version` alone)."
+    attributes:
+      version:
+        any_of:
+          - range: integer
+          - range: string
+        description: "The version's number or name, as `Stimulus.object_version` writes it: an integer that moves by one when the text changes, or a text."
+      text:
+        description: "The text. Braces mark a placeholder the program fills at run time (`{ok_button_label}`)."
+      image:
+        description: "An image, by its path within the dataset."
+      video:
+        description: "A video, by its path within the dataset."
+      audio:
+        description: "An audio recording, by its path within the dataset."
+      description:
+        description: "The image, video, or audio recording described in words."
+      source_version:
+        any_of:
+          - range: integer
+          - range: string
+        description: "The version of the text in the message's source language that this one was translated from."
+      status:
+        description: "Whether the translation was checked, as the program names it (`draft`, `validated`)."
+      same_as_parent:
+        range: boolean
+        description: "True when the tag, a variant, shows its parent's text rather than a text of its own; `status` says whether this was checked."
+      parent_version:
+        any_of:
+          - range: integer
+          - range: string
+        description: "The version of the parent's text the marker covers."
+
+  Block:
+    description: "One block, in the order the instrument presents it: a block of trials, or an instruction block, which has screens and none of the keys of a block of trials (`parameters`, `feedback`, `exit`, `generators`)."
+    rules:
+      - description: "An instruction block gives `screens` or `faces`, not both."
+        preconditions:
+          slot_conditions:
+            screens:
+              value_presence: PRESENT
+        postconditions:
+          slot_conditions:
+            faces:
+              value_presence: ABSENT
+    attributes:
+      name:
+        required: true
+        description: "The block's name, as the Response rows' `block_name` writes it; unique among the instrument's blocks."
+      type:
+        required: true
+        description: "The block's type, from the trial family's block types (`tutorial`, `practice`, `test`, `instruction`). The list is not closed; whether a block is an instruction block is decided by its `screens` or `faces`."
+      standalone_only:
+        range: boolean
+        description: "True when the block is presented only when the instrument runs alone, not in its `continued` form."
+      feedback:
+        range: boolean
+        description: "Whether the agent is told after each trial how the response was judged."
+      parameters:
+        range: Anything
+        description: "The values applied to the block's trials: a mapping from a parameter's name to its value. A value given here replaces the instrument's value of the same name for this block."
+      exit:
+        range: ExitCondition
+        multivalued: true
+        inlined_as_list: true
+        minimum_cardinality: 1
+        description: "The conditions that end the block, checked in order after each trial; the first met ends it. A block of trials without `exit` ends when its trials run out."
+      generators:
+        multivalued: true
+        description: "The names of the generators, under the instrument's `generators`, that this block uses."
+      screens:
+        range: Screen
+        multivalued: true
+        inlined_as_list: true
+        minimum_cardinality: 1
+        description: "An instruction block's screens, in order."
+      faces:
+        range: Faces
+        description: "An instruction block whose screens differ between the instrument's two forms gives each form's screens here, in place of `screens`."
+
+  Faces:
+    description: "The screens of an instruction block in each of the instrument's two forms. A block shown in one form only gives `screens`."
+    attributes:
+      standalone:
+        range: Face
+        required: true
+        description: "When the instrument runs alone."
+      continued:
+        range: Face
+        required: true
+        description: "Right after an instrument it continues (see `continues`)."
+
+  Face:
+    description: "An instruction block's screens in one form."
+    attributes:
+      screens:
+        range: Screen
+        required: true
+        multivalued: true
+        inlined_as_list: true
+        minimum_cardinality: 1
+        description: "The screens, in order."
+
+  Screen:
+    description: "One instruction screen: a page the agent sees and leaves."
+    attributes:
+      messages:
+        range: ScreenMessage
+        required: true
+        multivalued: true
+        inlined_as_list: true
+        minimum_cardinality: 1
+        description: "The messages the screen shows, in order."
+
+  ScreenMessage:
+    description: "A message shown on a screen, and the role it plays there."
+    attributes:
+      id:
+        required: true
+        description: "The message, by its `id` under `instructions`."
+      roles:
+        required: true
+        multivalued: true
+        minimum_cardinality: 1
+        description: "The role or roles the message plays on this screen."
+
+  ExitCondition:
+    description: "One condition that ends a block. Exactly one of the six keys."
+    attributes:
+      trial_count:
+        range: integer
+        minimum_value: 1
+        description: "This many trials."
+      success_count:
+        range: integer
+        minimum_value: 1
+        description: "This many trials whose response was judged a success."
+      failure_count:
+        range: integer
+        minimum_value: 1
+        description: "This many trials whose response was judged a failure."
+      consecutive_failure_count:
+        range: integer
+        minimum_value: 1
+        description: "This many failures in a row."
+      completed_trial_count:
+        range: integer
+        minimum_value: 1
+        description: "This many trials in which every response was given; a trial with a missed response is recorded and not counted."
+      window_duration:
+        range: float
+        minimum_value: 0
+        description: "The time allowed for the block, in seconds, counted from its start."
+
+  TrialItem:
+    description: "An event of the trial, of one of six kinds, or a control item (`repeat`, `parallel`, `if`). Keys beyond the outline are accepted unchecked in this version."
+    attributes:
+      instruction:
+        description: "An instruction event, by its name: it tells the agent what responses are wanted."
+      stimulus:
+        description: "A stimulus event, by its name: what the agent responds to."
+      options:
+        description: "An options event, by its name: the responses available."
+      response:
+        description: "A response event, by its name: the agent's action."
+      outcome:
+        description: "An outcome event, by its name: what the response causes in the task."
+      feedback:
+        description: "A feedback event, by its name: how the response was judged, told to the agent."
+      depends_on:
+        multivalued: true
+        description: "What the event's content is computed from: earlier events of the trial, or parameters."
+      via:
+        description: "How, in a few words."
+      discloses:
+        multivalued: true
+        description: "Which hidden facts the event makes known to the agent."
+
+  Generator:
+    description: "How the values of a trial, or of a sequence of trials, are generated. Keys beyond the outline are accepted unchecked in this version."
+    attributes:
+      name:
+        key: true
+        description: "The generator's name, as a block's `generators` names it."
+      applies:
+        range: GeneratorAppliesEnum
+        required: true
+        description: "Whether the generator produces the content of one trial or the sequence of trials."
+      produces:
+        range: Anything
+        required: true
+        description: "What the generator produces: a mapping from a value's name to a description of it."

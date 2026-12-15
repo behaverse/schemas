@@ -1,0 +1,26 @@
+# Refused by scripts/check_instrument.py: a block names a generator the file does not define.
+instrument_id: "unknown-generator"
+name: An instrument
+instructions:
+- id: m1
+  roles:
+  - job
+  source_language: en
+  content:
+    en:
+    - version: 1
+      text: Hi.
+blocks:
+- name: intro
+  type: instruction
+  screens:
+  - messages:
+    - id: m1
+      roles:
+      - job
+- name: test
+  type: test
+  exit:
+  - trial_count: 3
+  generators:
+  - staircase
