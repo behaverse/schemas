@@ -5,7 +5,7 @@
 instrument_id: "XCIT_MOT_02"
 name: "Multiple object tracking, pick every target"
 task_family: "MOT"
-version: "1"
+version: 1
 expected_duration: 660
 languages: ["en", "fr", "fr-x-informal"]
 fallback:

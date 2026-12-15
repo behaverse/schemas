@@ -1,0 +1,26 @@
+# Refused: an instruction block with an exit.
+instrument_id: X
+name: An instrument
+instructions:
+- id: m1
+  roles:
+  - job
+  source_language: en
+  content:
+    en:
+    - version: 1
+      text: Hi.
+blocks:
+- name: intro
+  type: instruction
+  exit:
+  - window_duration: 30
+  screens:
+  - messages:
+    - id: m1
+      roles:
+      - job
+- name: test
+  type: test
+  exit:
+  - trial_count: 3

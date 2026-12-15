@@ -8,7 +8,7 @@
 
 The instrument schema specifies `instruments/<instrument_id>.yaml`, the file a BDM dataset holds for each instrument it used. The file describes the instrument, the same for every agent: its identity, the languages it is available in, every instruction message with its texts and their versions, and its blocks in order, with their parameters, instruction screens, and exit conditions. What each agent did and saw is recorded in the run's tables of the [`trial`](../trial/) family; a row names the instrument by its `instrument_id`, and an instruction message shown in a run by its `id` and version (`Stimulus.object_id`, `Stimulus.object_version`).
 
-The file is one document, not a set of tables. Every mapping whose keys the schema defines (the root, a message, a version, a block, a screen, and an exit item among them) accepts keys of its own named `custom_` followed by a name that follows BDM's naming conventions (`custom_engine`), and refuses any other key the schema does not define. The custom pattern is `^custom_[a-z][a-z0-9_]*$`, the one the tables use for custom columns. The `custom_` rule does not apply to the mappings keyed by a language tag or a name: `content` and `fallback` accept only language tags, and `parameters` and `generators` accept any name. The outline of `trial` and `generators` accepts other keys unchecked.
+The file is one document, not a set of tables. Every mapping whose keys the schema defines (the root, a message, a version, a block, a screen, and an exit item among them) accepts keys of its own named `custom_` followed by a name that follows BDM's naming conventions (`custom_engine`), and refuses any other key the schema does not define. The custom pattern is `^custom_[a-z][a-z0-9_]*$`, the one the tables use for custom columns. A key with no value is left out: no key the schema defines accepts null. A `custom_` key, a parameter, a value under `produces`, and an unchecked key of the outline accept any value. The `custom_` rule does not apply to the mappings keyed by a language tag or a name: `content` and `fallback` accept only language tags, and `parameters` and `generators` accept any name. The outline of `trial` and `generators` accepts other keys unchecked.
 
 This first version specifies the file in full except for `trial` and `generators`, which it checks in outline only (see [The trial and its generators](#the-trial-and-its-generators)).
 
@@ -80,7 +80,7 @@ custom_engine: "mot"
 | `instrument_id` | yes | The configured instrument, as every `instrument_id` column of the dataset writes it. It equals the file's name without `.yaml`. A change an agent can see makes a new instrument. |
 | `name` | yes | The instrument's name for people; neither the task nor the program that plays it. |
 | `task_family` | no | The task's identifier, as its battery or laboratory gives it (`MOT`). Absent for an instrument that holds only instructions, such as a study-level instruction. |
-| `version` | no | The revision of the instrument's definition: a revision that changes nothing an agent sees. A text. |
+| `version` | no | The revision of the instrument's definition: a revision that changes nothing an agent sees. An integer or a text. |
 | `description` | no | What the instrument is, in words. |
 | `link` | no | Where more about the instrument is published (a URI). |
 | `expected_duration` | no | How long the instrument is expected to take one agent, in seconds. |
@@ -116,7 +116,7 @@ A version takes one of four shapes:
 
 Every block has a `name`, unique among the instrument's blocks, as the `Response` rows' `block_name` writes it, and a `type`, from the trial family's block types (`tutorial`, `practice`, `test`, `instruction`). That list is not closed either, so the keys, not the type, decide what a block is:
 
-- **An instruction block** has `screens` (or, where its screens differ between the two forms, `faces`; see [Two forms](#two-forms)): `screens` is a non-empty list of screens, each a mapping with `messages`, a non-empty list of `{id, roles}`. The `id` names a message of `instructions`; `roles` lists the roles the message plays on that screen.
+- **An instruction block** has `screens` (or, where its screens differ between the two forms, `faces`; see [Two forms](#two-forms)): `screens` is a non-empty list of screens, each a mapping with `messages`, a non-empty list of `{id, roles}`. The `id` names a message of `instructions`; `roles` lists the roles the message plays on that screen. An instruction block refuses `parameters`, `feedback`, `exit`, and `generators`, which belong to a block of trials.
 - **A block of trials** has neither `screens` nor `faces`, and optionally `parameters`, `feedback` (whether the agent is told after each trial how the response was judged), `exit`, and `generators` (the names of entries under the top-level `generators` that the block uses).
 
 `exit` lists the conditions that end the block, checked in order after each trial; the first one met ends it. Each item holds exactly one of these six keys, besides any `custom_` keys:
@@ -161,7 +161,7 @@ This version checks `trial` and `generators` in outline only; their full form wi
 - every tag of `fallback` is one of `languages`, when the file lists its languages;
 - a parameter named as a `Response` column holds a value that column accepts;
 - a key written twice in one mapping is reported, since YAML keeps only the last of the two;
-- a language tag, or the instrument's `version`, that YAML reads as a boolean or a number is reported, with the advice to quote it: a YAML 1.1 reader, such as PyYAML, reads `no` (Norwegian) as false and `1.10` as the number 1.1.
+- a language tag that YAML reads as a boolean or a number, or an instrument `version` it reads as a boolean or a decimal number, is reported, with the advice to quote it: a YAML 1.1 reader, such as PyYAML, reads `no` (Norwegian) as false and `1.10` as the number 1.1.
 
 ```bash
 python scripts/check_instrument.py path/to/dataset/instruments/*.yaml

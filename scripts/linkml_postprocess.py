@@ -245,6 +245,28 @@ def _instrument_shapes(schema: Dict[str, Any]) -> None:
         _shape(["version"]),
     ]
 
+    # An instruction block (with `screens` or `faces`) has none of the keys of a block of trials.
+    defs["Block"]["allOf"] = [{
+        "if": {"anyOf": _required_one(["screens", "faces"])},
+        "then": _none_of(["parameters", "feedback", "exit", "generators"]),
+    }]
+
+    # A key with no value is left out: no property of the file accepts null.
+    for props in _iter_property_blocks(schema):
+        for pschema in props.values():
+            if not isinstance(pschema, dict):
+                continue
+            if isinstance(pschema.get("type"), list) and "null" in pschema["type"]:
+                kept = [t for t in pschema["type"] if t != "null"]
+                pschema["type"] = kept[0] if len(kept) == 1 else kept
+            if "anyOf" in pschema:
+                kept = [b for b in pschema["anyOf"] if b != {"type": "null"}]
+                if len(kept) == 1:
+                    del pschema["anyOf"]
+                    pschema.update(kept[0])
+                else:
+                    pschema["anyOf"] = kept
+
 
 def _abstract_root_to_oneof(schema: Dict[str, Any], sv: SchemaView, tree_root) -> None:
     """Rewrite the root validation to a oneOf over the abstract tree_root's concrete descendants.

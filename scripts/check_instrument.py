@@ -11,8 +11,9 @@ Each file is validated against instrument/schema.json first; then:
   - a parameter named as a column of the trial family's Response table holds a value that
     column accepts (trial/schema.json);
   - a key written twice in one mapping, of which YAML keeps only the last, is reported;
-  - a language tag or a version that YAML read as a boolean or a number (`no`, `1.10`) is
-    reported with the advice to quote it, in place of the schema's error at that place.
+  - a language tag that YAML read as a boolean or a number (`no`), or an instrument `version`
+    it read as a boolean or a decimal number (`1.10`), is reported with the advice to quote
+    it, in place of the schema's error at that place.
 
 Usage:
     python scripts/check_instrument.py FILE...
@@ -136,7 +137,7 @@ def check(path: Path) -> list[str]:
         if _misread(tag):
             misread.add(where)
             report(where, f"a language tag YAML read as {tag!r}; quote it")
-    if _misread(doc.get("version")):
+    if isinstance(doc.get("version"), (bool, float)):
         misread.add(("version",))
         report(("version",), f"a version YAML read as {doc['version']!r}; quote it")
 
