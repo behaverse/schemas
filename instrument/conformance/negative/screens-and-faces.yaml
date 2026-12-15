@@ -25,6 +25,12 @@ blocks:
         - id: m1
           roles:
           - job
+    continued:
+      screens:
+      - messages:
+        - id: m1
+          roles:
+          - job
 - name: test
   type: test
   exit:

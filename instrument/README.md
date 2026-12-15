@@ -152,7 +152,7 @@ This version checks `trial` and `generators` in outline only; their full form wi
 
 ## Checking a file
 
-`schema.json` is a JSON Schema; any validator that reads YAML into JSON can check a file against it. Some rules need more than one place of the file, the file's name, or another family, and the schema cannot check them; one more concerns how YAML reads a value. [`scripts/check_instrument.py`](../scripts/check_instrument.py) checks a file against the schema and then:
+`schema.json` is a JSON Schema; any validator that reads YAML into JSON can check a file against it. Some rules need more than one place of the file, the file's name, or another family, and the schema cannot check them; two more concern how YAML reads the file. [`scripts/check_instrument.py`](../scripts/check_instrument.py) checks a file against the schema and then:
 
 - `instrument_id` equals the file's name without `.yaml`;
 - block names are unique, and so are message ids;
@@ -160,6 +160,7 @@ This version checks `trial` and `generators` in outline only; their full form wi
 - every generator a block names is defined under `generators`;
 - every tag of `fallback` is one of `languages`, when the file lists its languages;
 - a parameter named as a `Response` column holds a value that column accepts;
+- a key written twice in one mapping is reported, since YAML keeps only the last of the two;
 - a language tag, or the instrument's `version`, that YAML reads as a boolean or a number is reported, with the advice to quote it: a YAML 1.1 reader, such as PyYAML, reads `no` (Norwegian) as false and `1.10` as the number 1.1.
 
 ```bash

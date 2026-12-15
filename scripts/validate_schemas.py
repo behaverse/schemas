@@ -91,6 +91,9 @@ def check_instrument_files(failures: list[str]) -> None:
         found = check(path)
         if len(found) != 1:
             failures.append(f"{path.relative_to(ROOT)}: {len(found)} findings, and should have one: {found}")
+    missing = ROOT / "instrument" / "conformance" / "no-such-file.yaml"
+    if len(check(missing)) != 1:
+        failures.append("check_instrument.py: a missing file should give one finding")
 
 
 def check_bcsv_conformance(failures: list[str]) -> None:

@@ -1,0 +1,27 @@
+# Refused by scripts/check_instrument.py: a key written twice in one mapping, of which YAML keeps only the last.
+instrument_id: "duplicate-key"
+name: An instrument
+instructions:
+- id: m1
+  roles:
+  - job
+  source_language: en
+  content:
+    en:
+    - version: 1
+      text: Hi.
+    en:
+    - version: 2
+      text: Hello.
+blocks:
+- name: intro
+  type: instruction
+  screens:
+  - messages:
+    - id: m1
+      roles:
+      - job
+- name: test
+  type: test
+  exit:
+  - trial_count: 3

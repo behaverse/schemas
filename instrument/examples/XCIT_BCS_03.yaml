@@ -30,7 +30,8 @@ blocks:
         screens:
           - messages:
               - {id: "msg_fast_without_too_many_errors", roles: ["objective"]}
-              - {id: "msg_ready_for_test_press_ok", roles: ["get_ready"], custom_min_reading_time: 2.0}
+              - {id: "msg_ready_for_test_press_ok", roles: ["get_ready"]}
+            custom_min_reading_time: 2.0
       continued:
         screens:
           - messages:

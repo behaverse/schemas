@@ -1,0 +1,31 @@
+# Accepted: custom_ keys at the root, on a message, a version, a block, a screen, a screen message, and an exit item.
+instrument_id: X
+name: An instrument
+custom_engine: x
+instructions:
+- id: m1
+  roles:
+  - job
+  source_language: en
+  custom_note: x
+  content:
+    en:
+    - version: 1
+      text: Hi.
+      custom_checked_by: x
+blocks:
+- name: intro
+  type: instruction
+  custom_note: x
+  screens:
+  - messages:
+    - id: m1
+      roles:
+      - job
+      custom_note: x
+    custom_min_reading_time: 2.0
+- name: test
+  type: test
+  exit:
+  - trial_count: 3
+    custom_note: x
