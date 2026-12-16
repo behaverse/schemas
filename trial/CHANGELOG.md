@@ -18,7 +18,9 @@ columns become lists, and `Response.language` takes a pattern.
   `instruments/<instrument_id>.yaml`. `timeline_id` and `timeline_repetition` are
   removed from `StudyflowLog` and `Response`. In a dataset that fills `timeline_id`, the
   old `timeline_id` becomes `instrument_id`, and the old `instrument_id` becomes the
-  task family, the `task_family` of the instrument's file. A dataset that fills
+  task family, the `task_family` of the instrument's file. The old `timeline_repetition`
+  becomes `instrument_repetition`, and the `instrument_id` of `TaskParameter` and
+  `Score` takes the value of the run's row in the run log. A dataset that fills
   `instrument_id` but not `timeline_id` must be rebuilt from its source. The texts that
   spoke of timelines speak of the instrument.
 - **The `Instrument` table is removed.** What it held is in the instrument's file.
