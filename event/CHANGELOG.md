@@ -2,6 +2,77 @@
 
 All notable changes to the event schema are documented here. CalVer `vYY.MMDD`.
 
+## [Unreleased]
+
+### Breaking
+
+An event valid against `26.1215` is refused: it has no `id`, its actor and object name
+their type `objectType`, and its maps of keys are no longer open.
+
+- **Every event has an `id`**, a UUID (RFC 9562) assigned once by the program that writes
+  it. A store that receives an older event without one assigns it.
+- **The object** names its type `type`, where it said `objectType`, and gains `subtype`,
+  the kind of thing within its type (on the presentation of an instruction screen, a
+  game-rules panel, a hint, or one of their messages, the `Response` row's
+  `stimulus_type`), and `extensions`, the keys that describe it. Its `name` is removed
+  and written `bdm:name` in `extensions`. **The actor** names its type `type` too.
+- **The keys are declared.** `context.extensions`, `result.extensions`, and
+  `object.extensions` each declare their `bdm:` keys, each with its type: 56 keys in
+  all, `bdm:language` in two maps. Each map refuses a `bdm:` key it does not declare and
+  a key with neither prefix; a program's own key is written `custom:<name>`, the name in
+  lowercase letters, digits, and underscores, beginning with a letter. The keys that the
+  texts of `26.1215` named or its examples wrote, without a type, are declared, each key
+  that mirrors a trial column with that column's type.
+- **Renamed:** `bdm:RuntimeInstance` → `bdm:Run`; `bdm:runtime_id` → `bdm:run_id`;
+  `bdm:session_id` → `bdm:session_uuid`;
+  `bdm:key` → `bdm:key_name`, which holds the key's position as the W3C UI Events code
+  values name it (`KeyJ`, `Space`), as `Input.key_name` does; `bdm:feedback_kind`, in
+  `result.extensions`, → `bdm:feedback_description`, a list of the trial family's
+  `FeedbackTypeEnum` values, in `object.extensions`; on a
+  `bdm:LocaleSwitch`, `bdm:previous_locale` → `bdm:previous_language` and
+  `bdm:current_locale` → `bdm:language`.
+- **`bdm:response_id` moves** to `context.extensions`, on every event of a `Response`
+  row; `bdm:trial_ended` no longer carries it in `result.extensions`. An event that is
+  part of no row's presentation or response carries the row of the task's open trial,
+  otherwise the most recently begun row.
+- **Refused:** `bdm:locale` (a change of the run's language is recorded on the
+  `bdm:LocaleSwitch`) and `bdm:option_index`, which BDM does not define.
+- **The lists of values** move from the family's top-level `vocabularies` onto each
+  field of `field-definitions.json`: `verb`, `actor.type`, and `object.type` carry
+  `values`, and each verb its `layer` and `object_types`. Each key has an entry of its
+  own, with the map it goes in and the events it goes on.
+- **The JSON-LD context** maps `@type` from `type`, gives the attachment's `type` a term
+  of its own, and gains terms for `subtype`, `cause`, and each `bdm:` key.
+
+### Added
+
+- **`cause`**, optional: the `id` of the earlier event of the same run that caused this
+  one, first used on the presentation of a hint.
+- **`bdm:Outcome`**, an object type, which `bdm:presented` takes: the observable
+  consequence of a response, shown to the agent (points won, a state reached, a box found
+  empty). A score shown is an outcome, no longer feedback.
+- **`bdm:declined`**, a verb on a `bdm:Consent`, beside `bdm:consented`;
+  `bdm:consent_declined` is not a BDM verb.
+- **Keys of this release:** `bdm:study_id`; `bdm:run_seed` and `bdm:run_seed_source` on
+  `bdm:initialized`; `bdm:option_id`, the options an option belongs to, as
+  `Response.option_id`; `bdm:timebin_index`, as the trial column `timebin_index`; and the
+  keys of a message's object, `bdm:description`,
+  `bdm:description_en`, `bdm:language`, `bdm:role`, `bdm:version`, and
+  `bdm:index_in_trial`, with `bdm:modality` and `bdm:volume_db` on a presentation.
+
+### Changed
+
+- **`bdm:Feedback`** is "A presentation, seen or heard, that tells the agent how the
+  response was judged (correctness, the expected response, an explanation, a band
+  label)."
+- **The actor** of an action an agent performs in another agent's place is the performing
+  agent, by its `agent_id`, as `executed_by` names it.
+- "Runtime" leaves every text: `bdm:Engine` is "The software playing the activity,
+  acting on its own"; `bdm:Window` and `bdm:got_focus` name "the engine's window or
+  browser tab"; `bdm:Orchestrator` "mints runs"; and the scoping hierarchy reads
+  "session→activity→run→block→trial".
+- The examples follow every change above.
+
 ## [26.1215] - 2026-12-15
 
 ### Added

@@ -15,7 +15,7 @@
     "name": {
       "@id": "name"
     },
-    "objectType": {
+    "type": {
       "@context": {
         "text": "skos:notation",
         "description": "skos:prefLabel",
@@ -36,15 +36,46 @@
     "sha256": {
       "@id": "sha256"
     },
-    "type": {
-      "@id": "type"
-    },
     "url": {
       "@id": "url"
     },
     "extensions": {
       "@type": "@id",
       "@id": "https://behaverse.org/schemas/vocabulary/extensions"
+    },
+    "bdm:activity_index": {
+      "@type": "xsd:integer",
+      "@id": "bdm:activity_index"
+    },
+    "bdm:block_index": {
+      "@type": "xsd:integer",
+      "@id": "bdm:block_index"
+    },
+    "bdm:block_type": {
+      "@id": "bdm:block_type"
+    },
+    "bdm:response_id": {
+      "@id": "bdm:response_id"
+    },
+    "bdm:run_id": {
+      "@id": "bdm:run_id"
+    },
+    "bdm:session_uuid": {
+      "@id": "bdm:session_uuid"
+    },
+    "bdm:study_id": {
+      "@id": "bdm:study_id"
+    },
+    "bdm:t": {
+      "@type": "xsd:float",
+      "@id": "bdm:t"
+    },
+    "bdm:timebin_index": {
+      "@type": "xsd:integer",
+      "@id": "bdm:timebin_index"
+    },
+    "bdm:trial_index": {
+      "@id": "bdm:trial_index"
     },
     "actor": {
       "@type": "@id",
@@ -53,11 +84,19 @@
     "attachments": {
       "@type": "@id",
       "@id": "attachments",
-      "@container": "@set"
+      "@container": "@set",
+      "@context": {
+        "type": {
+          "@id": "https://behaverse.org/schemas/event#type"
+        }
+      }
     },
     "authority": {
       "@type": "@id",
       "@id": "authority"
+    },
+    "cause": {
+      "@id": "cause"
     },
     "context": {
       "@type": "@id",
@@ -103,6 +142,160 @@
       "@id": "https://behaverse.org/schemas/event#events",
       "@container": "@list"
     },
+    "subtype": {
+      "@id": "subtype"
+    },
+    "bdm:description": {
+      "@id": "bdm:description"
+    },
+    "bdm:description_en": {
+      "@id": "bdm:description_en"
+    },
+    "bdm:feedback_description": {
+      "@id": "bdm:feedback_description"
+    },
+    "bdm:index_in_trial": {
+      "@type": "xsd:integer",
+      "@id": "bdm:index_in_trial"
+    },
+    "bdm:language": {
+      "@id": "bdm:language"
+    },
+    "bdm:modality": {
+      "@id": "bdm:modality"
+    },
+    "bdm:name": {
+      "@id": "bdm:name"
+    },
+    "bdm:option_id": {
+      "@id": "bdm:option_id"
+    },
+    "bdm:role": {
+      "@id": "bdm:role"
+    },
+    "bdm:version": {
+      "@id": "bdm:version"
+    },
+    "bdm:volume_db": {
+      "@type": "xsd:float",
+      "@id": "bdm:volume_db"
+    },
+    "bdm:abandon_at_trial": {
+      "@id": "bdm:abandon_at_trial"
+    },
+    "bdm:abandon_description": {
+      "@id": "bdm:abandon_description"
+    },
+    "bdm:abandon_reason": {
+      "@id": "bdm:abandon_reason"
+    },
+    "bdm:consent_scope": {
+      "@id": "bdm:consent_scope"
+    },
+    "bdm:consent_text_hash": {
+      "@id": "bdm:consent_text_hash"
+    },
+    "bdm:correct": {
+      "@type": "xsd:boolean",
+      "@id": "bdm:correct"
+    },
+    "bdm:current_value": {
+      "@type": "xsd:float",
+      "@id": "bdm:current_value"
+    },
+    "bdm:drag_source": {
+      "@id": "bdm:drag_source"
+    },
+    "bdm:drop_target": {
+      "@id": "bdm:drop_target"
+    },
+    "bdm:duration": {
+      "@type": "xsd:float",
+      "@id": "bdm:duration"
+    },
+    "bdm:focus_loss_reason": {
+      "@id": "bdm:focus_loss_reason"
+    },
+    "bdm:from_screen_id": {
+      "@id": "bdm:from_screen_id"
+    },
+    "bdm:image_missing": {
+      "@id": "bdm:image_missing"
+    },
+    "bdm:key_code": {
+      "@type": "xsd:integer",
+      "@id": "bdm:key_code"
+    },
+    "bdm:key_name": {
+      "@id": "bdm:key_name"
+    },
+    "bdm:key_sequence": {
+      "@id": "bdm:key_sequence"
+    },
+    "bdm:pause_duration": {
+      "@type": "xsd:float",
+      "@id": "bdm:pause_duration"
+    },
+    "bdm:previous_language": {
+      "@id": "bdm:previous_language"
+    },
+    "bdm:previous_value": {
+      "@type": "xsd:float",
+      "@id": "bdm:previous_value"
+    },
+    "bdm:recording_modality": {
+      "@id": "bdm:recording_modality"
+    },
+    "bdm:recording_scope": {
+      "@id": "bdm:recording_scope"
+    },
+    "bdm:recording_sha256": {
+      "@id": "bdm:recording_sha256"
+    },
+    "bdm:recording_url": {
+      "@id": "bdm:recording_url"
+    },
+    "bdm:response_description": {
+      "@id": "bdm:response_description"
+    },
+    "bdm:response_numeric": {
+      "@type": "xsd:float",
+      "@id": "bdm:response_numeric"
+    },
+    "bdm:response_option_index": {
+      "@type": "xsd:integer",
+      "@id": "bdm:response_option_index"
+    },
+    "bdm:response_time": {
+      "@type": "xsd:float",
+      "@id": "bdm:response_time"
+    },
+    "bdm:run_seed": {
+      "@id": "bdm:run_seed"
+    },
+    "bdm:run_seed_source": {
+      "@id": "bdm:run_seed_source"
+    },
+    "bdm:sample_rate": {
+      "@type": "xsd:float",
+      "@id": "bdm:sample_rate"
+    },
+    "bdm:source": {
+      "@id": "bdm:source"
+    },
+    "bdm:state": {
+      "@id": "bdm:state"
+    },
+    "bdm:timed_out": {
+      "@type": "xsd:boolean",
+      "@id": "bdm:timed_out"
+    },
+    "bdm:to_screen_id": {
+      "@id": "bdm:to_screen_id"
+    },
+    "bdm:typed_text": {
+      "@id": "bdm:typed_text"
+    },
     "Actor": {
       "@id": "Actor"
     },
@@ -114,6 +307,9 @@
     },
     "Context": {
       "@id": "Context"
+    },
+    "ContextExtensions": {
+      "@id": "ContextExtensions"
     },
     "Event": {
       "@id": "Event"
@@ -127,11 +323,14 @@
     "EventObject": {
       "@id": "EventObject"
     },
-    "Extensions": {
-      "@id": "linkml:Any"
+    "ObjectExtensions": {
+      "@id": "ObjectExtensions"
     },
     "Result": {
       "@id": "Result"
+    },
+    "ResultExtensions": {
+      "@id": "ResultExtensions"
     }
   }
 }

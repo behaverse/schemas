@@ -1,0 +1,18 @@
+{
+  "id": "3f1c2b8e-5d4a-4e7b-9c61-2a8f0d9e7b15",
+  "timestamp": "2026-06-05T14:30:00Z",
+  "actor": {
+    "type": "bdm:Agent",
+    "id": "agent_001"
+  },
+  "verb": "bdm:initialized",
+  "object": {
+    "type": "bdm:Run",
+    "id": "run_550e8400-e29b"
+  },
+  "context": {
+    "extensions": {
+      "bdm:runtime_id": "run_1"
+    }
+  }
+}

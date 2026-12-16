@@ -10,15 +10,15 @@ Raw experimental events for cognitive tests, questionnaires, and games. An xAPI-
 
 ## Vocabulary at a glance
 
-- **25 verbs** across 6 layers: RuntimeInstance lifecycle (7), presentation (1 polymorphic), agent interaction (11), system (3), recording (2), navigation (1).
-- **15 object types:** RuntimeInstance, Screen, Panel, Stimulus, Option, Trial, UIComponent, Window, Feedback, ConsentForm, Consent, Recording, Timer, Scorer, LocaleSwitch.
+- **27 verbs** across 6 layers: Run lifecycle (7), presentation (1 polymorphic), agent interaction (13), system (3), recording (2), navigation (1).
+- **16 object types:** Run, Screen, Panel, Stimulus, Option, Trial, UIComponent, Window, Feedback, Outcome, ConsentForm, Consent, Recording, Timer, Scorer, LocaleSwitch.
 - **5 actor types:** Agent, Group, Engine, Orchestrator, Researcher.
-- **`bdm:*` extension keys** (open-by-design) carry response data, the scoping hierarchy, environment, and interaction-specific payloads under `result.extensions` / `context.extensions`.
+- **56 `bdm:` keys**, each declared with its type in each map where it goes: `context.extensions` (the keys that place an event), `result.extensions` (what the event's action produced or carries), and `object.extensions` (what describes the object). Each map refuses a `bdm:` key it does not declare and a key with neither prefix. A program's own key is written `custom:<name>`, the name in lowercase letters, digits, and underscores, beginning with a letter, and described in the dataset card's codebook. The keys, their types, maps, and events are listed in [`field-definitions.json`](field-definitions.json).
 
 ## Scoping hierarchy
 
 Events are positioned in a five-level hierarchy carried in `context.extensions`:
-`session → activity → RuntimeInstance → block → trial`. The Activity-vs-RuntimeInstance distinction separates *what was planned* from *a specific execution* (restarts produce distinct RuntimeInstances).
+`session → activity → run → block → trial`. The Activity-vs-Run distinction separates *what was planned* from *a specific execution* (restarts produce distinct runs). Every event of a `Response` row also carries the row, `bdm:response_id`.
 
 ## Storage (events at rest)
 
@@ -41,16 +41,23 @@ See [`examples/events.ndjson`](examples/events.ndjson) for a worked stream.
 |------|--------|---------|
 | [`schema.linkml.yaml`](schema.linkml.yaml) | ✅ | Source of truth (LinkML; envelope + vocabulary). Edit it, then run `python scripts/generate.py`. |
 | [`field-definitions.json`](field-definitions.json) | ✅ generated | Render contract consumed by `behaverse/data-model` and the docs site. |
-| [`schema.json`](schema.json) | ✅ generated | JSON Schema (Draft 2019-09) for validation: `EventDocument = Event \| EventBatch`, with `verb`/`actor.objectType`/`object.objectType` enum-validated against the canonical vocabulary. |
+| [`schema.json`](schema.json) | ✅ generated | JSON Schema (Draft 2019-09) for validation: `EventDocument = Event \| EventBatch`, with `verb`/`actor.type`/`object.type` enum-validated against the canonical vocabulary and each map of keys closed to its declared `bdm:` keys and `custom:` keys. |
 | [`context.jsonld`](context.jsonld) | ✅ generated | JSON-LD context (`bdm:`, `xapi:`, `schema:`, `as2:`). |
 | [`examples/`](examples/) | ✅ | Minimal event + PHQ-9 / N-back / kitchensink event batches + an NDJSON at-rest stream. |
+| [`conformance/`](conformance/) | ✅ | Events the schema must refuse, each one change from the minimal event. |
 
-## Provenance & follow-ups
+## Provenance and limits
 
 Relocated from the Behaverse questionnaire project (`schemas/events`, v26.0605), **canonicalized to `event` (singular)** to match `trial` and the BDM convention. Realizes BDM deviations **D4** (this vocabulary), **D5** (`agent` → `actor`, applied), and **D6** (the scoping hierarchy).
 
-- The ~50 `bdm:*` extension keys and their per-key shape contracts are documented in the source design note (`05e_events_vocabulary.md`) and should be relocated into this README or a `vocabulary/` resource.
-- `result`/`context` are intentionally `additionalProperties: true` with `bdm:*`-prefixed extension keys; a tighter per-verb result contract is a follow-up.
+- The events a key goes on are stated in its description and not checked.
+
+## Deviations from xAPI
+
+The envelope departs from xAPI in other ways as well, such as a `verb` written as a string where xAPI writes an object; this section lists `type` and `extensions`, and `cause`.
+
+- **`type` and `extensions` on the object.** An event's object names its type `type` and what describes it `extensions`; xAPI names the kind of object `objectType` and puts an activity's type and extensions in its `definition` (`definition.type`, `definition.extensions`). The actor's type is `type` too.
+- **`cause`.** An event may name the earlier event that caused it in a top-level `cause`, holding that event's `id`; xAPI's nearest place is `context.statement`.
 
 ## Versioning
 

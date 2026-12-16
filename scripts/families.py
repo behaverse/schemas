@@ -18,6 +18,9 @@ Per family:
   custom_keys             optional; true when every mapping of its documents, the root
                           included, accepts `custom_` keys. The source sets the annotation
                           `custom_keys: true` as well, checked the same way
+  custom_keys_prefixed    optional; true when its maps of `bdm:` keys accept keys named
+                          `custom:<name>`. The source sets the annotation
+                          `custom_keys_prefixed: true` as well, checked the same way
 """
 from __future__ import annotations
 
@@ -43,7 +46,7 @@ FAMILIES: List[Dict[str, Any]] = [
     {"name": "trial", "source": "linkml", "emits_context": True,
      "emits_field_definitions": True, "has_schema_json": True, "custom_columns": True},
     {"name": "event", "source": "linkml", "emits_context": True,
-     "emits_field_definitions": True, "has_schema_json": True},
+     "emits_field_definitions": True, "has_schema_json": True, "custom_keys_prefixed": True},
     {"name": "timeseries", "source": "linkml", "emits_context": False,
      "emits_field_definitions": True, "has_schema_json": True},
     {"name": "instrument", "source": "linkml", "emits_context": False,
@@ -64,3 +67,5 @@ CUSTOM_COLUMNS = [f["name"] for f in FAMILIES if f.get("custom_columns")]
 # A family whose documents accept `custom_` keys in every mapping, the root included (A file,
 # not a set of tables: the instrument family).
 CUSTOM_KEYS = [f["name"] for f in FAMILIES if f.get("custom_keys")]
+# A family whose maps of `bdm:` keys accept keys named `custom:<name>` (the event family).
+CUSTOM_KEYS_PREFIXED = [f["name"] for f in FAMILIES if f.get("custom_keys_prefixed")]

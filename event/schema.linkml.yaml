@@ -7,7 +7,8 @@
 #
 # Render/JSON-LD metadata that LinkML has no native slot for is carried in `annotations`:
 #   slot-level   bdm_type           verbatim original coarse `type` string for field-definitions.json
-#   schema-level vocabularies       the entire bdm: vocabulary block, reproduced verbatim
+#   slot-level   events             the events a key goes on (stated, not checked)
+#   value-level  layer, object_types  a verb's layer and the object types it acts on
 #   schema-level context_overrides  bespoke JSON-LD constructs deep-merged into the generated @context
 id: https://behaverse.org/schemas/event
 name: event
@@ -31,9 +32,10 @@ imports:
 # Bespoke JSON-LD that cannot be generated from slots alone, deep-merged into the
 # generated @context (post-process step h). Mirrors baselines/event/context.jsonld.
 annotations:
+  custom_keys_prefixed: true
   context_overrides:
     value:
-      objectType:
+      type:
         "@id": "@type"
       extensions:
         "@id": "https://behaverse.org/schemas/vocabulary/extensions"
@@ -43,213 +45,271 @@ annotations:
       events:
         "@id": "https://behaverse.org/schemas/event#events"
         "@container": "@list"
-  # The entire canonical bdm: vocabulary, reproduced verbatim into field-definitions.json.
-  vocabularies:
-    value:
-      verbs:
-        - name: 'bdm:initialized'
-          object_types: ['bdm:RuntimeInstance']
-          layer: lifecycle
-          description: RuntimeInstance record minted; instrument loaded; engine ready. Nothing shown yet.
-        - name: 'bdm:started'
-          object_types: ['bdm:RuntimeInstance']
-          layer: lifecycle
-          description: First content actually shown to the participant; starts the experiential clock.
-        - name: 'bdm:paused'
-          object_types: ['bdm:RuntimeInstance']
-          layer: lifecycle
-          description: RuntimeInstance suspended (extended visibility loss, idle threshold, or explicit pause).
-        - name: 'bdm:resumed'
-          object_types: ['bdm:RuntimeInstance']
-          layer: lifecycle
-          description: RuntimeInstance continued after a pause. Carries bdm:pause_duration.
-        - name: 'bdm:completed'
-          object_types: ['bdm:RuntimeInstance']
-          layer: lifecycle
-          description: All required content done. Distinct from submitted.
-        - name: 'bdm:submitted'
-          object_types: ['bdm:RuntimeInstance']
-          layer: lifecycle
-          description: Data left the engine (POST to Orchestrator acknowledged).
-        - name: 'bdm:abandoned'
-          object_types: ['bdm:RuntimeInstance']
-          layer: lifecycle
-          description: RuntimeInstance ended without completion. Carries bdm:abandon_reason, and may carry bdm:abandon_description, the specific cause in the program's own words (as abandon_description in the trial family's StudyflowLog table).
-        - name: 'bdm:presented'
-          object_types: ['bdm:Screen', 'bdm:Panel', 'bdm:Stimulus', 'bdm:Option', 'bdm:Feedback', 'bdm:ConsentForm']
-          layer: presentation
-          description: Something became perceivable (rendered or played). Typically the response-time anchor for Stimulus/Option. May carry bdm:image_missing (a list of unresolvable media keys) when the presentation rendered with media missing, so the record does not claim the content was shown as authored.
-        - name: 'bdm:clicked'
-          object_types: ['bdm:Option', 'bdm:UIComponent']
-          layer: interaction
-          description: Pointer click (mouse, tap, stylus); the lowest-level click event.
-        - name: 'bdm:released'
-          object_types: ['bdm:Option', 'bdm:UIComponent']
-          layer: interaction
-          description: A pointer button released after bdm:clicked; press duration is derivable from the pair, mirroring bdm:key_pressed/bdm:key_released.
-        - name: 'bdm:drag_and_dropped'
-          object_types: ['bdm:Option', 'bdm:UIComponent']
-          layer: interaction
-          description: A drag-and-drop gesture completed. Carries bdm:drag_source and bdm:drop_target.
-        - name: 'bdm:key_pressed'
-          object_types: ['bdm:UIComponent', 'bdm:Stimulus', 'bdm:Option']
-          layer: interaction
-          description: A single key event. Carries bdm:key and bdm:key_code. On a bdm:Option, the key chose that option; where a button leaves an instruction screen, a key that leaves the screen is a press on that button (e.g., next), as a click on it is.
-        - name: 'bdm:key_released'
-          object_types: ['bdm:UIComponent', 'bdm:Stimulus', 'bdm:Option']
-          layer: interaction
-          description: A key released after bdm:key_pressed. Carries bdm:key and bdm:key_code; press duration is derivable from the paired bdm:key_pressed timestamp.
-        - name: 'bdm:typed'
-          object_types: ['bdm:UIComponent']
-          layer: interaction
-          description: A text input was committed (debounced). Carries bdm:typed_text and bdm:key_sequence.
-        - name: 'bdm:selected'
-          object_types: ['bdm:Option', 'bdm:UIComponent']
-          layer: interaction
-          description: Discrete option selected (radio, checkbox, dropdown).
-        - name: 'bdm:deselected'
-          object_types: ['bdm:Option', 'bdm:UIComponent']
-          layer: interaction
-          description: Discrete option deselected (e.g. checkbox unchecked).
-        - name: 'bdm:adjusted'
-          object_types: ['bdm:UIComponent']
-          layer: interaction
-          description: A continuous-value control was set (slider, spinner, dial). Carries bdm:current_value.
-        - name: 'bdm:got_focus'
-          object_types: ['bdm:UIComponent', 'bdm:Window']
-          layer: interaction
-          description: Focus gained by an input control or by the runtime window/tab.
-        - name: 'bdm:lost_focus'
-          object_types: ['bdm:UIComponent', 'bdm:Window']
-          layer: interaction
-          description: Focus lost. Window-level loss may (by threshold) lead to bdm:paused.
-        - name: 'bdm:consented'
-          object_types: ['bdm:Consent']
-          layer: interaction
-          description: The agent committed to consent. Carries bdm:consent_text_hash and bdm:consent_scope.
-        - name: 'bdm:trial_started'
-          object_types: ['bdm:Trial']
-          layer: system
-          description: A trial began. Carries bdm:trial_index and (when applicable) bdm:block_index / bdm:block_type. bdm:trial_index and bdm:block_index are the numbers trial_index and block_index of the trial family's Response table.
-        - name: 'bdm:trial_ended'
-          object_types: ['bdm:Trial']
-          layer: system
-          description: Trial finalized; a Response (trial) row is created. Carries the canonical response_*, response_time, correct/score, and bdm:response_id. Exactly one per trial.
-        - name: 'bdm:state_changed'
-          object_types: ['bdm:Timer', 'bdm:Scorer', 'bdm:LocaleSwitch']
-          layer: system
-          description: A software-internal state change not tied to a presentation (timer, scorer, locale switch).
-        - name: 'bdm:recording_started'
-          object_types: ['bdm:Recording']
-          layer: recording
-          description: A continuous-data recording opened. Carries bdm:source and bdm:sample_rate.
-        - name: 'bdm:recording_ended'
-          object_types: ['bdm:Recording']
-          layer: recording
-          description: A recording closed and was stored. Carries bdm:recording_url, bdm:recording_sha256, bdm:duration.
-        - name: 'bdm:navigated'
-          object_types: ['bdm:Screen']
-          layer: navigation
-          description: Participant moved between Screens. Carries bdm:from_screen_id and bdm:to_screen_id.
-      object_types:
-        - name: 'bdm:RuntimeInstance'
-          description: One specific runtime execution of an Activity (distinguishes restarts).
-        - name: 'bdm:Screen'
-          description: One screen unit (questionnaire page, instruction screen, trial screen).
-        - name: 'bdm:Panel'
-          description: A within-screen layout grouping (e.g. matrix rows).
-        - name: 'bdm:Stimulus'
-          description: A displayed/audible thing the participant perceives within a trial.
-        - name: 'bdm:Option'
-          description: A response option shown to the participant (radio, checkbox, dropdown entry, button). A control is a bdm:Option when it is one of the choices the trial offers, such as the button that leaves an instruction screen; any other control is a bdm:UIComponent.
-        - name: 'bdm:Trial'
-          description: The participant-administered unit; one Response (trial) row per Trial.
-        - name: 'bdm:UIComponent'
-          description: An interactive UI control (radio, checkbox, slider, text field, button, key listener) that is not one of the choices the trial offers; one that is, is a bdm:Option.
-        - name: 'bdm:Window'
-          description: The runtime window or browser tab (system-wide focus context).
-        - name: 'bdm:Feedback'
-          description: A post-response feedback display (correctness, score, band label, explanation).
-        - name: 'bdm:ConsentForm'
-          description: The consent form presented for review (what was shown).
-        - name: 'bdm:Consent'
-          description: The consent record — the audit entity capturing the agreement (what was committed to).
-        - name: 'bdm:Recording'
-          description: A continuous-data capture record (mouse, keyboard, EEG, …).
-        - name: 'bdm:Timer'
-          description: An internal software timer (trial timeout, idle detector).
-        - name: 'bdm:Scorer'
-          description: A Scorer entity invocation.
-        - name: 'bdm:LocaleSwitch'
-          description: A programmatic locale change.
-      actor_types:
-        - name: 'bdm:Agent'
-          description: A specific agent — usually the human participant; may be an AI/automated participant.
-        - name: 'bdm:Group'
-          description: A collection of agents acting together (xAPI compatibility; rare).
-        - name: 'bdm:Engine'
-          description: The runtime software acting on its own (web viewer, Godot viewer, game engine, CLI runner).
-        - name: 'bdm:Orchestrator'
-          description: The backend service that schedules Activities, mints RuntimeInstances, manages submission.
-        - name: 'bdm:Researcher'
-          description: A researcher acting on the data (post-hoc annotation/correction).
+      attachments:
+        "@context":
+          type:
+            "@id": "https://behaverse.org/schemas/event#type"
 
 enums:
   VerbEnum:
-    description: "The canonical bdm: verb vocabulary."
+    description: "The canonical bdm: verb vocabulary: each verb, the layer it belongs to, and the object types it acts on."
     permissible_values:
       'bdm:initialized':
+        description: "Run record minted; instrument loaded; engine ready. Nothing shown yet. Carries bdm:run_seed and bdm:run_seed_source."
+        annotations:
+          layer: lifecycle
+          object_types:
+            value:
+            - 'bdm:Run'
       'bdm:started':
+        description: "First content actually shown to the participant; starts the experiential clock."
+        annotations:
+          layer: lifecycle
+          object_types:
+            value:
+            - 'bdm:Run'
       'bdm:paused':
+        description: "Run suspended (extended visibility loss, idle threshold, or explicit pause)."
+        annotations:
+          layer: lifecycle
+          object_types:
+            value:
+            - 'bdm:Run'
       'bdm:resumed':
+        description: "Run continued after a pause. Carries bdm:pause_duration."
+        annotations:
+          layer: lifecycle
+          object_types:
+            value:
+            - 'bdm:Run'
       'bdm:completed':
+        description: "All required content done. Distinct from submitted."
+        annotations:
+          layer: lifecycle
+          object_types:
+            value:
+            - 'bdm:Run'
       'bdm:submitted':
+        description: "Data left the engine (POST to Orchestrator acknowledged)."
+        annotations:
+          layer: lifecycle
+          object_types:
+            value:
+            - 'bdm:Run'
       'bdm:abandoned':
+        description: "Run ended without completion. Carries bdm:abandon_reason, and may carry bdm:abandon_description, the specific cause in the program's own words (as abandon_description in the trial family's StudyflowLog table)."
+        annotations:
+          layer: lifecycle
+          object_types:
+            value:
+            - 'bdm:Run'
       'bdm:presented':
+        description: "Something became perceivable (rendered or played). Typically the response-time anchor for Stimulus/Option. May carry bdm:image_missing (a list of unresolvable media keys) when the presentation rendered with media missing, so the record does not claim the content was shown as authored."
+        annotations:
+          layer: presentation
+          object_types:
+            value:
+            - 'bdm:Screen'
+            - 'bdm:Panel'
+            - 'bdm:Stimulus'
+            - 'bdm:Option'
+            - 'bdm:Feedback'
+            - 'bdm:Outcome'
+            - 'bdm:ConsentForm'
       'bdm:clicked':
+        description: "Pointer click (mouse, tap, stylus); the lowest-level click event."
+        annotations:
+          layer: interaction
+          object_types:
+            value:
+            - 'bdm:Option'
+            - 'bdm:UIComponent'
       'bdm:released':
+        description: "A pointer button released after bdm:clicked; press duration is derivable from the pair, mirroring bdm:key_pressed/bdm:key_released."
+        annotations:
+          layer: interaction
+          object_types:
+            value:
+            - 'bdm:Option'
+            - 'bdm:UIComponent'
       'bdm:drag_and_dropped':
+        description: "A drag-and-drop gesture completed. Carries bdm:drag_source and bdm:drop_target."
+        annotations:
+          layer: interaction
+          object_types:
+            value:
+            - 'bdm:Option'
+            - 'bdm:UIComponent'
       'bdm:key_pressed':
+        description: "A single key event. Carries bdm:key_name and bdm:key_code. On a bdm:Option, the key chose that option; where a button leaves an instruction screen, a key that leaves the screen is a press on that button (e.g., next), as a click on it is."
+        annotations:
+          layer: interaction
+          object_types:
+            value:
+            - 'bdm:UIComponent'
+            - 'bdm:Stimulus'
+            - 'bdm:Option'
       'bdm:key_released':
+        description: "A key released after bdm:key_pressed. Carries bdm:key_name and bdm:key_code; press duration is derivable from the paired bdm:key_pressed timestamp."
+        annotations:
+          layer: interaction
+          object_types:
+            value:
+            - 'bdm:UIComponent'
+            - 'bdm:Stimulus'
+            - 'bdm:Option'
       'bdm:typed':
+        description: "A text input was committed (debounced). Carries bdm:typed_text and bdm:key_sequence."
+        annotations:
+          layer: interaction
+          object_types:
+            value:
+            - 'bdm:UIComponent'
       'bdm:selected':
+        description: "Discrete option selected (radio, checkbox, dropdown)."
+        annotations:
+          layer: interaction
+          object_types:
+            value:
+            - 'bdm:Option'
+            - 'bdm:UIComponent'
       'bdm:deselected':
+        description: "Discrete option deselected (e.g. checkbox unchecked)."
+        annotations:
+          layer: interaction
+          object_types:
+            value:
+            - 'bdm:Option'
+            - 'bdm:UIComponent'
       'bdm:adjusted':
+        description: "A continuous-value control was set (slider, spinner, dial). Carries bdm:current_value."
+        annotations:
+          layer: interaction
+          object_types:
+            value:
+            - 'bdm:UIComponent'
       'bdm:got_focus':
+        description: "Focus gained by an input control or by the engine's window or browser tab."
+        annotations:
+          layer: interaction
+          object_types:
+            value:
+            - 'bdm:UIComponent'
+            - 'bdm:Window'
       'bdm:lost_focus':
+        description: "Focus lost. Window-level loss may (by threshold) lead to bdm:paused."
+        annotations:
+          layer: interaction
+          object_types:
+            value:
+            - 'bdm:UIComponent'
+            - 'bdm:Window'
       'bdm:consented':
+        description: "The agent committed to consent. Carries bdm:consent_text_hash and bdm:consent_scope."
+        annotations:
+          layer: interaction
+          object_types:
+            value:
+            - 'bdm:Consent'
+      'bdm:declined':
+        description: "The agent declined to consent."
+        annotations:
+          layer: interaction
+          object_types:
+            value:
+            - 'bdm:Consent'
       'bdm:trial_started':
+        description: "A trial began. Carries bdm:trial_index and (when applicable) bdm:block_index / bdm:block_type. bdm:trial_index and bdm:block_index are the numbers trial_index and block_index of the trial family's Response table."
+        annotations:
+          layer: system
+          object_types:
+            value:
+            - 'bdm:Trial'
       'bdm:trial_ended':
+        description: "Trial finalized; a Response (trial) row is created. Carries the canonical response_*, response_time, correct, and timed_out; its bdm:response_id is in context.extensions, as on every event of the row. Exactly one per trial."
+        annotations:
+          layer: system
+          object_types:
+            value:
+            - 'bdm:Trial'
       'bdm:state_changed':
+        description: "A software-internal state change not tied to a presentation (timer, scorer, locale switch). A bdm:LocaleSwitch carries bdm:previous_language and bdm:language, the languages the run changed from and to."
+        annotations:
+          layer: system
+          object_types:
+            value:
+            - 'bdm:Timer'
+            - 'bdm:Scorer'
+            - 'bdm:LocaleSwitch'
       'bdm:recording_started':
+        description: "A continuous-data recording opened. Carries bdm:source and bdm:sample_rate."
+        annotations:
+          layer: recording
+          object_types:
+            value:
+            - 'bdm:Recording'
       'bdm:recording_ended':
+        description: "A recording closed and was stored. Carries bdm:recording_url, bdm:recording_sha256, bdm:duration."
+        annotations:
+          layer: recording
+          object_types:
+            value:
+            - 'bdm:Recording'
       'bdm:navigated':
+        description: "Participant moved between Screens. Carries bdm:from_screen_id and bdm:to_screen_id."
+        annotations:
+          layer: navigation
+          object_types:
+            value:
+            - 'bdm:Screen'
   ObjectTypeEnum:
     description: "The canonical bdm: object-type vocabulary."
     permissible_values:
-      'bdm:RuntimeInstance':
+      'bdm:Run':
+        description: "One execution of an Activity (distinguishes restarts)."
       'bdm:Screen':
+        description: "One screen unit (questionnaire page, instruction screen, trial screen)."
       'bdm:Panel':
+        description: "A within-screen layout grouping (e.g. matrix rows)."
       'bdm:Stimulus':
+        description: "A displayed/audible thing the participant perceives within a trial."
       'bdm:Option':
+        description: "A response option shown to the participant (radio, checkbox, dropdown entry, button). A control is a bdm:Option when it is one of the choices the trial offers, such as the button that leaves an instruction screen; any other control is a bdm:UIComponent."
       'bdm:Trial':
+        description: "The participant-administered unit; one Response (trial) row per Trial."
       'bdm:UIComponent':
+        description: "An interactive UI control (radio, checkbox, slider, text field, button, key listener) that is not one of the choices the trial offers; one that is, is a bdm:Option."
       'bdm:Window':
+        description: "The engine's window or browser tab (system-wide focus context)."
       'bdm:Feedback':
+        description: "A presentation, seen or heard, that tells the agent how the response was judged (correctness, the expected response, an explanation, a band label)."
+      'bdm:Outcome':
+        description: "The observable consequence of a response, shown to the agent (points won, a state reached, a box found empty)."
       'bdm:ConsentForm':
+        description: "The consent form presented for review (what was shown)."
       'bdm:Consent':
+        description: "The consent record \u2014 the audit entity capturing the agreement (what was committed to)."
       'bdm:Recording':
+        description: "A continuous-data capture record (mouse, keyboard, EEG, \u2026)."
       'bdm:Timer':
+        description: "An internal software timer (trial timeout, idle detector)."
       'bdm:Scorer':
+        description: "A Scorer entity invocation."
       'bdm:LocaleSwitch':
+        description: "A programmatic change of the run's language."
   ActorTypeEnum:
     description: "The canonical bdm: actor-type vocabulary."
     permissible_values:
       'bdm:Agent':
+        description: "A specific agent \u2014 usually the human participant; may be an AI/automated participant."
       'bdm:Group':
+        description: "A collection of agents acting together (xAPI compatibility; rare)."
       'bdm:Engine':
+        description: "The software playing the activity, acting on its own (web viewer, Godot viewer, game engine, CLI runner)."
       'bdm:Orchestrator':
+        description: "The backend service that schedules Activities, mints runs, manages submission."
       'bdm:Researcher':
+        description: "A researcher acting on the data (post-hoc annotation/correction)."
 
 classes:
   EventDocument:
@@ -261,11 +321,19 @@ classes:
     is_a: EventDocument
     description: "A single event/statement — the xAPI-style envelope (actor / verb / object) for one observed occurrence."
     attributes:
+      id:
+        required: true
+        range: string
+        pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+        description: "The event's identifier: a UUID (RFC 9562) in its standard string form, assigned by the program that writes the event. It is assigned once, and does not change when the event is stored, merged, or sent again. A store that receives an older event without one assigns it."
+        annotations:
+          bdm_type:
+            value: string
       actor:
         required: true
         range: Actor
         slot_uri: bdm:actor
-        description: 'Who or what performed/experienced the event — `{objectType, id, name?}`, where objectType is one of the actor types below. (Renamed from `agent`; an Agent is one type of actor — BDM deviation D5.)'
+        description: 'Who or what performed/experienced the event — `{type, id, name?}`, where `type` is one of the actor types below. (Renamed from `agent`; an Agent is one type of actor — BDM deviation D5.) The actor of an action an agent performs in another agent''s place is the performing agent, by its `agent_id`, as `executed_by` names it.'
         annotations:
           bdm_type:
             value: object
@@ -281,7 +349,7 @@ classes:
         required: true
         range: EventObject
         slot_uri: bdm:object
-        description: 'What the action was performed on — `{objectType, id, name?}`, where objectType is one of the object types below.'
+        description: 'What the action was performed on — `{type, subtype?, id, extensions?}`, where `type` is one of the object types below.'
         annotations:
           bdm_type:
             value: object
@@ -295,14 +363,14 @@ classes:
       result:
         range: Result
         slot_uri: bdm:result
-        description: The outcome of the event (e.g. accuracy, response_time, score). Domain-specific payload lives under `result.extensions` keyed by `bdm:*` extension keys.
+        description: What the event's action produced or carries (e.g., `bdm:response_time`, `bdm:correct`), under `result.extensions`, keyed by `bdm:` keys and `custom:` keys.
         annotations:
           bdm_type:
             value: object
       context:
         range: Context
         slot_uri: bdm:context
-        description: Contextual information (study, studyflow, and the session→activity→runtime→block→trial scoping hierarchy) under `context.extensions`, keyed by `bdm:*` extension keys.
+        description: Contextual information (e.g., the study, the session→activity→run→block→trial scoping hierarchy, and the row) under `context.extensions`, keyed by `bdm:` keys and `custom:` keys.
         annotations:
           bdm_type:
             value: object
@@ -330,6 +398,13 @@ classes:
         annotations:
           bdm_type:
             value: object
+      cause:
+        range: string
+        pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+        description: "The `id` of the earlier event of the same run that caused this one (e.g., on the `bdm:presented` of a hint, the idle timer's `bdm:state_changed` or the `bdm:clicked` on the hint button). Optional, and absent on most events."
+        annotations:
+          bdm_type:
+            value: string
       attachments:
         multivalued: true
         range: Attachment
@@ -356,7 +431,7 @@ classes:
   Actor:
     description: "Who or what performed/experienced the event."
     attributes:
-      objectType:
+      type:
         required: true
         range: ActorTypeEnum
         description: "The actor type (one of the bdm: actor types)."
@@ -371,35 +446,492 @@ classes:
   EventObject:
     description: "What the action was performed on."
     attributes:
-      objectType:
+      type:
         required: true
         range: ObjectTypeEnum
         description: "The object type (one of the bdm: object types)."
+      subtype:
+        range: string
+        description: "The kind of thing within its type. On the presentation of an instruction screen, a game-rules panel, a hint, or one of their messages, it is the `Response` row's `stimulus_type`, as the column writes it (`message`, `game_rules`, `hint`)."
       id:
         required: true
         range: string
         description: Stable identifier for the object.
-      name:
-        range: string
-        description: Human-readable display name.
+      extensions:
+        range: ObjectExtensions
+        description: "What describes the object, keyed by `bdm:` keys and `custom:` keys. The object's name for people is `bdm:name`."
 
   Result:
     description: "The outcome of an event; domain payload under `extensions`."
     attributes:
       extensions:
-        range: Extensions
-        description: Domain-specific payload keyed by `bdm:*` extension keys.
+        range: ResultExtensions
+        description: Domain-specific payload keyed by `bdm:` keys and `custom:` keys.
 
   Context:
     description: "Contextual information for an event; scoping payload under `extensions`."
     attributes:
       extensions:
-        range: Extensions
-        description: Contextual payload keyed by `bdm:*` extension keys.
+        range: ContextExtensions
+        description: Contextual payload keyed by `bdm:` keys and `custom:` keys.
 
-  Extensions:
-    class_uri: linkml:Any
-    description: "An open map of `bdm:*` extension keys to arbitrary values."
+  ContextExtensions:
+    description: "The keys that place an event: the study, the session, the activity, the run, the block, the trial, and the row. Each `bdm:` key is declared below with its type. A key BDM does not define is written `custom:<name>`, the name in lowercase letters, digits, and underscores, beginning with a letter, and described in the dataset card's codebook; any other key is refused."
+    annotations:
+      custom_keys_prefixed: true
+    attributes:
+      study_id:
+        alias: "bdm:study_id"
+        slot_uri: bdm:study_id
+        range: string
+        description: "The study, as `study_id` in the trial tables. On every event of a study's run."
+        annotations:
+          events: "every event of a study's run"
+      session_uuid:
+        alias: "bdm:session_uuid"
+        slot_uri: bdm:session_uuid
+        range: string
+        description: "The session, as `session_uuid` in the trial tables. On every event."
+        annotations:
+          events: "every event"
+      activity_index:
+        alias: "bdm:activity_index"
+        slot_uri: bdm:activity_index
+        range: integer
+        minimum_value: 1
+        description: "The activity's place in its session, as `activity_index`. On every event of an activity."
+        annotations:
+          events: "every event of an activity"
+      run_id:
+        alias: "bdm:run_id"
+        slot_uri: bdm:run_id
+        any_of:
+        - range: string
+        - range: integer
+        description: "The run, as `run_id` in the trial tables. On every event of a run."
+        annotations:
+          events: "every event of a run"
+      block_index:
+        alias: "bdm:block_index"
+        slot_uri: bdm:block_index
+        range: integer
+        description: "The block's number, as `block_index` in the trial family. On `bdm:trial_started`, and the events of a block's recordings."
+        annotations:
+          events: "`bdm:trial_started`, and the events of a block's recordings"
+      block_type:
+        alias: "bdm:block_type"
+        slot_uri: bdm:block_type
+        range: string
+        description: "The block's type, as `block_type`. On `bdm:trial_started`."
+        annotations:
+          events: "`bdm:trial_started`"
+          range_description: "a `BlockTypeEnum` value of the trial family"
+      trial_index:
+        alias: "bdm:trial_index"
+        slot_uri: bdm:trial_index
+        any_of:
+        - range: string
+        - range: integer
+        description: "The trial's number, as `trial_index` in the trial family. On `bdm:trial_started`, and the other events of the trial."
+        annotations:
+          events: "`bdm:trial_started`, and the other events of the trial"
+      response_id:
+        alias: "bdm:response_id"
+        slot_uri: bdm:response_id
+        any_of:
+        - range: string
+        - range: integer
+        description: "The row, as `response_id`; rows numbered as they begin. On every event that belongs to a `Response` row; an event part of no row's presentation or response carries the row of the task's open trial, otherwise the most recently begun row."
+        annotations:
+          events: "every event that belongs to a `Response` row; an event part of no row's presentation or response carries the row of the task's open trial, otherwise the most recently begun row"
+      t:
+        alias: "bdm:t"
+        slot_uri: bdm:t
+        range: float
+        minimum_value: 0
+        description: "The event's time on the declared monotonic clock, as the vocabulary's `t`, beside the wall-clock `timestamp`. On any event."
+        annotations:
+          events: "any event"
+          range_description: "seconds"
+      timebin_index:
+        alias: "bdm:timebin_index"
+        slot_uri: bdm:timebin_index
+        range: integer
+        minimum_value: 1
+        description: "The bin of time, as `timebin_index`. On the events of a time bin."
+        annotations:
+          events: "the events of a time bin"
+
+  ResultExtensions:
+    description: "The keys of what the event's action produced or carries. Each `bdm:` key is declared below with its type. A key BDM does not define is written `custom:<name>`, the name in lowercase letters, digits, and underscores, beginning with a letter, and described in the dataset card's codebook; any other key is refused."
+    annotations:
+      custom_keys_prefixed: true
+    attributes:
+      abandon_reason:
+        alias: "bdm:abandon_reason"
+        slot_uri: bdm:abandon_reason
+        range: string
+        description: "Why the run ended without completion, as `abandon_reason`. On `bdm:abandoned`."
+        annotations:
+          events: "`bdm:abandoned`"
+          range_description: "open list as `abandon_reason`"
+      abandon_description:
+        alias: "bdm:abandon_description"
+        slot_uri: bdm:abandon_description
+        range: string
+        description: "The specific cause, in the program's own words, as `abandon_description`. On `bdm:abandoned`."
+        annotations:
+          events: "`bdm:abandoned`"
+      abandon_at_trial:
+        alias: "bdm:abandon_at_trial"
+        slot_uri: bdm:abandon_at_trial
+        any_of:
+        - range: string
+        - range: integer
+        description: "The `trial_index` of the trial during which the run was abandoned. On `bdm:abandoned`."
+        annotations:
+          events: "`bdm:abandoned`"
+      run_seed:
+        alias: "bdm:run_seed"
+        slot_uri: bdm:run_seed
+        any_of:
+        - range: integer
+        - range: string
+        description: "The seed the run started from, as `run_seed`. On `bdm:initialized`."
+        annotations:
+          events: "`bdm:initialized`"
+      run_seed_source:
+        alias: "bdm:run_seed_source"
+        slot_uri: bdm:run_seed_source
+        range: string
+        description: "Where the seed came from, as `run_seed_source`. On `bdm:initialized`."
+        annotations:
+          events: "`bdm:initialized`"
+          range_description: "a `RunSeedSourceEnum` value of the trial family"
+      pause_duration:
+        alias: "bdm:pause_duration"
+        slot_uri: bdm:pause_duration
+        range: float
+        description: "How long the run was paused. On `bdm:resumed`."
+        annotations:
+          events: "`bdm:resumed`"
+          range_description: "seconds"
+      image_missing:
+        alias: "bdm:image_missing"
+        slot_uri: bdm:image_missing
+        multivalued: true
+        range: string
+        description: "The media keys that could not be resolved when the presentation rendered. On `bdm:presented`."
+        annotations:
+          events: "`bdm:presented`"
+      drag_source:
+        alias: "bdm:drag_source"
+        slot_uri: bdm:drag_source
+        range: string
+        description: "Where the drag began. On `bdm:drag_and_dropped`."
+        annotations:
+          events: "`bdm:drag_and_dropped`"
+      drop_target:
+        alias: "bdm:drop_target"
+        slot_uri: bdm:drop_target
+        range: string
+        description: "Where the drop ended. On `bdm:drag_and_dropped`."
+        annotations:
+          events: "`bdm:drag_and_dropped`"
+      key_name:
+        alias: "bdm:key_name"
+        slot_uri: bdm:key_name
+        range: string
+        description: "The key, by its position as the W3C UI Events code values name it (`KeyJ`, `Space`), as `Input.key_name`. On `bdm:key_pressed` and `bdm:key_released`."
+        annotations:
+          events: "`bdm:key_pressed` and `bdm:key_released`"
+      key_code:
+        alias: "bdm:key_code"
+        slot_uri: bdm:key_code
+        range: integer
+        description: "The platform's number for the key; in the events only. On `bdm:key_pressed` and `bdm:key_released`."
+        annotations:
+          events: "`bdm:key_pressed` and `bdm:key_released`"
+      typed_text:
+        alias: "bdm:typed_text"
+        slot_uri: bdm:typed_text
+        range: string
+        description: "The text committed. On `bdm:typed`."
+        annotations:
+          events: "`bdm:typed`"
+      key_sequence:
+        alias: "bdm:key_sequence"
+        slot_uri: bdm:key_sequence
+        multivalued: true
+        range: string
+        description: "The keys typed, in order. On `bdm:typed`."
+        annotations:
+          events: "`bdm:typed`"
+      current_value:
+        alias: "bdm:current_value"
+        slot_uri: bdm:current_value
+        range: float
+        description: "The value the control was set to. On `bdm:adjusted`."
+        annotations:
+          events: "`bdm:adjusted`"
+      previous_value:
+        alias: "bdm:previous_value"
+        slot_uri: bdm:previous_value
+        range: float
+        description: "The control's value before. On `bdm:adjusted`."
+        annotations:
+          events: "`bdm:adjusted`"
+      consent_text_hash:
+        alias: "bdm:consent_text_hash"
+        slot_uri: bdm:consent_text_hash
+        range: string
+        description: "The hash of the consent text agreed to. On `bdm:consented`."
+        annotations:
+          events: "`bdm:consented`"
+      consent_scope:
+        alias: "bdm:consent_scope"
+        slot_uri: bdm:consent_scope
+        range: string
+        description: "What the consent covers. On `bdm:consented`."
+        annotations:
+          events: "`bdm:consented`"
+      response_option_index:
+        alias: "bdm:response_option_index"
+        slot_uri: bdm:response_option_index
+        range: integer
+        description: "As `response_option_index`. On `bdm:trial_ended`."
+        annotations:
+          events: "`bdm:trial_ended`"
+      response_numeric:
+        alias: "bdm:response_numeric"
+        slot_uri: bdm:response_numeric
+        range: float
+        description: "As `response_numeric`. On `bdm:trial_ended`."
+        annotations:
+          events: "`bdm:trial_ended`"
+      response_description:
+        alias: "bdm:response_description"
+        slot_uri: bdm:response_description
+        range: string
+        description: "As `response_description`. On `bdm:trial_ended`."
+        annotations:
+          events: "`bdm:trial_ended`"
+      response_time:
+        alias: "bdm:response_time"
+        slot_uri: bdm:response_time
+        range: float
+        description: "As `response_time`. On `bdm:trial_ended`."
+        annotations:
+          events: "`bdm:trial_ended`"
+          range_description: "seconds"
+      correct:
+        alias: "bdm:correct"
+        slot_uri: bdm:correct
+        range: boolean
+        description: "As `correct`. On `bdm:trial_ended`."
+        annotations:
+          events: "`bdm:trial_ended`"
+      timed_out:
+        alias: "bdm:timed_out"
+        slot_uri: bdm:timed_out
+        range: boolean
+        description: "As `timed_out`. On `bdm:trial_ended`."
+        annotations:
+          events: "`bdm:trial_ended`"
+      state:
+        alias: "bdm:state"
+        slot_uri: bdm:state
+        range: string
+        description: "The state a timer or scorer entered (`expired`). On `bdm:state_changed`."
+        annotations:
+          events: "`bdm:state_changed`"
+      focus_loss_reason:
+        alias: "bdm:focus_loss_reason"
+        slot_uri: bdm:focus_loss_reason
+        range: string
+        description: "Why focus was lost (`tab_switch`). On `bdm:lost_focus`."
+        annotations:
+          events: "`bdm:lost_focus`"
+      source:
+        alias: "bdm:source"
+        slot_uri: bdm:source
+        range: string
+        description: "The device or stream recorded. On `bdm:recording_started`."
+        annotations:
+          events: "`bdm:recording_started`"
+      sample_rate:
+        alias: "bdm:sample_rate"
+        slot_uri: bdm:sample_rate
+        range: float
+        description: "The recording's sampling rate. On `bdm:recording_started`."
+        annotations:
+          events: "`bdm:recording_started`"
+          range_description: "hertz"
+      recording_modality:
+        alias: "bdm:recording_modality"
+        slot_uri: bdm:recording_modality
+        range: string
+        description: "What is recorded (`mouse`, `keyboard`, `eeg`). On `bdm:recording_started`."
+        annotations:
+          events: "`bdm:recording_started`"
+      recording_scope:
+        alias: "bdm:recording_scope"
+        slot_uri: bdm:recording_scope
+        range: string
+        description: "What the recording spans (e.g., `run`). On `bdm:recording_started`."
+        annotations:
+          events: "`bdm:recording_started`"
+      recording_url:
+        alias: "bdm:recording_url"
+        slot_uri: bdm:recording_url
+        range: string
+        description: "Where the recording is stored. On `bdm:recording_ended`."
+        annotations:
+          events: "`bdm:recording_ended`"
+      recording_sha256:
+        alias: "bdm:recording_sha256"
+        slot_uri: bdm:recording_sha256
+        range: string
+        pattern: "^[a-f0-9]{64}$"
+        description: "The SHA-256 hash of the stored recording. On `bdm:recording_ended`."
+        annotations:
+          events: "`bdm:recording_ended`"
+          range_description: "64 lowercase hex digits"
+      duration:
+        alias: "bdm:duration"
+        slot_uri: bdm:duration
+        range: float
+        description: "How long the recording lasted. On `bdm:recording_ended`."
+        annotations:
+          events: "`bdm:recording_ended`"
+          range_description: "seconds"
+      from_screen_id:
+        alias: "bdm:from_screen_id"
+        slot_uri: bdm:from_screen_id
+        range: string
+        description: "The screen left. On `bdm:navigated`."
+        annotations:
+          events: "`bdm:navigated`"
+      to_screen_id:
+        alias: "bdm:to_screen_id"
+        slot_uri: bdm:to_screen_id
+        range: string
+        description: "The screen reached. On `bdm:navigated`."
+        annotations:
+          events: "`bdm:navigated`"
+      language:
+        alias: "bdm:language"
+        slot_uri: bdm:language
+        range: string
+        pattern: "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$"
+        description: "The language the run changed to. On the `bdm:state_changed` of a `bdm:LocaleSwitch`."
+        annotations:
+          events: "the `bdm:state_changed` of a `bdm:LocaleSwitch`"
+          range_description: "a BCP 47 tag"
+      previous_language:
+        alias: "bdm:previous_language"
+        slot_uri: bdm:previous_language
+        range: string
+        pattern: "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$"
+        description: "The language the run changed from. On the `bdm:state_changed` of a `bdm:LocaleSwitch`."
+        annotations:
+          events: "the `bdm:state_changed` of a `bdm:LocaleSwitch`"
+          range_description: "a BCP 47 tag"
+
+  ObjectExtensions:
+    description: "The keys of what describes the event's object. Each `bdm:` key is declared below with its type. A key BDM does not define is written `custom:<name>`, the name in lowercase letters, digits, and underscores, beginning with a letter, and described in the dataset card's codebook; any other key is refused."
+    annotations:
+      custom_keys_prefixed: true
+    attributes:
+      name:
+        alias: "bdm:name"
+        slot_uri: bdm:name
+        range: string
+        description: "The object's name for people. On any event."
+        annotations:
+          events: "any event"
+      description:
+        alias: "bdm:description"
+        slot_uri: bdm:description
+        range: string
+        description: "The text as displayed, with any value filled in, as `Stimulus.description`. On the `bdm:presented` of a message."
+        annotations:
+          events: "the `bdm:presented` of a message"
+      description_en:
+        alias: "bdm:description_en"
+        slot_uri: bdm:description_en
+        range: string
+        description: "The English text with the same values. On the `bdm:presented` of a message whose text is not English."
+        annotations:
+          events: "the `bdm:presented` of a message whose text is not English"
+      language:
+        alias: "bdm:language"
+        slot_uri: bdm:language
+        range: string
+        pattern: "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$"
+        description: "The language of the text displayed, as `Stimulus.language`. On the `bdm:presented` of a message."
+        annotations:
+          events: "the `bdm:presented` of a message"
+          range_description: "a BCP 47 tag"
+      role:
+        alias: "bdm:role"
+        slot_uri: bdm:role
+        multivalued: true
+        range: string
+        description: "The message's role or roles, as `Stimulus.role`. On the `bdm:presented` of a message."
+        annotations:
+          events: "the `bdm:presented` of a message"
+          range_description: "`StimulusRoleEnum` values of the trial family"
+      version:
+        alias: "bdm:version"
+        slot_uri: bdm:version
+        any_of:
+        - range: integer
+        - range: string
+        description: "The version of the text displayed, as `Stimulus.object_version`. On the `bdm:presented` of a message."
+        annotations:
+          events: "the `bdm:presented` of a message"
+      index_in_trial:
+        alias: "bdm:index_in_trial"
+        slot_uri: bdm:index_in_trial
+        range: integer
+        description: "The message's place in its trial, shared by messages shown at the same moment, as `Stimulus.index_in_trial`. On the `bdm:presented` of a message."
+        annotations:
+          events: "the `bdm:presented` of a message"
+      modality:
+        alias: "bdm:modality"
+        slot_uri: bdm:modality
+        range: string
+        description: "Whether what was presented was seen or heard. On `bdm:presented`."
+        annotations:
+          events: "`bdm:presented`"
+          range_description: "open list `visual`, `auditory`"
+      volume_db:
+        alias: "bdm:volume_db"
+        slot_uri: bdm:volume_db
+        range: float
+        description: "The gain the program applied to a sound, 0 being the level of the sound file. On the `bdm:presented` of a sound."
+        annotations:
+          events: "the `bdm:presented` of a sound"
+          range_description: "decibels"
+      feedback_description:
+        alias: "bdm:feedback_description"
+        slot_uri: bdm:feedback_description
+        multivalued: true
+        range: string
+        description: "The kinds of feedback presented, as `feedback_description`. On the `bdm:presented` of a `bdm:Feedback`."
+        annotations:
+          events: "the `bdm:presented` of a `bdm:Feedback`"
+          range_description: "`FeedbackTypeEnum` values of the trial family"
+      option_id:
+        alias: "bdm:option_id"
+        slot_uri: bdm:option_id
+        any_of:
+        - range: string
+        - range: integer
+        description: "The options (set or generator) the option belongs to, as `Response.option_id`. On the events of an option."
+        annotations:
+          events: "the events of an option"
 
   Authority:
     class_uri: linkml:Any

@@ -36,10 +36,15 @@ _NUMERIC_RANGES = {"integer", "float", "double", "decimal"}
 # schema-level annotation `custom_columns: true`. No family defines a column that matches it.
 CUSTOM_COLUMN_PATTERN = "^custom_[a-z][a-z0-9_]*$"
 
+# The name a program gives a key of its own in a map of `bdm:` keys (the event family's
+# `extensions`), in a family that opts in with the schema-level annotation
+# `custom_keys_prefixed: true`. BDM's own keys take the prefix `bdm:`.
+CUSTOM_KEY_PATTERN = "^custom:[a-z][a-z0-9_]*$"
+
 
 def _title_case(name: str) -> str:
     """`pretty_name` -> `Pretty Name` (mirrors legacy auto-titling)."""
-    return name.replace("_", " ").title()
+    return name.split(":")[-1].replace("_", " ").title()
 
 
 def _to_published_curie(curie_or_uri: str) -> str:
@@ -116,6 +121,19 @@ def postprocess_schema(schema: Dict[str, Any], sv: SchemaView) -> Dict[str, Any]
                 d["patternProperties"] = {CUSTOM_COLUMN_PATTERN: {}}
         schema["additionalProperties"] = False
         schema["patternProperties"] = {CUSTOM_COLUMN_PATTERN: {}}
+
+    # (m) Prefixed custom keys: a family annotated `custom_keys_prefixed: true` lets a program
+    # add keys of its own, named by CUSTOM_KEY_PATTERN, to each class that carries the same
+    # annotation (the event family's three maps of `bdm:` keys). The class stays closed, so a
+    # `bdm:` key it does not declare, and a key with neither prefix, are refused.
+    if isinstance(defs, dict) and _schema_annotation_json(sv, "custom_keys_prefixed") is True:
+        for cname, cdef in sv.all_classes().items():
+            ann = cdef.annotations or {}
+            a = ann.get("custom_keys_prefixed") if hasattr(ann, "get") else getattr(ann, "custom_keys_prefixed", None)
+            d = defs.get(str(cname))
+            if a is not None and a.value in (True, "true") and isinstance(d, dict):
+                d["patternProperties"] = {CUSTOM_KEY_PATTERN: {}}
+                d["additionalProperties"] = False
 
     # (l) The instrument family's shapes that LinkML does not emit (see _instrument_shapes).
     if str(sv.schema.name) == "instrument" and isinstance(defs, dict):
@@ -326,11 +344,16 @@ def postprocess_context(context_doc: Dict[str, Any], sv: SchemaView) -> Dict[str
             elif isinstance(val, dict) and "@id" in val and isinstance(val["@id"], str):
                 val["@id"] = _to_published_curie(val["@id"])
 
-    # Build a name->slot lookup once (induced slots of every class, plus all slots).
-    slots_by_name = {s.name: s for s in sv.all_slots().values()}
+    # Build a name->slot lookup once (induced slots of every class, plus all slots). A slot
+    # written under an alias (the event family's `bdm:` keys) does not own its bare name: the
+    # key `bdm:description` must not give the attachment's `description` its meaning.
+    def _owns_name(s):
+        return not s.alias or s.alias == s.name
+    slots_by_name = {s.name: s for s in sv.all_slots().values() if _owns_name(s)}
     for cls in sv.all_classes().values():
         for s in sv.class_induced_slots(cls.name):
-            slots_by_name.setdefault(s.name, s)
+            if _owns_name(s):
+                slots_by_name.setdefault(s.name, s)
 
     for term, val in list(ctx.items()):
         if not isinstance(val, dict):

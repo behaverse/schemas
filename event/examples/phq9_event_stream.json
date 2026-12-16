@@ -2,150 +2,169 @@
   "batch_id": "phq9_trial_1",
   "events": [
     {
+      "id": "feefffea-a638-57aa-9ad7-7590babdb188",
       "timestamp": "2026-06-05T14:30:00.000Z",
       "actor": {
-        "objectType": "bdm:Engine",
+        "type": "bdm:Engine",
         "id": "behaverse-web-viewer@v26.0603"
       },
       "verb": "bdm:trial_started",
       "object": {
-        "objectType": "bdm:Trial",
+        "type": "bdm:Trial",
         "id": "trial_phq9_item_1"
       },
       "context": {
         "extensions": {
           "bdm:trial_index": "1",
           "bdm:block_index": 0,
-          "bdm:session_id": "session_abc123",
-          "bdm:activity_index": 0,
-          "bdm:runtime_id": "rt_550e8400-e29b"
+          "bdm:session_uuid": "cae87804-f7b4-5254-9925-754ab492ecce",
+          "bdm:activity_index": 1,
+          "bdm:run_id": "rt_550e8400-e29b",
+          "bdm:response_id": "R_phq9_1"
         }
       }
     },
     {
+      "id": "6be8a777-a95c-58d8-8838-b33f5452a80f",
       "timestamp": "2026-06-05T14:30:00.120Z",
       "actor": {
-        "objectType": "bdm:Engine",
+        "type": "bdm:Engine",
         "id": "behaverse-web-viewer@v26.0603"
       },
       "verb": "bdm:presented",
       "object": {
-        "objectType": "bdm:Screen",
+        "type": "bdm:Screen",
         "id": "screen_phq9_item_1"
       },
       "context": {
         "extensions": {
-          "bdm:session_id": "session_abc123",
-          "bdm:runtime_id": "rt_550e8400-e29b"
+          "bdm:session_uuid": "cae87804-f7b4-5254-9925-754ab492ecce",
+          "bdm:run_id": "rt_550e8400-e29b",
+          "bdm:response_id": "R_phq9_1"
         }
       }
     },
     {
+      "id": "402c1d46-8ac7-5be6-912f-2b22b33fb3e5",
       "timestamp": "2026-06-05T14:30:00.250Z",
       "actor": {
-        "objectType": "bdm:Engine",
+        "type": "bdm:Engine",
         "id": "behaverse-web-viewer@v26.0603"
       },
       "verb": "bdm:presented",
       "object": {
-        "objectType": "bdm:Stimulus",
+        "type": "bdm:Stimulus",
         "id": "pr_phq9_1",
-        "name": "Little interest or pleasure in doing things"
+        "extensions": {
+          "bdm:name": "Little interest or pleasure in doing things"
+        }
       },
       "context": {
         "extensions": {
-          "bdm:session_id": "session_abc123",
-          "bdm:trial_index": "1"
+          "bdm:session_uuid": "cae87804-f7b4-5254-9925-754ab492ecce",
+          "bdm:trial_index": "1",
+          "bdm:response_id": "R_phq9_1"
         }
       }
     },
     {
+      "id": "3ce71673-61a7-5111-ab6a-87636d70f3d5",
       "timestamp": "2026-06-05T14:30:00.310Z",
       "actor": {
-        "objectType": "bdm:Engine",
+        "type": "bdm:Engine",
         "id": "behaverse-web-viewer@v26.0603"
       },
       "verb": "bdm:presented",
       "object": {
-        "objectType": "bdm:Option",
+        "type": "bdm:Option",
         "id": "opt_phq9_freq_group"
       },
       "context": {
         "extensions": {
-          "bdm:session_id": "session_abc123",
-          "bdm:trial_index": "1"
+          "bdm:session_uuid": "cae87804-f7b4-5254-9925-754ab492ecce",
+          "bdm:trial_index": "1",
+          "bdm:response_id": "R_phq9_1"
         }
       }
     },
     {
+      "id": "fe937d79-213f-5835-95aa-6f830742786a",
       "timestamp": "2026-06-05T14:30:02.840Z",
       "actor": {
-        "objectType": "bdm:Agent",
+        "type": "bdm:Agent",
         "id": "agent_001"
       },
       "verb": "bdm:clicked",
       "object": {
-        "objectType": "bdm:UIComponent",
+        "type": "bdm:UIComponent",
         "id": "radio_1"
       },
       "context": {
         "extensions": {
-          "bdm:session_id": "session_abc123",
-          "bdm:trial_index": "1"
+          "bdm:session_uuid": "cae87804-f7b4-5254-9925-754ab492ecce",
+          "bdm:trial_index": "1",
+          "bdm:response_id": "R_phq9_1"
         }
       }
     },
     {
+      "id": "dd748204-358d-5595-9779-a20f35a9083f",
       "timestamp": "2026-06-05T14:30:02.845Z",
       "actor": {
-        "objectType": "bdm:Agent",
+        "type": "bdm:Agent",
         "id": "agent_001"
       },
       "verb": "bdm:selected",
       "object": {
-        "objectType": "bdm:Option",
+        "type": "bdm:Option",
         "id": "opt_phq9_freq_4",
-        "name": "Nearly every day"
+        "extensions": {
+          "bdm:name": "Nearly every day",
+          "bdm:option_id": "phq9_frequency"
+        }
       },
       "context": {
         "extensions": {
-          "bdm:session_id": "session_abc123",
-          "bdm:trial_index": "1"
+          "bdm:session_uuid": "cae87804-f7b4-5254-9925-754ab492ecce",
+          "bdm:trial_index": "1",
+          "bdm:response_id": "R_phq9_1"
         }
       }
     },
     {
+      "id": "e6629d8f-f95a-5cd9-89a9-a7ab0d918cf4",
       "timestamp": "2026-06-05T14:30:03.210Z",
       "actor": {
-        "objectType": "bdm:Agent",
+        "type": "bdm:Agent",
         "id": "agent_001"
       },
       "verb": "bdm:clicked",
       "object": {
-        "objectType": "bdm:UIComponent",
+        "type": "bdm:UIComponent",
         "id": "next_button"
       },
       "context": {
         "extensions": {
-          "bdm:session_id": "session_abc123",
-          "bdm:trial_index": "1"
+          "bdm:session_uuid": "cae87804-f7b4-5254-9925-754ab492ecce",
+          "bdm:trial_index": "1",
+          "bdm:response_id": "R_phq9_1"
         }
       }
     },
     {
+      "id": "acf10e8d-454b-5d58-b424-3bb17d16799e",
       "timestamp": "2026-06-05T14:30:03.215Z",
       "actor": {
-        "objectType": "bdm:Engine",
+        "type": "bdm:Engine",
         "id": "behaverse-web-viewer@v26.0603"
       },
       "verb": "bdm:trial_ended",
       "object": {
-        "objectType": "bdm:Trial",
+        "type": "bdm:Trial",
         "id": "trial_phq9_item_1"
       },
       "result": {
         "extensions": {
-          "bdm:response_id": "R_phq9_1",
           "bdm:response_description": "Nearly every day",
           "bdm:response_numeric": 3,
           "bdm:response_option_index": 3,
@@ -154,27 +173,31 @@
       },
       "context": {
         "extensions": {
-          "bdm:session_id": "session_abc123",
-          "bdm:trial_index": "1"
+          "bdm:session_uuid": "cae87804-f7b4-5254-9925-754ab492ecce",
+          "bdm:trial_index": "1",
+          "bdm:response_id": "R_phq9_1"
         }
       }
     },
     {
+      "id": "c52648cb-4493-500a-ad86-55204ce59aee",
       "timestamp": "2026-06-05T14:30:03.300Z",
       "actor": {
-        "objectType": "bdm:Agent",
+        "type": "bdm:Agent",
         "id": "agent_001"
       },
       "verb": "bdm:navigated",
       "object": {
-        "objectType": "bdm:Screen",
+        "type": "bdm:Screen",
         "id": "screen_phq9_item_2",
-        "name": "PHQ-9 Item 2"
+        "extensions": {
+          "bdm:name": "PHQ-9 Item 2"
+        }
       },
       "context": {
         "extensions": {
-          "bdm:session_id": "session_abc123",
-          "bdm:runtime_id": "rt_550e8400-e29b"
+          "bdm:session_uuid": "cae87804-f7b4-5254-9925-754ab492ecce",
+          "bdm:run_id": "rt_550e8400-e29b"
         }
       }
     }
