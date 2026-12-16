@@ -3370,7 +3370,7 @@
           "name": "stimulus_id",
           "type": "list[id]",
           "requirement": "optional",
-          "description": "The stimuli presented in this stage, one entry for each stimulus.",
+          "description": "The names of the stimuli presented in this stage, one entry for each stimulus.",
           "range": "The name of the stimulus presented, as in the `Response` table; not the key of a row of the `Stimulus` table"
         },
         {

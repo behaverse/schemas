@@ -6,9 +6,8 @@ All notable changes to the trial schema are documented here. CalVer `vYY.MMDD`.
 
 ### Breaking
 
-A dataset valid against `26.1216` can be refused: columns are renamed or removed, six
-columns that can hold several values become lists, and `Response.language` takes a
-pattern.
+A dataset valid against `26.1216` can be refused: columns are renamed or removed, nine
+columns become lists, and `Response.language` takes a pattern.
 
 - **`runtime_id` is renamed `run_id`** in every table, the name the events give the
   identifier of a run.
@@ -19,14 +18,14 @@ pattern.
   `timeline_id` and `timeline_repetition` are removed from `StudyflowLog` and
   `Response`. In a dataset that fills `timeline_id`, the old `timeline_id` becomes
   `instrument_id`, and the old `instrument_id` becomes the task family, the
-  `task_family` of the instrument's file. The texts that spoke of timelines speak of the
-  instrument.
+  `task_family` of the instrument's file. A dataset that fills only the task family must
+  be rebuilt from its source. The texts that spoke of timelines speak of the instrument.
 - **The `Instrument` table is removed.** What it held is in the instrument's file.
 - **`response_mapping` is no longer one of the roles**, as `26.1216` announced: a
   stimulus that says which input gives which response takes `response`. The list of
   roles is not exhaustive, so a file that still writes `response_mapping` is not
   refused, and the value is read as a custom label.
-- **Six columns that can hold several values are lists:** `stimulus_id` and
+- **Six columns that already joined several values with `;` are lists:** `stimulus_id` and
   `feedback_description` in `Response` and `Subtrial`, `Response.stimulus_role`, and
   `Stimulus.role`. In a CSV file the entries are separated by `;`; in JSON a single
   value is written as a list of one.

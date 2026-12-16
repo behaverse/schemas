@@ -2381,7 +2381,7 @@
           "title": "Score"
         },
         "stimulus_id": {
-          "description": "The stimuli presented in this stage, one entry for each stimulus.",
+          "description": "The names of the stimuli presented in this stage, one entry for each stimulus.",
           "items": {
             "anyOf": [
               {

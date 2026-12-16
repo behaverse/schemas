@@ -3131,7 +3131,7 @@ classes:
         any_of:
         - range: string
         - range: integer
-        description: "The stimuli presented in this stage, one entry for each stimulus."
+        description: "The names of the stimuli presented in this stage, one entry for each stimulus."
         annotations:
           categories:
             value:
