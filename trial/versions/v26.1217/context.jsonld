@@ -1,0 +1,759 @@
+{
+  "@context": {
+    "xsd": "http://www.w3.org/2001/XMLSchema#",
+    "linkml": "https://w3id.org/linkml/",
+    "skos": "http://www.w3.org/2004/02/skos/core#",
+    "trial": "https://behaverse.org/schemas/trial#",
+    "@vocab": "https://behaverse.org/schemas/trial#",
+    "duration": {
+      "@type": "xsd:float",
+      "@id": "duration"
+    },
+    "input_id": {
+      "@id": "input_id"
+    },
+    "is_object_enabled": {
+      "@type": "xsd:boolean",
+      "@id": "is_object_enabled"
+    },
+    "key_name": {
+      "@id": "key_name"
+    },
+    "object_name": {
+      "@id": "object_name"
+    },
+    "object_state": {
+      "@id": "object_state"
+    },
+    "object_type": {
+      "@id": "object_type"
+    },
+    "onset": {
+      "@type": "xsd:float",
+      "@id": "onset"
+    },
+    "option_id": {
+      "@id": "option_id"
+    },
+    "response_element_index": {
+      "@type": "xsd:integer",
+      "@id": "response_element_index"
+    },
+    "response_id": {
+      "@id": "response_id"
+    },
+    "run_id": {
+      "@id": "run_id"
+    },
+    "stimulus_id": {
+      "@id": "stimulus_id",
+      "@container": "@set"
+    },
+    "x_screen": {
+      "@type": "xsd:float",
+      "@id": "x_screen"
+    },
+    "x_stage": {
+      "@type": "xsd:float",
+      "@id": "x_stage"
+    },
+    "x_viewport": {
+      "@type": "xsd:float",
+      "@id": "x_viewport"
+    },
+    "y_screen": {
+      "@type": "xsd:float",
+      "@id": "y_screen"
+    },
+    "y_stage": {
+      "@type": "xsd:float",
+      "@id": "y_stage"
+    },
+    "y_viewport": {
+      "@type": "xsd:float",
+      "@id": "y_viewport"
+    },
+    "animation": {
+      "@id": "animation"
+    },
+    "description": {
+      "@id": "description"
+    },
+    "index_in_source": {
+      "@type": "xsd:integer",
+      "@id": "index_in_source"
+    },
+    "index_in_trial": {
+      "@type": "xsd:integer",
+      "@id": "index_in_trial"
+    },
+    "object_id": {
+      "@id": "object_id"
+    },
+    "panel_id": {
+      "@id": "panel_id"
+    },
+    "source": {
+      "@id": "source"
+    },
+    "source_type": {
+      "@context": {
+        "text": "skos:notation",
+        "description": "skos:prefLabel",
+        "meaning": "@id"
+      },
+      "@id": "source_type"
+    },
+    "subtrial_index": {
+      "@type": "xsd:integer",
+      "@id": "subtrial_index"
+    },
+    "task_index": {
+      "@type": "xsd:integer",
+      "@id": "task_index"
+    },
+    "trial_index": {
+      "@id": "trial_index"
+    },
+    "value": {
+      "@type": "xsd:float",
+      "@id": "value"
+    },
+    "color_hex": {
+      "@id": "color_hex"
+    },
+    "color_name": {
+      "@id": "color_name"
+    },
+    "index": {
+      "@type": "xsd:integer",
+      "@id": "index"
+    },
+    "orientation": {
+      "@context": {
+        "text": "skos:notation",
+        "description": "skos:prefLabel",
+        "meaning": "@id"
+      },
+      "@id": "orientation"
+    },
+    "outcome_numeric": {
+      "@type": "xsd:float",
+      "@id": "outcome_numeric"
+    },
+    "outcome_probability": {
+      "@type": "xsd:float",
+      "@id": "outcome_probability"
+    },
+    "symbol_count": {
+      "@type": "xsd:integer",
+      "@id": "symbol_count"
+    },
+    "symbol_layout": {
+      "@context": {
+        "text": "skos:notation",
+        "description": "skos:prefLabel",
+        "meaning": "@id"
+      },
+      "@id": "symbol_layout"
+    },
+    "symbol_name": {
+      "@id": "symbol_name"
+    },
+    "accuracy": {
+      "@type": "xsd:float",
+      "@id": "accuracy"
+    },
+    "activity_index": {
+      "@type": "xsd:integer",
+      "@id": "activity_index"
+    },
+    "adaptive_method_config": {
+      "@id": "adaptive_method_config"
+    },
+    "adaptive_method_name": {
+      "@id": "adaptive_method_name"
+    },
+    "adaptive_parameter_name": {
+      "@id": "adaptive_parameter_name"
+    },
+    "adaptive_parameter_value": {
+      "@id": "adaptive_parameter_value"
+    },
+    "adaptive_parameter_value_next": {
+      "@id": "adaptive_parameter_value_next"
+    },
+    "additional_measures": {
+      "@context": {
+        "text": "skos:notation",
+        "description": "skos:prefLabel",
+        "meaning": "@id"
+      },
+      "@id": "additional_measures"
+    },
+    "agent_id": {
+      "@id": "agent_id"
+    },
+    "attempt": {
+      "@type": "xsd:integer",
+      "@id": "attempt"
+    },
+    "block_index": {
+      "@type": "xsd:integer",
+      "@id": "block_index"
+    },
+    "block_name": {
+      "@id": "block_name"
+    },
+    "block_type": {
+      "@context": {
+        "text": "skos:notation",
+        "description": "skos:prefLabel",
+        "meaning": "@id"
+      },
+      "@id": "block_type"
+    },
+    "correct": {
+      "@type": "xsd:boolean",
+      "@id": "correct"
+    },
+    "current_state_index": {
+      "@type": "xsd:integer",
+      "@id": "current_state_index"
+    },
+    "decided_by": {
+      "@id": "decided_by"
+    },
+    "evaluation_label": {
+      "@context": {
+        "text": "skos:notation",
+        "description": "skos:prefLabel",
+        "meaning": "@id"
+      },
+      "@id": "evaluation_label"
+    },
+    "executed_by": {
+      "@id": "executed_by"
+    },
+    "expected_response_description": {
+      "@id": "expected_response_description",
+      "@container": "@set"
+    },
+    "expected_response_option_index": {
+      "@type": "xsd:integer",
+      "@id": "expected_response_option_index",
+      "@container": "@list"
+    },
+    "feedback_description": {
+      "@context": {
+        "text": "skos:notation",
+        "description": "skos:prefLabel",
+        "meaning": "@id"
+      },
+      "@id": "feedback_description",
+      "@container": "@set"
+    },
+    "feedback_presented_description": {
+      "@id": "feedback_presented_description"
+    },
+    "feedback_presented_option_index": {
+      "@type": "xsd:integer",
+      "@id": "feedback_presented_option_index"
+    },
+    "group_name": {
+      "@id": "group_name"
+    },
+    "input_action_type": {
+      "@context": {
+        "text": "skos:notation",
+        "description": "skos:prefLabel",
+        "meaning": "@id"
+      },
+      "@id": "input_action_type"
+    },
+    "input_count": {
+      "@type": "xsd:integer",
+      "@id": "input_count"
+    },
+    "input_interface_type": {
+      "@context": {
+        "text": "skos:notation",
+        "description": "skos:prefLabel",
+        "meaning": "@id"
+      },
+      "@id": "input_interface_type"
+    },
+    "instrument_id": {
+      "@id": "instrument_id"
+    },
+    "instrument_repetition": {
+      "@type": "xsd:integer",
+      "@id": "instrument_repetition"
+    },
+    "job_description": {
+      "@id": "job_description"
+    },
+    "job_repeat": {
+      "@context": {
+        "text": "skos:notation",
+        "description": "skos:prefLabel",
+        "meaning": "@id"
+      },
+      "@id": "job_repeat"
+    },
+    "job_type": {
+      "@id": "job_type"
+    },
+    "language": {
+      "@id": "schema:inLanguage"
+    },
+    "measurement_type": {
+      "@context": {
+        "text": "skos:notation",
+        "description": "skos:prefLabel",
+        "meaning": "@id"
+      },
+      "@id": "measurement_type"
+    },
+    "multitask_type": {
+      "@context": {
+        "text": "skos:notation",
+        "description": "skos:prefLabel",
+        "meaning": "@id"
+      },
+      "@id": "multitask_type"
+    },
+    "next_state_index": {
+      "@type": "xsd:integer",
+      "@id": "next_state_index"
+    },
+    "option_count": {
+      "@type": "xsd:integer",
+      "@id": "option_count"
+    },
+    "option_data_type": {
+      "@context": {
+        "text": "skos:notation",
+        "description": "skos:prefLabel",
+        "meaning": "@id"
+      },
+      "@id": "option_data_type"
+    },
+    "option_source": {
+      "@id": "option_source"
+    },
+    "option_source_type": {
+      "@context": {
+        "text": "skos:notation",
+        "description": "skos:prefLabel",
+        "meaning": "@id"
+      },
+      "@id": "option_source_type"
+    },
+    "outcome_description": {
+      "@id": "outcome_description"
+    },
+    "response_count": {
+      "@type": "xsd:integer",
+      "@id": "response_count"
+    },
+    "response_datetime": {
+      "@type": "xsd:dateTime",
+      "@id": "response_datetime"
+    },
+    "response_description": {
+      "@id": "response_description"
+    },
+    "response_index": {
+      "@type": "xsd:integer",
+      "@id": "response_index"
+    },
+    "response_initiation_time": {
+      "@type": "xsd:float",
+      "@id": "response_initiation_time"
+    },
+    "response_numeric": {
+      "@type": "xsd:float",
+      "@id": "response_numeric"
+    },
+    "response_option_index": {
+      "@type": "xsd:integer",
+      "@id": "response_option_index"
+    },
+    "response_skipped": {
+      "@type": "xsd:boolean",
+      "@id": "response_skipped"
+    },
+    "response_structure": {
+      "@context": {
+        "text": "skos:notation",
+        "description": "skos:prefLabel",
+        "meaning": "@id"
+      },
+      "@id": "response_structure"
+    },
+    "response_time": {
+      "@type": "xsd:float",
+      "@id": "response_time"
+    },
+    "response_type": {
+      "@context": {
+        "text": "skos:notation",
+        "description": "skos:prefLabel",
+        "meaning": "@id"
+      },
+      "@id": "response_type"
+    },
+    "response_validation_time": {
+      "@type": "xsd:float",
+      "@id": "response_validation_time"
+    },
+    "response_window_duration": {
+      "@type": "xsd:float",
+      "@id": "response_window_duration"
+    },
+    "score": {
+      "@type": "xsd:float",
+      "@id": "score"
+    },
+    "session_index": {
+      "@type": "xsd:integer",
+      "@id": "session_index"
+    },
+    "session_uuid": {
+      "@id": "session_uuid"
+    },
+    "status": {
+      "@context": {
+        "text": "skos:notation",
+        "description": "skos:prefLabel",
+        "meaning": "@id"
+      },
+      "@id": "status"
+    },
+    "stimulus_count": {
+      "@type": "xsd:integer",
+      "@id": "stimulus_count"
+    },
+    "stimulus_description": {
+      "@id": "stimulus_description"
+    },
+    "stimulus_duration": {
+      "@type": "xsd:float",
+      "@id": "stimulus_duration"
+    },
+    "stimulus_index": {
+      "@type": "xsd:integer",
+      "@id": "stimulus_index",
+      "@container": "@list"
+    },
+    "stimulus_index_in_source": {
+      "@type": "xsd:integer",
+      "@id": "stimulus_index_in_source"
+    },
+    "stimulus_onset": {
+      "@type": "xsd:float",
+      "@id": "stimulus_onset"
+    },
+    "stimulus_panel_count": {
+      "@type": "xsd:integer",
+      "@id": "stimulus_panel_count"
+    },
+    "stimulus_position_index": {
+      "@type": "xsd:integer",
+      "@id": "stimulus_position_index"
+    },
+    "stimulus_role": {
+      "@context": {
+        "text": "skos:notation",
+        "description": "skos:prefLabel",
+        "meaning": "@id"
+      },
+      "@id": "stimulus_role",
+      "@container": "@set"
+    },
+    "stimulus_set_size": {
+      "@type": "xsd:integer",
+      "@id": "stimulus_set_size"
+    },
+    "stimulus_source": {
+      "@id": "stimulus_source"
+    },
+    "stimulus_source_type": {
+      "@context": {
+        "text": "skos:notation",
+        "description": "skos:prefLabel",
+        "meaning": "@id"
+      },
+      "@id": "stimulus_source_type"
+    },
+    "stimulus_structure": {
+      "@context": {
+        "text": "skos:notation",
+        "description": "skos:prefLabel",
+        "meaning": "@id"
+      },
+      "@id": "stimulus_structure"
+    },
+    "stimulus_structure_source": {
+      "@id": "stimulus_structure_source"
+    },
+    "stimulus_structure_source_type": {
+      "@context": {
+        "text": "skos:notation",
+        "description": "skos:prefLabel",
+        "meaning": "@id"
+      },
+      "@id": "stimulus_structure_source_type"
+    },
+    "stimulus_type": {
+      "@context": {
+        "text": "skos:notation",
+        "description": "skos:prefLabel",
+        "meaning": "@id"
+      },
+      "@id": "stimulus_type"
+    },
+    "study_id": {
+      "@id": "study_id"
+    },
+    "study_name": {
+      "@id": "study_name"
+    },
+    "subtrial_count": {
+      "@type": "xsd:integer",
+      "@id": "subtrial_count"
+    },
+    "timebin_index": {
+      "@type": "xsd:integer",
+      "@id": "timebin_index"
+    },
+    "timed_out": {
+      "@type": "xsd:boolean",
+      "@id": "timed_out"
+    },
+    "transformation_name": {
+      "@id": "transformation_name"
+    },
+    "trial_seed": {
+      "@id": "trial_seed"
+    },
+    "trial_start_datetime": {
+      "@type": "xsd:dateTime",
+      "@id": "trial_start_datetime"
+    },
+    "classification": {
+      "@id": "classification"
+    },
+    "classification_reference": {
+      "@id": "classification_reference"
+    },
+    "method": {
+      "@id": "method"
+    },
+    "method_version": {
+      "@id": "method_version"
+    },
+    "score_description": {
+      "@id": "score_description"
+    },
+    "score_dimensions": {
+      "@id": "score_dimensions",
+      "@container": "@set"
+    },
+    "score_index": {
+      "@type": "xsd:integer",
+      "@id": "score_index",
+      "@container": "@list"
+    },
+    "score_name": {
+      "@id": "score_name"
+    },
+    "score_numeric": {
+      "@type": "xsd:float",
+      "@id": "score_numeric"
+    },
+    "unit": {
+      "@id": "unit"
+    },
+    "object_version": {
+      "@id": "object_version"
+    },
+    "presentation_id": {
+      "@id": "presentation_id"
+    },
+    "role": {
+      "@context": {
+        "text": "skos:notation",
+        "description": "skos:prefLabel",
+        "meaning": "@id"
+      },
+      "@id": "role",
+      "@container": "@set"
+    },
+    "abandon_description": {
+      "@id": "abandon_description"
+    },
+    "abandon_reason": {
+      "@id": "abandon_reason"
+    },
+    "anchor_datetime": {
+      "@type": "xsd:dateTime",
+      "@id": "anchor_datetime"
+    },
+    "device_id": {
+      "@id": "device_id"
+    },
+    "end_datetime": {
+      "@type": "xsd:dateTime",
+      "@id": "end_datetime"
+    },
+    "engine_name": {
+      "@id": "engine_name"
+    },
+    "engine_platform": {
+      "@context": {
+        "text": "skos:notation",
+        "description": "skos:prefLabel",
+        "meaning": "@id"
+      },
+      "@id": "engine_platform"
+    },
+    "engine_version": {
+      "@id": "engine_version"
+    },
+    "run_seed": {
+      "@id": "run_seed"
+    },
+    "run_seed_source": {
+      "@context": {
+        "text": "skos:notation",
+        "description": "skos:prefLabel",
+        "meaning": "@id"
+      },
+      "@id": "run_seed_source"
+    },
+    "screen_distance": {
+      "@type": "xsd:float",
+      "@id": "screen_distance"
+    },
+    "screen_distance_method": {
+      "@context": {
+        "text": "skos:notation",
+        "description": "skos:prefLabel",
+        "meaning": "@id"
+      },
+      "@id": "screen_distance_method"
+    },
+    "screen_distance_run_id": {
+      "@id": "screen_distance_run_id"
+    },
+    "screen_distance_uncertainty": {
+      "@type": "xsd:float",
+      "@id": "screen_distance_uncertainty"
+    },
+    "screen_origin": {
+      "@context": {
+        "text": "skos:notation",
+        "description": "skos:prefLabel",
+        "meaning": "@id"
+      },
+      "@id": "screen_origin",
+      "@container": "@set"
+    },
+    "start_datetime": {
+      "@type": "xsd:dateTime",
+      "@id": "start_datetime"
+    },
+    "y_sign": {
+      "@type": "xsd:integer",
+      "@id": "y_sign"
+    },
+    "subtrial_id": {
+      "@id": "subtrial_id"
+    },
+    "parameter": {
+      "@id": "parameter"
+    },
+    "parameter_dimensions": {
+      "@id": "parameter_dimensions",
+      "@container": "@set"
+    },
+    "parameter_index": {
+      "@type": "xsd:integer",
+      "@id": "parameter_index",
+      "@container": "@list"
+    },
+    "value_description": {
+      "@id": "value_description"
+    },
+    "value_numeric": {
+      "@type": "xsd:float",
+      "@id": "value_numeric"
+    },
+    "Input": {
+      "@id": "Input",
+      "@container": "@set"
+    },
+    "Option": {
+      "@id": "Option",
+      "@container": "@set"
+    },
+    "OptionComponent": {
+      "@id": "OptionComponent",
+      "@container": "@set"
+    },
+    "Response": {
+      "@id": "Response",
+      "@container": "@set"
+    },
+    "Score": {
+      "@id": "Score",
+      "@container": "@set"
+    },
+    "Stimulus": {
+      "@id": "Stimulus",
+      "@container": "@set"
+    },
+    "StimulusComponent": {
+      "@id": "StimulusComponent",
+      "@container": "@set"
+    },
+    "StudyflowLog": {
+      "@id": "StudyflowLog",
+      "@container": "@set"
+    },
+    "Subtrial": {
+      "@id": "Subtrial",
+      "@container": "@set"
+    },
+    "TaskParameter": {
+      "@id": "TaskParameter",
+      "@container": "@set"
+    },
+    "TrialMeasure": {
+      "@id": "TrialMeasure",
+      "@container": "@set"
+    },
+    "TrialParameter": {
+      "@id": "TrialParameter",
+      "@container": "@set"
+    },
+    "measure": {
+      "@id": "measure"
+    },
+    "measure_dimensions": {
+      "@id": "measure_dimensions",
+      "@container": "@set"
+    },
+    "measure_index": {
+      "@type": "xsd:integer",
+      "@id": "measure_index",
+      "@container": "@list"
+    },
+    "TrialData": {
+      "@id": "TrialData"
+    },
+    "schema": "https://schema.org/"
+  }
+}
