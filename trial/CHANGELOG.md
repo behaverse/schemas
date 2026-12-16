@@ -2,6 +2,35 @@
 
 All notable changes to the trial schema are documented here. CalVer `vYY.MMDD`.
 
+## [26.1216] - 2026-12-16
+
+### Changed
+
+Only descriptions and notes change. No column changes its range, and nothing valid
+against `26.1215` is refused.
+
+- **`response` is also a role of a stimulus in a trial of a task.** A stimulus shown
+  during a trial that says which input gives which response, such as a reminder of the
+  keys, takes the role `response`, the role of a message that says how to respond. Its
+  description now names that case. The roles are of two kinds, those of a stimulus in a
+  trial of a task and those of a message (until now called two groups); the description
+  of `StimulusRoleEnum` and the notes of `Stimulus.role` and `Response.stimulus_role`
+  say that `response` is of both kinds, and every other role is of one.
+- **`response_mapping` is replaced by `response`.** Its description says so; the value
+  is removed in a later breaking release.
+- **`Response.language`** is the language the row's stimuli were presented in, not the
+  language of the whole task: the tag its stimuli that have a language have in common,
+  or the requested tag (the language the run was started in, or the language that a part
+  of the run, such as a question of a questionnaire, names for itself) when they differ
+  only by variant. A stimulus with no language (e.g., a dot) is left out, so a trial
+  that shows a dot and a reminder of the keys in French has `fr`. A row whose stimuli
+  are in different languages by design, or none of whose stimuli has a language, has the
+  language the run was started in, so a trial of a cognitive test that shows no text
+  keeps the value it had. A screen that fell back to English in a French run has `en`,
+  as the Instructions page of the data model says.
+- **`pause`** takes the serial comma of the Instructions page, whose role descriptions
+  the message roles copy.
+
 ## [26.1215] - 2026-12-15
 
 ### Added
