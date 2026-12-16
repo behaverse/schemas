@@ -2,6 +2,18 @@
 
 All notable changes to the Behaverse Devices Schema are documented in this file.
 
+## [Unreleased]
+
+### Breaking
+
+- `platform` is renamed `os_name`: "Operating system of the device", beside `os_version`.
+  "Platform" also names what a program runs on, the web included, which the trial
+  family's run log records in `engine_platform`. `web` leaves the column's examples, since
+  it is not an operating system. A file that writes `platform` is refused. A dataset
+  migrates by renaming the column; a device row that says `web` leaves `os_name` empty,
+  and `web` goes to `engine_platform` on each run-log row whose `device_id` names that
+  device.
+
 ## [26.1213] - 2026-12-13
 
 ### Added

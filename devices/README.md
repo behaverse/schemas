@@ -6,14 +6,14 @@
 ## Overview
 
 The devices schema specifies `devices.csv`, the device roster at the root of a BDM dataset:
-one row per recording device, holding **device-lifetime** facts — device type, platform and
-OS, display geometry (size, resolution, refresh rate, pixel ratio), pixel-density calibration
+one row per recording device, holding **device-lifetime** facts — device type, operating
+system, display geometry (size, resolution, refresh rate, pixel ratio), pixel-density calibration
 with its method and provenance, and capabilities (camera, microphone, touch, input devices).
 Physical lengths are centimetres.
 
 Runs reference their device through the trial family's `StudyflowLog.device_id`.
 **Run-lifetime** facts deliberately stay on the run log: the recording engine
-(`engine_name`/`engine_version`) and the viewing distance (`screen_distance` — posture is a
+(`engine_name`/`engine_version`/`engine_platform`) and the viewing distance (`screen_distance` — posture is a
 property of the sitting, not the hardware). A calibration belongs to the device, which is
 what lets a participant calibrate once rather than at every session; refusal to calibrate is
 recorded (`declined`), distinct from absence.
@@ -41,7 +41,7 @@ does not define unless its name matches `^custom_[a-z][a-z0-9_]*$`.
 `pip install jsonschema`):
 
 ```bash
-python3 -c "import json, jsonschema; jsonschema.validate({'Device': [{'device_id': 'dev-01', 'platform': 'linux', 'screen_size_cm': [53.1, 29.9]}]}, json.load(open('devices/schema.json'))); print('valid')"
+python3 -c "import json, jsonschema; jsonschema.validate({'Device': [{'device_id': 'dev-01', 'os_name': 'linux', 'screen_size_cm': [53.1, 29.9]}]}, json.load(open('devices/schema.json'))); print('valid')"
 ```
 
 The published schema is at `https://behaverse.org/schemas/devices/schema.json` (pin a
