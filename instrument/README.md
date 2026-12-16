@@ -1,6 +1,6 @@
 # Behaverse Instrument Schema
 
-**Version:** v26.1215
+**Version:** v26.1217
 **Namespace:** `https://behaverse.org/schemas/instrument#`
 **Source of truth:** [`schema.linkml.yaml`](schema.linkml.yaml). Edit it, then run `python scripts/generate.py`.
 
