@@ -95,13 +95,13 @@ classes:
       nominal_rate_hz:
         range: float
         description: "Nominal sampling rate in Hz. Required when `sampling_nature` is `sampled`; meaningless (omit) when `event_driven`."
-      runtime_id:
-        description: "Identifies the activity run (one specific execution of an activity by one agent, distinguishing restarts) this series was recorded during. Resolves in the trial schema's `StudyflowLog` table and equals the event layer's `bdm:runtime_id`, so a sidecar can be tied to its run without relying on where the file sits."
+      run_id:
+        description: "Identifies the run (one specific execution of an activity by one agent, distinguishing restarts) this series was recorded during. Resolves in the trial schema's `StudyflowLog` table and equals the event layer's `bdm:run_id`, so a sidecar can be tied to its run without relying on where the file sits."
       session_uuid:
         description: "UUID of the session this series was recorded in (see the trial schema's `session_uuid`). Lets a sidecar be interpreted standalone, outside the dataset folder hierarchy."
       attempt:
         range: integer
-        description: "1-based ordinal of the activity run within the session (see `attempt` in the trial schema's `StudyflowLog` table). Timeseries payloads keep a per-run filename because, unlike the tidy tables and the event stream, binary recordings cannot be concatenated into a single file."
+        description: "1-based ordinal of the run within the session (see `attempt` in the trial schema's `StudyflowLog` table). Timeseries payloads keep a per-run filename because, unlike the tidy tables and the event stream, binary recordings cannot be concatenated into a single file."
       channels:
         required: true
         multivalued: true

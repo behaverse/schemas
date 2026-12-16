@@ -2,6 +2,17 @@
 
 All notable changes to the timeseries schema are documented here. CalVer `vYY.MMDD`.
 
+## [Unreleased]
+
+### Breaking
+
+- **`runtime_id` is renamed `run_id`**: the run has one name in the trial family,
+  whose run log's primary key is now `run_id`, and in the event family, whose
+  extension key is now `bdm:run_id`. A sidecar that still writes `runtime_id`
+  validates, but the key is no longer defined, so the sidecar no longer identifies its
+  run itself; renaming the sidecar's key is the whole migration. "Activity run" becomes "run" in
+  the descriptions of `run_id` and `attempt`.
+
 ## [26.0810] - 2026-08-10
 
 ### Added

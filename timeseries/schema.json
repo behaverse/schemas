@@ -87,7 +87,7 @@
           "title": "Anchor Datetime"
         },
         "attempt": {
-          "description": "1-based ordinal of the activity run within the session (see `attempt` in the trial schema's `StudyflowLog` table). Timeseries payloads keep a per-run filename because, unlike the tidy tables and the event stream, binary recordings cannot be concatenated into a single file.",
+          "description": "1-based ordinal of the run within the session (see `attempt` in the trial schema's `StudyflowLog` table). Timeseries payloads keep a per-run filename because, unlike the tidy tables and the event stream, binary recordings cannot be concatenated into a single file.",
           "type": [
             "integer",
             "null"
@@ -160,13 +160,13 @@
           ],
           "title": "Nominal Rate Hz"
         },
-        "runtime_id": {
-          "description": "Identifies the activity run (one specific execution of an activity by one agent, distinguishing restarts) this series was recorded during. Resolves in the trial schema's `StudyflowLog` table and equals the event layer's `bdm:runtime_id`, so a sidecar can be tied to its run without relying on where the file sits.",
+        "run_id": {
+          "description": "Identifies the run (one specific execution of an activity by one agent, distinguishing restarts) this series was recorded during. Resolves in the trial schema's `StudyflowLog` table and equals the event layer's `bdm:run_id`, so a sidecar can be tied to its run without relying on where the file sits.",
           "type": [
             "string",
             "null"
           ],
-          "title": "Runtime Id"
+          "title": "Run Id"
         },
         "sampling_nature": {
           "$ref": "#/$defs/SamplingNatureEnum",
@@ -255,7 +255,7 @@
       "title": "Anchor Datetime"
     },
     "attempt": {
-      "description": "1-based ordinal of the activity run within the session (see `attempt` in the trial schema's `StudyflowLog` table). Timeseries payloads keep a per-run filename because, unlike the tidy tables and the event stream, binary recordings cannot be concatenated into a single file.",
+      "description": "1-based ordinal of the run within the session (see `attempt` in the trial schema's `StudyflowLog` table). Timeseries payloads keep a per-run filename because, unlike the tidy tables and the event stream, binary recordings cannot be concatenated into a single file.",
       "type": [
         "integer",
         "null"
@@ -328,13 +328,13 @@
       ],
       "title": "Nominal Rate Hz"
     },
-    "runtime_id": {
-      "description": "Identifies the activity run (one specific execution of an activity by one agent, distinguishing restarts) this series was recorded during. Resolves in the trial schema's `StudyflowLog` table and equals the event layer's `bdm:runtime_id`, so a sidecar can be tied to its run without relying on where the file sits.",
+    "run_id": {
+      "description": "Identifies the run (one specific execution of an activity by one agent, distinguishing restarts) this series was recorded during. Resolves in the trial schema's `StudyflowLog` table and equals the event layer's `bdm:run_id`, so a sidecar can be tied to its run without relying on where the file sits.",
       "type": [
         "string",
         "null"
       ],
-      "title": "Runtime Id"
+      "title": "Run Id"
     },
     "sampling_nature": {
       "$ref": "#/$defs/SamplingNatureEnum",
