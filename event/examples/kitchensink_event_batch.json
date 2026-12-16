@@ -165,7 +165,8 @@
       "context": {
         "extensions": {
           "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4",
-          "bdm:run_id": "rt_ks_001"
+          "bdm:run_id": "rt_ks_001",
+          "bdm:response_id": "R_ks_0"
         }
       }
     },
@@ -197,7 +198,8 @@
       "context": {
         "extensions": {
           "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4",
-          "bdm:run_id": "rt_ks_001"
+          "bdm:run_id": "rt_ks_001",
+          "bdm:response_id": "R_ks_0"
         }
       }
     },
@@ -219,7 +221,8 @@
       "context": {
         "extensions": {
           "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4",
-          "bdm:run_id": "rt_ks_001"
+          "bdm:run_id": "rt_ks_001",
+          "bdm:response_id": "R_ks_0"
         }
       },
       "result": {
@@ -372,8 +375,7 @@
       "context": {
         "extensions": {
           "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4",
-          "bdm:trial_index": "1",
-          "bdm:response_id": "R_ks_1"
+          "bdm:response_id": "R_ks_hint_1"
         }
       }
     },
