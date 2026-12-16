@@ -799,7 +799,7 @@
             "Stimulus"
           ],
           "name": "stimulus_id",
-          "type": "id",
+          "type": "list[id]",
           "requirement": "required",
           "description": "Is a unique identifier for the (unitary, set or sequence of) stimuli presented during a trial; if those exact same stimuli are repeated in a different trial, that trial would have the same value for stimulus_id. stimulus_id may also be used to refer to a specific message or question in a questionnaire.",
           "range": "The name of the stimulus presented, not the key of a row of the `Stimulus` table",
@@ -1017,7 +1017,7 @@
             "Stimulus"
           ],
           "name": "stimulus_role",
-          "type": "enum",
+          "type": "list[enum]",
           "requirement": "optional",
           "description": "The role the stimulus plays within the trial.",
           "values": [
@@ -1360,11 +1360,12 @@
             "Expectation"
           ],
           "name": "expected_response_option_index",
-          "type": "integer",
+          "type": "list[integer]",
           "requirement": "optional",
-          "description": "The index of the option the agent is expected to choose from the set of options.",
+          "description": "The index of the option the agent is expected to choose from the set of options or, when a trial has several correct responses, the index of each of them, separated by `;` in a CSV file.",
           "notes": [
-            "When expected_response_option_index = 0, it means that the agent should not respond at all.",
+            "When expected_response_option_index = 0, it means that the agent should not respond at all. `0` stands alone: it is not combined with other entries.",
+            "`;` separates alternatives, and nothing else. Where one response is itself a sequence, each alternative is written in the task's own form, which must not use `;`. The list is complete: it holds every response the task accepts on that trial. A set of correct responses that cannot be listed leaves the column empty; `correct` then holds the judgement, and the dataset's codebook states the rule.",
             "Sometimes stimuli serve both as stimuli and as response options as agents have to click on a particular stimuli to give their response (e.g., spatial span, odd one out). It is convenient in those cases to use stimulus_position_index to order/index the options (i.e., option_index == stimulus_position_index) and consequently also the responses."
           ]
         },
@@ -1373,9 +1374,9 @@
             "Expectation"
           ],
           "name": "expected_response_description",
-          "type": "string",
+          "type": "list[string]",
           "requirement": "optional",
-          "description": "A description of the expected response using the same convention as response_description."
+          "description": "A description of the expected response using the same convention as response_description or, when a trial has several correct responses, a description of each of them, separated by `;` in a CSV file."
         },
         {
           "categories": [
@@ -1595,7 +1596,7 @@
           "name": "correct",
           "type": "boolean",
           "requirement": "optional",
-          "description": "Indicates whether the response matches the expected response (i.e., correct = TRUE) or not (i.e., correct = FALSE)."
+          "description": "Indicates whether the response matches an expected response (i.e., correct = TRUE) or not (i.e., correct = FALSE)."
         },
         {
           "categories": [
@@ -1651,7 +1652,7 @@
             "Feedback"
           ],
           "name": "feedback_description",
-          "type": "string",
+          "type": "list[string]",
           "requirement": "optional",
           "description": "Lists the different kinds of feedback that were shown on a given trial. When multiple types of feedback were used, feedback will list them using `;` as a separator. If a given type of feedback was shown multiple times during a trial, that feedback type is listed only once (i.e., feedback_description does *not* represent the sequence of feedbacks).",
           "values": [
@@ -2057,7 +2058,7 @@
             "What"
           ],
           "name": "role",
-          "type": "enum",
+          "type": "list[enum]",
           "requirement": "required",
           "description": "Describes the role the stimulus plays in the trial.",
           "values": [
@@ -3318,7 +3319,7 @@
             "Stimulus"
           ],
           "name": "stimulus_id",
-          "type": "id",
+          "type": "list[id]",
           "requirement": "optional",
           "description": "The stimulus (or stimulus set/sequence) presented in this stage.",
           "range": "The name of the stimulus presented, as in the `Response` table; not the key of a row of the `Stimulus` table"
@@ -3328,7 +3329,7 @@
             "Expectation"
           ],
           "name": "expected_response_option_index",
-          "type": "integer",
+          "type": "list[integer]",
           "requirement": "optional",
           "description": "The index of the option the agent is expected to choose in this stage. Same conventions as the `Response` table's field of the same name."
         },
@@ -3395,7 +3396,7 @@
           "name": "correct",
           "type": "boolean",
           "requirement": "optional",
-          "description": "Whether this stage's response matches the expected response."
+          "description": "Whether this stage's response matches an expected response."
         },
         {
           "categories": [
@@ -3456,7 +3457,7 @@
             "Feedback"
           ],
           "name": "feedback_description",
-          "type": "string",
+          "type": "list[string]",
           "requirement": "optional",
           "description": "Lists the kinds of feedback given within this stage, written as `feedback_description` in the `Response` table is. Feedback given within a stage belongs to that subtrial; feedback on the whole trial belongs to the trial's row in `Response`.",
           "values": [

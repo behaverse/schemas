@@ -46,7 +46,8 @@
       "@id": "run_id"
     },
     "stimulus_id": {
-      "@id": "stimulus_id"
+      "@id": "stimulus_id",
+      "@container": "@set"
     },
     "x_screen": {
       "@type": "xsd:float",
@@ -235,11 +236,13 @@
       "@id": "executed_by"
     },
     "expected_response_description": {
-      "@id": "expected_response_description"
+      "@id": "expected_response_description",
+      "@container": "@set"
     },
     "expected_response_option_index": {
       "@type": "xsd:integer",
-      "@id": "expected_response_option_index"
+      "@id": "expected_response_option_index",
+      "@container": "@list"
     },
     "feedback_description": {
       "@context": {
@@ -247,7 +250,8 @@
         "description": "skos:prefLabel",
         "meaning": "@id"
       },
-      "@id": "feedback_description"
+      "@id": "feedback_description",
+      "@container": "@set"
     },
     "feedback_presented_description": {
       "@id": "feedback_presented_description"
@@ -465,7 +469,8 @@
         "description": "skos:prefLabel",
         "meaning": "@id"
       },
-      "@id": "stimulus_role"
+      "@id": "stimulus_role",
+      "@container": "@set"
     },
     "stimulus_set_size": {
       "@type": "xsd:integer",
@@ -583,7 +588,8 @@
         "description": "skos:prefLabel",
         "meaning": "@id"
       },
-      "@id": "role"
+      "@id": "role",
+      "@container": "@set"
     },
     "abandon_description": {
       "@id": "abandon_description"

@@ -727,7 +727,7 @@
           "title": "Block Type"
         },
         "correct": {
-          "description": "Indicates whether the response matches the expected response (i.e., correct = TRUE) or not (i.e., correct = FALSE).",
+          "description": "Indicates whether the response matches an expected response (i.e., correct = TRUE) or not (i.e., correct = FALSE).",
           "type": [
             "boolean",
             "null"
@@ -764,24 +764,36 @@
           "title": "Executed By"
         },
         "expected_response_description": {
-          "description": "A description of the expected response using the same convention as response_description.",
+          "description": "A description of the expected response using the same convention as response_description or, when a trial has several correct responses, a description of each of them, separated by `;` in a CSV file.",
+          "items": {
+            "type": "string"
+          },
           "type": [
-            "string",
+            "array",
             "null"
           ],
           "title": "Expected Response Description"
         },
         "expected_response_option_index": {
-          "description": "The index of the option the agent is expected to choose from the set of options.",
+          "description": "The index of the option the agent is expected to choose from the set of options or, when a trial has several correct responses, the index of each of them, separated by `;` in a CSV file.",
+          "items": {
+            "type": "integer"
+          },
           "type": [
-            "integer",
+            "array",
             "null"
           ],
           "title": "Expected Response Option Index"
         },
         "feedback_description": {
-          "$ref": "#/$defs/FeedbackTypeEnum",
           "description": "Lists the different kinds of feedback that were shown on a given trial. When multiple types of feedback were used, feedback will list them using `;` as a separator. If a given type of feedback was shown multiple times during a trial, that feedback type is listed only once (i.e., feedback_description does *not* represent the sequence of feedbacks).",
+          "items": {
+            "$ref": "#/$defs/FeedbackTypeEnum"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
           "title": "Feedback Description"
         },
         "feedback_presented_description": {
@@ -1117,15 +1129,19 @@
           "title": "Stimulus Duration"
         },
         "stimulus_id": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "integer"
-            }
-          ],
           "description": "Is a unique identifier for the (unitary, set or sequence of) stimuli presented during a trial; if those exact same stimuli are repeated in a different trial, that trial would have the same value for stimulus_id. stimulus_id may also be used to refer to a specific message or question in a questionnaire.",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "type": "string"
+          },
+          "type": "array",
           "title": "Stimulus Id"
         },
         "stimulus_index": {
@@ -1172,8 +1188,14 @@
           "title": "Stimulus Position Index"
         },
         "stimulus_role": {
-          "$ref": "#/$defs/StimulusRoleEnum",
           "description": "The role the stimulus plays within the trial.",
+          "items": {
+            "$ref": "#/$defs/StimulusRoleEnum"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
           "title": "Stimulus Role"
         },
         "stimulus_set_size": {
@@ -1619,8 +1641,11 @@
           "title": "Response Id"
         },
         "role": {
-          "$ref": "#/$defs/StimulusRoleEnum",
           "description": "Describes the role the stimulus plays in the trial.",
+          "items": {
+            "$ref": "#/$defs/StimulusRoleEnum"
+          },
+          "type": "array",
           "title": "Role"
         },
         "run_id": {
@@ -2149,7 +2174,7 @@
           "title": "Accuracy"
         },
         "correct": {
-          "description": "Whether this stage's response matches the expected response.",
+          "description": "Whether this stage's response matches an expected response.",
           "type": [
             "boolean",
             "null"
@@ -2195,15 +2220,24 @@
         },
         "expected_response_option_index": {
           "description": "The index of the option the agent is expected to choose in this stage. Same conventions as the `Response` table's field of the same name.",
+          "items": {
+            "type": "integer"
+          },
           "type": [
-            "integer",
+            "array",
             "null"
           ],
           "title": "Expected Response Option Index"
         },
         "feedback_description": {
-          "$ref": "#/$defs/FeedbackTypeEnum",
           "description": "Lists the kinds of feedback given within this stage, written as `feedback_description` in the `Response` table is. Feedback given within a stage belongs to that subtrial; feedback on the whole trial belongs to the trial's row in `Response`.",
+          "items": {
+            "$ref": "#/$defs/FeedbackTypeEnum"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
           "title": "Feedback Description"
         },
         "feedback_presented_description": {
@@ -2322,18 +2356,22 @@
           "title": "Score"
         },
         "stimulus_id": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "integer"
-            },
-            {
-              "type": "null"
-            }
-          ],
           "description": "The stimulus (or stimulus set/sequence) presented in this stage.",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
           "title": "Stimulus Id"
         },
         "subtrial_id": {
