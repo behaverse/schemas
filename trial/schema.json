@@ -930,7 +930,7 @@
           "title": "Job Type"
         },
         "language": {
-          "description": "The language the task was completed in, as a BCP 47 language tag, of which the two-letter code is the common case (e.g., `en`, `pt-BR`, `fr-x-informal`).",
+          "description": "The language the row's stimuli were presented in, as a BCP 47 language tag, of which the two-letter code is the common case (e.g., `en`, `pt-BR`, `fr-x-informal`): the tag its stimuli that have a language have in common, or the requested tag (the language the run was started in, or the language that a part of the run, such as a question of a questionnaire, names for itself) when they differ only by variant. A stimulus with no language (e.g., a dot) is left out. A row whose stimuli are in different languages by design, or none of whose stimuli has a language, has the language the run was started in.",
           "type": [
             "string",
             "null"
@@ -1956,7 +1956,7 @@
       }
     },
     "StimulusRoleEnum": {
-      "description": "Roles a stimulus can play. The values form two groups: the roles of a stimulus in a trial of a task (`target` to `response_mapping`) and the roles of a message (`progression` to `thank_you`), which state what the message is for. A row uses one group or the other. The list is not exhaustive; use a custom label when none applies.",
+      "description": "Roles a stimulus can play. The values are of two kinds: the roles of a stimulus in a trial of a task (`target` to `response_mapping`) and the roles of a message (`progression` to `thank_you`), which state what the message is for. A row uses one kind or the other, except `response`, which is also a role of a stimulus in a trial of a task. The list is not exhaustive; use a custom label when none applies.",
       "title": "StimulusRoleEnum",
       "type": "string"
     },

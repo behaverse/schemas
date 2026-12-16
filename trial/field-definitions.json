@@ -520,7 +520,7 @@
           "name": "language",
           "type": "string",
           "requirement": "optional",
-          "description": "The language the task was completed in, as a BCP 47 language tag, of which the two-letter code is the common case (e.g., `en`, `pt-BR`, `fr-x-informal`)."
+          "description": "The language the row's stimuli were presented in, as a BCP 47 language tag, of which the two-letter code is the common case (e.g., `en`, `pt-BR`, `fr-x-informal`): the tag its stimuli that have a language have in common, or the requested tag (the language the run was started in, or the language that a part of the run, such as a question of a questionnaire, names for itself) when they differ only by variant. A stimulus with no language (e.g., a dot) is left out. A row whose stimuli are in different languages by design, or none of whose stimuli has a language, has the language the run was started in."
         },
         {
           "categories": [
@@ -1090,7 +1090,7 @@
             },
             {
               "value": "response_mapping",
-              "description": "A stimulus showing which input gives which response (e.g., a reminder of the keys, shown during a trial)."
+              "description": "A stimulus showing which input gives which response (e.g., a reminder of the keys, shown during a trial). Replaced by `response`; removed in a later breaking release."
             },
             {
               "value": "progression",
@@ -1126,7 +1126,7 @@
             },
             {
               "value": "response",
-              "description": "A message that informs the agent how to respond on a given trial, including how to concretely input their responses."
+              "description": "A message that informs the agent how to respond on a given trial, including how to concretely input their responses and which input gives which response (e.g., a reminder of the keys, shown during a trial)."
             },
             {
               "value": "outcome",
@@ -1190,7 +1190,7 @@
             },
             {
               "value": "pause",
-              "description": "A message that says that a break may, should or must be taken, and how the task will resume after that."
+              "description": "A message that says that a break may, should, or must be taken, and how the task will resume after that."
             },
             {
               "value": "thank_you",
@@ -1199,7 +1199,7 @@
           ],
           "values_exhaustive": false,
           "notes": [
-            "The values form two groups: the roles of a stimulus in a trial of a task (`target` to `response_mapping`) and the roles of a message (`progression` to `thank_you`). A row uses one group or the other.",
+            "The values are of two kinds: the roles of a stimulus in a trial of a task (`target` to `response_mapping`) and the roles of a message (`progression` to `thank_you`). A row uses one kind or the other; `response` is also a role of a stimulus in a trial of a task, such as a reminder of the keys shown during a trial.",
             "Several roles are joined by `;` with no spaces (e.g., `your_job;response`): in the order of the messages in `stimulus_id`, then, within a message, in the order of the list of values."
           ]
         },
@@ -2134,7 +2134,7 @@
             },
             {
               "value": "response_mapping",
-              "description": "A stimulus showing which input gives which response (e.g., a reminder of the keys, shown during a trial)."
+              "description": "A stimulus showing which input gives which response (e.g., a reminder of the keys, shown during a trial). Replaced by `response`; removed in a later breaking release."
             },
             {
               "value": "progression",
@@ -2170,7 +2170,7 @@
             },
             {
               "value": "response",
-              "description": "A message that informs the agent how to respond on a given trial, including how to concretely input their responses."
+              "description": "A message that informs the agent how to respond on a given trial, including how to concretely input their responses and which input gives which response (e.g., a reminder of the keys, shown during a trial)."
             },
             {
               "value": "outcome",
@@ -2234,7 +2234,7 @@
             },
             {
               "value": "pause",
-              "description": "A message that says that a break may, should or must be taken, and how the task will resume after that."
+              "description": "A message that says that a break may, should, or must be taken, and how the task will resume after that."
             },
             {
               "value": "thank_you",
@@ -2243,7 +2243,7 @@
           ],
           "values_exhaustive": false,
           "notes": [
-            "The values form two groups: the roles of a stimulus in a trial of a task (`target` to `response_mapping`) and the roles of a message (`progression` to `thank_you`). A row uses one group or the other.",
+            "The values are of two kinds: the roles of a stimulus in a trial of a task (`target` to `response_mapping`) and the roles of a message (`progression` to `thank_you`). A row uses one kind or the other; `response` is also a role of a stimulus in a trial of a task, such as a reminder of the keys shown during a trial.",
             "A message with several roles carries them joined by `;` with no spaces (e.g., `your_job;response`), in the order of the list of values."
           ]
         },
