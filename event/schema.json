@@ -955,11 +955,11 @@
       "type": "string"
     }
   },
-  "$id": "https://behaverse.org/schemas/event/v26.1215/schema.json",
+  "$id": "https://behaverse.org/schemas/event/v26.1217/schema.json",
   "$schema": "https://json-schema.org/draft/2019-09/schema",
   "metamodel_version": "1.7.0",
   "title": "event",
-  "version": "26.1215",
+  "version": "26.1217",
   "oneOf": [
     {
       "$ref": "#/$defs/Event"
