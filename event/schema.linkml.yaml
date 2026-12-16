@@ -370,7 +370,7 @@ classes:
       context:
         range: Context
         slot_uri: bdm:context
-        description: Contextual information (the study, and the session→activity→run→block→trial scoping hierarchy) under `context.extensions`, keyed by `bdm:` keys and `custom:` keys.
+        description: Contextual information (e.g., the study, the session→activity→run→block→trial scoping hierarchy, and the row) under `context.extensions`, keyed by `bdm:` keys and `custom:` keys.
         annotations:
           bdm_type:
             value: object

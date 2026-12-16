@@ -46,7 +46,7 @@ See [`examples/events.ndjson`](examples/events.ndjson) for a worked stream.
 | [`examples/`](examples/) | ✅ | Minimal event + PHQ-9 / N-back / kitchensink event batches + an NDJSON at-rest stream. |
 | [`conformance/`](conformance/) | ✅ | Events the schema must refuse, each one change from the minimal event. |
 
-## Provenance & follow-ups
+## Provenance and limits
 
 Relocated from the Behaverse questionnaire project (`schemas/events`, v26.0605), **canonicalized to `event` (singular)** to match `trial` and the BDM convention. Realizes BDM deviations **D4** (this vocabulary), **D5** (`agent` → `actor`, applied), and **D6** (the scoping hierarchy).
 
@@ -54,7 +54,7 @@ Relocated from the Behaverse questionnaire project (`schemas/events`, v26.0605),
 
 ## Deviations from xAPI
 
-The envelope departs from xAPI in other ways as well, such as a `verb` written as a string where xAPI writes an object; this section lists the names of the event's object and `cause`.
+The envelope departs from xAPI in other ways as well, such as a `verb` written as a string where xAPI writes an object; this section lists `type` and `extensions`, and `cause`.
 
 - **`type` and `extensions` on the object.** An event's object names its type `type` and what describes it `extensions`; xAPI names the kind of object `objectType` and puts an activity's type and extensions in its `definition` (`definition.type`, `definition.extensions`). The actor's type is `type` too.
 - **`cause`.** An event may name the earlier event that caused it in a top-level `cause`, holding that event's `id`; xAPI's nearest place is `context.statement`.

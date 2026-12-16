@@ -17,12 +17,12 @@ their type `objectType`, and its maps of keys are no longer open.
   `stimulus_type`), and `extensions`, the keys that describe it. Its `name` is removed
   and written `bdm:name` in `extensions`. **The actor** names its type `type` too.
 - **The keys are declared.** `context.extensions`, `result.extensions`, and
-  `object.extensions` each declare their `bdm:` keys, 56 in all, each with its type. Each
-  map refuses a `bdm:` key it does not declare and a key with neither prefix; a program's
-  own key is written `custom:<name>`, the name in lowercase letters, digits, and
-  underscores, beginning with a letter. The keys that the examples of `26.1215` wrote and
-  no text defined are declared, each key that mirrors a trial column with that column's
-  type.
+  `object.extensions` each declare their `bdm:` keys, each with its type: 56 keys in
+  all, `bdm:language` in two maps. Each map refuses a `bdm:` key it does not declare and
+  a key with neither prefix; a program's own key is written `custom:<name>`, the name in
+  lowercase letters, digits, and underscores, beginning with a letter. The keys that the
+  texts of `26.1215` named or its examples wrote, without a type, are declared, each key
+  that mirrors a trial column with that column's type.
 - **Renamed:** `bdm:RuntimeInstance` → `bdm:Run`; `bdm:runtime_id` → `bdm:run_id`;
   `bdm:session_id` → `bdm:session_uuid`; `bdm:episode_index` → `bdm:timebin_index`;
   `bdm:key` → `bdm:key_name`, which holds the key's position as the W3C UI Events code
