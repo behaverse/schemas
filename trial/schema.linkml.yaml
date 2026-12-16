@@ -73,7 +73,7 @@ enums:
       random:
         description: "The program drew it when the run, or its session, started."
   EnginePlatformEnum:
-    description: "The platform a program ran on, as the game engines name it: the web counts as a platform. The list is not exhaustive."
+    description: "The platform a program ran on, as the game engines Unity and Godot name it: the web counts as a platform. The list is not exhaustive."
     annotations:
       exhaustive: false
     permissible_values:
@@ -886,7 +886,7 @@ classes:
             value:
             - "Often redundant with `timebin_index`, but not always: in multitask settings an agent may emit two distinct responses at (approximately) the same time; each response gets its own `response_index`, but both share one `timebin_index` value."
             - "In a questionnaire where agents may answer questions in any order, stimulus_index encodes the order of the questions on the page while response_index encodes the order in which the agent answered them."
-            - "Not to be confused with response_option_index (which option was chosen) or response_id (an identifier unique within this table, assigned in the order in which the rows begin)."
+            - "Not to be confused with response_option_index (which option was chosen) or response_id (an identifier unique within the run, assigned in the order in which the rows begin)."
       language:
         range: string
         pattern: "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$"
@@ -1151,7 +1151,7 @@ classes:
         - range: string
         - range: integer
         required: true
-        description: "Is a unique identifier for the (unitary, set or sequence of) stimuli presented during a trial; if those exact same stimuli are repeated in a different trial, that trial would have the same value for stimulus_id. stimulus_id may also be used to refer to a specific message or question in a questionnaire."
+        description: "The names of the stimuli presented during a trial, one entry for each stimulus, in the order shown; if those exact same stimuli are repeated in a different trial, that trial would have the same value for stimulus_id. stimulus_id may also be used to refer to a specific message or question in a questionnaire."
         annotations:
           categories:
             value:
@@ -1315,7 +1315,7 @@ classes:
       stimulus_role:
         multivalued: true
         range: StimulusRoleEnum
-        description: "The role the stimulus plays within the trial."
+        description: "The roles the stimuli of the trial play within the trial."
         annotations:
           categories:
             value:
@@ -1436,7 +1436,7 @@ classes:
           notes:
             value:
             - "When expected_response_option_index = 0, it means that the agent should not respond at all. `0` stands alone: it is not combined with other entries."
-            - "`;` separates alternatives, and nothing else. Where one response is itself a sequence, each alternative is written in the task's own form, which must not use `;`. The list is complete: it holds every response the task accepts on that trial. A set of correct responses that cannot be listed leaves the column empty; `correct` then holds the judgement, and the dataset's codebook states the rule."
+            - "`;` separates alternatives, and nothing else. The list is complete: it holds every response the task accepts on that trial. A set of correct responses that cannot be listed leaves both this column and `expected_response_description` empty; `correct` then holds the judgment, and the dataset's codebook states the rule."
             - "Sometimes stimuli serve both as stimuli and as response options as agents have to click on a particular stimuli to give their response (e.g., spatial span, odd one out). It is convenient in those cases to use stimulus_position_index to order/index the options (i.e., option_index == stimulus_position_index) and consequently also the responses."
       expected_response_description:
         multivalued: true
@@ -1448,6 +1448,9 @@ classes:
             - "Expectation"
           bdm_type:
             value: "list[string]"
+          notes:
+            value:
+            - "`;` separates alternatives, and nothing else. Where one response is itself a sequence, such as the moves of a Tower of London solution, each alternative is written in the task's own form, which must not use `;`. The list is complete, as in `expected_response_option_index`, and a set of correct responses that cannot be listed leaves both columns empty."
       response_structure:
         range: ResponseStructureEnum
         description: "The structure of the response required by the agent."
@@ -2044,7 +2047,7 @@ classes:
         multivalued: true
         range: StimulusRoleEnum
         required: true
-        description: "Describes the role the stimulus plays in the trial."
+        description: "Describes the role or roles the stimulus plays in the trial."
         annotations:
           categories:
             value:
@@ -3128,7 +3131,7 @@ classes:
         any_of:
         - range: string
         - range: integer
-        description: "The stimulus (or stimulus set/sequence) presented in this stage."
+        description: "The stimuli presented in this stage, one entry for each stimulus."
         annotations:
           categories:
             value:

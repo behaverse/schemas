@@ -24,7 +24,7 @@ A trial is a single instance of a participant interacting with a task. Trial inf
 | **Subtrial** | 20 | Per-stage detail for staged trials (e.g. the two-step); the trial row stays the unit. |
 | **TrialParameter** | 10 | Ground-truth generative parameters that vary trial to trial, long format. |
 | **TaskParameter** | 10 | Ground-truth generative parameters constant across a run, long format. |
-| **Score** | 14 | Scores summarising a whole run (subscale totals, thresholds), long format. |
+| **Score** | 14 | Scores summarizing a whole run (subscale totals, thresholds), long format. |
 
 ## Conventions
 
@@ -58,7 +58,7 @@ The Shepard task draws its stimuli from a set of eight shapes, `shj_shapes`. Two
 
 A reader takes a `Response` row's `stimulus_source` and `stimulus_id`, and reads the row with the same `run_id` and that `stimulus_id` in `stimuli/<stimulus_source>.csv`.
 
-**The listing of a set.** An instrument that draws from a set lists the whole set once, in a folder named as the instrument's file: `instruments/<instrument_id>/stimuli/<source>.csv` for stimuli and `instruments/<instrument_id>/options/<source>.csv` for options. Its key is `index`, counted from 1, which `index_in_source` (in `Response`, `stimulus_index_in_source`) points to; its feature columns are those of the run's source table, and the row of a member drawn in a run carries the feature values of its row in the listing. The listing describes the instrument: every member the task could show, shown or not. Reading a run's data does not need it. A set that two instruments use is listed under each. The instrument's folder and file are not yet specified by a schema family of this repository.
+**The listing of a set.** An instrument that draws from a set lists the whole set once, in a folder named as the instrument's file: `instruments/<instrument_id>/stimuli/<source>.csv` for stimuli and `instruments/<instrument_id>/options/<source>.csv` for options. Its key is `index`, counted from 1, which `index_in_source` (in `Response`, `stimulus_index_in_source`) points to; its feature columns are those of the run's source table, and the row of a member drawn in a run carries the feature values of its row in the listing. The listing describes the instrument: every member the task could show, shown or not. Reading a run's data does not need it. A set that two instruments use is listed under each. The instrument's file is specified by the `instrument` family of this repository; the listings in its folder are not.
 
 ## Artifacts
 

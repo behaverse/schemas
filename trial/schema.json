@@ -16,7 +16,7 @@
       "type": "string"
     },
     "EnginePlatformEnum": {
-      "description": "The platform a program ran on, as the game engines name it: the web counts as a platform. The list is not exhaustive.",
+      "description": "The platform a program ran on, as the game engines Unity and Godot name it: the web counts as a platform. The list is not exhaustive.",
       "title": "EnginePlatformEnum",
       "type": "string"
     },
@@ -1135,7 +1135,7 @@
           "title": "Stimulus Duration"
         },
         "stimulus_id": {
-          "description": "Is a unique identifier for the (unitary, set or sequence of) stimuli presented during a trial; if those exact same stimuli are repeated in a different trial, that trial would have the same value for stimulus_id. stimulus_id may also be used to refer to a specific message or question in a questionnaire.",
+          "description": "The names of the stimuli presented during a trial, one entry for each stimulus, in the order shown; if those exact same stimuli are repeated in a different trial, that trial would have the same value for stimulus_id. stimulus_id may also be used to refer to a specific message or question in a questionnaire.",
           "items": {
             "anyOf": [
               {
@@ -1193,7 +1193,7 @@
           "title": "Stimulus Position Index"
         },
         "stimulus_role": {
-          "description": "The role the stimulus plays within the trial.",
+          "description": "The roles the stimuli of the trial play within the trial.",
           "items": {
             "$ref": "#/$defs/StimulusRoleEnum"
           },
@@ -1646,7 +1646,7 @@
           "title": "Response Id"
         },
         "role": {
-          "description": "Describes the role the stimulus plays in the trial.",
+          "description": "Describes the role or roles the stimulus plays in the trial.",
           "items": {
             "$ref": "#/$defs/StimulusRoleEnum"
           },
@@ -2381,7 +2381,7 @@
           "title": "Score"
         },
         "stimulus_id": {
-          "description": "The stimulus (or stimulus set/sequence) presented in this stage.",
+          "description": "The stimuli presented in this stage, one entry for each stimulus.",
           "items": {
             "anyOf": [
               {

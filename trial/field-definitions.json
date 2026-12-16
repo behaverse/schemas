@@ -536,7 +536,7 @@
           "notes": [
             "Often redundant with `timebin_index`, but not always: in multitask settings an agent may emit two distinct responses at (approximately) the same time; each response gets its own `response_index`, but both share one `timebin_index` value.",
             "In a questionnaire where agents may answer questions in any order, stimulus_index encodes the order of the questions on the page while response_index encodes the order in which the agent answered them.",
-            "Not to be confused with response_option_index (which option was chosen) or response_id (an identifier unique within this table, assigned in the order in which the rows begin)."
+            "Not to be confused with response_option_index (which option was chosen) or response_id (an identifier unique within the run, assigned in the order in which the rows begin)."
           ]
         },
         {
@@ -847,7 +847,7 @@
           "name": "stimulus_id",
           "type": "list[id]",
           "requirement": "required",
-          "description": "Is a unique identifier for the (unitary, set or sequence of) stimuli presented during a trial; if those exact same stimuli are repeated in a different trial, that trial would have the same value for stimulus_id. stimulus_id may also be used to refer to a specific message or question in a questionnaire.",
+          "description": "The names of the stimuli presented during a trial, one entry for each stimulus, in the order shown; if those exact same stimuli are repeated in a different trial, that trial would have the same value for stimulus_id. stimulus_id may also be used to refer to a specific message or question in a questionnaire.",
           "range": "The name of the stimulus presented, not the key of a row of the `Stimulus` table",
           "notes": [
             "For a trial with one stimulus, this is the `object_id` of the trial's row in the `Stimulus` table. The rows of the `Stimulus` table are joined to their `Response` row by `response_id`, never by `stimulus_id`.",
@@ -1065,7 +1065,7 @@
           "name": "stimulus_role",
           "type": "list[enum]",
           "requirement": "optional",
-          "description": "The role the stimulus plays within the trial.",
+          "description": "The roles the stimuli of the trial play within the trial.",
           "values": [
             {
               "value": "target",
@@ -1411,7 +1411,7 @@
           "description": "The index of the option the agent is expected to choose from the set of options or, when a trial has several correct responses, the index of each of them, separated by `;` in a CSV file.",
           "notes": [
             "When expected_response_option_index = 0, it means that the agent should not respond at all. `0` stands alone: it is not combined with other entries.",
-            "`;` separates alternatives, and nothing else. Where one response is itself a sequence, each alternative is written in the task's own form, which must not use `;`. The list is complete: it holds every response the task accepts on that trial. A set of correct responses that cannot be listed leaves the column empty; `correct` then holds the judgement, and the dataset's codebook states the rule.",
+            "`;` separates alternatives, and nothing else. The list is complete: it holds every response the task accepts on that trial. A set of correct responses that cannot be listed leaves both this column and `expected_response_description` empty; `correct` then holds the judgment, and the dataset's codebook states the rule.",
             "Sometimes stimuli serve both as stimuli and as response options as agents have to click on a particular stimuli to give their response (e.g., spatial span, odd one out). It is convenient in those cases to use stimulus_position_index to order/index the options (i.e., option_index == stimulus_position_index) and consequently also the responses."
           ]
         },
@@ -1422,7 +1422,10 @@
           "name": "expected_response_description",
           "type": "list[string]",
           "requirement": "optional",
-          "description": "A description of the expected response using the same convention as response_description or, when a trial has several correct responses, a description of each of them, separated by `;` in a CSV file."
+          "description": "A description of the expected response using the same convention as response_description or, when a trial has several correct responses, a description of each of them, separated by `;` in a CSV file.",
+          "notes": [
+            "`;` separates alternatives, and nothing else. Where one response is itself a sequence, such as the moves of a Tower of London solution, each alternative is written in the task's own form, which must not use `;`. The list is complete, as in `expected_response_option_index`, and a set of correct responses that cannot be listed leaves both columns empty."
+          ]
         },
         {
           "categories": [
@@ -2106,7 +2109,7 @@
           "name": "role",
           "type": "list[enum]",
           "requirement": "required",
-          "description": "Describes the role the stimulus plays in the trial.",
+          "description": "Describes the role or roles the stimulus plays in the trial.",
           "values": [
             {
               "value": "target",
@@ -3367,7 +3370,7 @@
           "name": "stimulus_id",
           "type": "list[id]",
           "requirement": "optional",
-          "description": "The stimulus (or stimulus set/sequence) presented in this stage.",
+          "description": "The stimuli presented in this stage, one entry for each stimulus.",
           "range": "The name of the stimulus presented, as in the `Response` table; not the key of a row of the `Stimulus` table"
         },
         {
