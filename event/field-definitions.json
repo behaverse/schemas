@@ -8,7 +8,7 @@
       "name": "id",
       "type": "string",
       "requirement": "required",
-      "description": "The event's identifier: a UUID (RFC 9562) in its standard string form, assigned by the program that writes the event. It is assigned once, and does not change when the event is stored, merged or sent again. A store that receives an older event without one assigns it."
+      "description": "The event's identifier: a UUID (RFC 9562) in its standard string form, assigned by the program that writes the event. It is assigned once, and does not change when the event is stored, merged, or sent again. A store that receives an older event without one assigns it."
     },
     {
       "name": "actor",
@@ -217,7 +217,7 @@
         },
         {
           "value": "bdm:trial_ended",
-          "description": "Trial finalized; a Response (trial) row is created. Carries the canonical response_*, response_time, correct and timed_out; its bdm:response_id is in context.extensions, as on every event of the row. Exactly one per trial.",
+          "description": "Trial finalized; a Response (trial) row is created. Carries the canonical response_*, response_time, correct, and timed_out; its bdm:response_id is in context.extensions, as on every event of the row. Exactly one per trial.",
           "layer": "system",
           "object_types": [
             "bdm:Trial"
@@ -276,13 +276,13 @@
       "name": "result",
       "type": "object",
       "requirement": "optional",
-      "description": "The outcome of the event (e.g. accuracy, response_time, score). Domain-specific payload lives under `result.extensions`, keyed by `bdm:` keys and `custom:` keys."
+      "description": "What the event's action produced or carries (e.g., `bdm:response_time`, `bdm:correct`), under `result.extensions`, keyed by `bdm:` keys and `custom:` keys."
     },
     {
       "name": "context",
       "type": "object",
       "requirement": "optional",
-      "description": "Contextual information (study, studyflow, and the session→activity→run→block→trial scoping hierarchy) under `context.extensions`, keyed by `bdm:` keys and `custom:` keys."
+      "description": "Contextual information (the study, and the session→activity→run→block→trial scoping hierarchy) under `context.extensions`, keyed by `bdm:` keys and `custom:` keys."
     },
     {
       "name": "version",
@@ -369,7 +369,7 @@
       "values": [
         {
           "value": "bdm:Run",
-          "description": "One specific run of an Activity (distinguishes restarts)."
+          "description": "One execution of an Activity (distinguishes restarts)."
         },
         {
           "value": "bdm:Screen",
@@ -429,7 +429,7 @@
         },
         {
           "value": "bdm:LocaleSwitch",
-          "description": "A programmatic locale change."
+          "description": "A programmatic change of the run's language."
         }
       ],
       "values_exhaustive": true

@@ -12,7 +12,7 @@
 | `misspelled-key.json` | `context.extensions` has `bdm:respone_id`, a `bdm:` key BDM does not define. |
 | `no-prefix.json` | `context.extensions` has `run_id`, a key with neither prefix. |
 | `underscore-prefix.json` | `context.extensions` has `bdm_run_id`, a key with neither prefix. |
-| `custom-upper.json` | `object.extensions` has `custom:Volume`; a `custom:` name is lowercase. |
+| `custom-upper.json` | `object.extensions` has `custom:Volume`; a `custom:` name is in lowercase letters, digits, and underscores. |
 | `custom-empty.json` | `object.extensions` has `custom:`, with no name. |
 | `wrong-type.json` | `object.extensions` has `bdm:index_in_trial` as a string (`"1"`). |
 | `runtime-id.json` | `context.extensions` has `bdm:runtime_id`, renamed `bdm:run_id`. |
@@ -23,4 +23,4 @@
 | `feedback-kind.json` | `object.extensions` has `bdm:feedback_kind`, replaced by `bdm:feedback_description`. |
 | `locale.json` | `context.extensions` has `bdm:locale`; a change of language is recorded on a `bdm:LocaleSwitch`. |
 | `option-index.json` | `object.extensions` has `bdm:option_index`, which BDM does not define. |
-| `consent-declined.json` | The verb is `bdm:consent_declined`; a declined consent is `bdm:declined`. |
+| `consent-declined.json` | The verb is `bdm:consent_declined`, which BDM does not define; a declined consent is `bdm:declined`. |

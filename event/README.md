@@ -10,10 +10,10 @@ Raw experimental events for cognitive tests, questionnaires, and games. An xAPI-
 
 ## Vocabulary at a glance
 
-- **26 verbs** across 6 layers: Run lifecycle (7), presentation (1 polymorphic), agent interaction (12), system (3), recording (2), navigation (1).
+- **27 verbs** across 6 layers: Run lifecycle (7), presentation (1 polymorphic), agent interaction (13), system (3), recording (2), navigation (1).
 - **16 object types:** Run, Screen, Panel, Stimulus, Option, Trial, UIComponent, Window, Feedback, Outcome, ConsentForm, Consent, Recording, Timer, Scorer, LocaleSwitch.
 - **5 actor types:** Agent, Group, Engine, Orchestrator, Researcher.
-- **56 `bdm:` keys**, each declared with its type in the map where it goes: `context.extensions` (the keys that place an event), `result.extensions` (what the event's action produced or carries) and `object.extensions` (what describes the object). The schema refuses a `bdm:` key it does not declare and a key with neither prefix. A program's own key is written `custom:<name>` and described in the dataset card's codebook. The keys, their types, maps and events are listed in [`field-definitions.json`](field-definitions.json).
+- **56 `bdm:` keys**, each declared with its type in each map where it goes: `context.extensions` (the keys that place an event), `result.extensions` (what the event's action produced or carries), and `object.extensions` (what describes the object). Each map refuses a `bdm:` key it does not declare and a key with neither prefix. A program's own key is written `custom:<name>`, the name in lowercase letters, digits, and underscores, beginning with a letter, and described in the dataset card's codebook. The keys, their types, maps, and events are listed in [`field-definitions.json`](field-definitions.json).
 
 ## Scoping hierarchy
 
@@ -50,11 +50,13 @@ See [`examples/events.ndjson`](examples/events.ndjson) for a worked stream.
 
 Relocated from the Behaverse questionnaire project (`schemas/events`, v26.0605), **canonicalized to `event` (singular)** to match `trial` and the BDM convention. Realizes BDM deviations **D4** (this vocabulary), **D5** (`agent` → `actor`, applied), and **D6** (the scoping hierarchy).
 
-- The events a key goes on are stated in its description and not checked: a per-verb contract for `result` is a follow-up.
+- The events a key goes on are stated in its description and not checked.
 
 ## Deviations from xAPI
 
-- **`type` and `extensions` on the object.** An event's object names its type `type` and what describes it `extensions`; xAPI names these `objectType` and `definition`. The actor's type is `type` too.
+The envelope departs from xAPI in other ways as well, such as a `verb` written as a string where xAPI writes an object; this section lists the names of the event's object and `cause`.
+
+- **`type` and `extensions` on the object.** An event's object names its type `type` and what describes it `extensions`; xAPI names the kind of object `objectType` and puts an activity's type and extensions in its `definition` (`definition.type`, `definition.extensions`). The actor's type is `type` too.
 - **`cause`.** An event may name the earlier event that caused it in a top-level `cause`, holding that event's `id`; xAPI's nearest place is `context.statement`.
 
 ## Versioning

@@ -7,7 +7,7 @@
   },
   "verb": "bdm:consent_declined",
   "object": {
-    "type": "bdm:Consent",
-    "id": "consent_1"
+    "type": "bdm:Run",
+    "id": "run_550e8400-e29b"
   }
 }

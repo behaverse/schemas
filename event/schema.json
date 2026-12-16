@@ -129,7 +129,7 @@
     },
     "ContextExtensions": {
       "additionalProperties": false,
-      "description": "The keys that place an event: the study, the session, the activity, the run, the block, the trial and the row. Each `bdm:` key is declared below with its type. A key BDM does not define is written `custom:<name>` and described in the dataset card's codebook; any other key is refused.",
+      "description": "The keys that place an event: the study, the session, the activity, the run, the block, the trial, and the row. Each `bdm:` key is declared below with its type. A key BDM does not define is written `custom:<name>`, the name in lowercase letters, digits, and underscores, beginning with a letter, and described in the dataset card's codebook; any other key is refused.",
       "properties": {
         "bdm:activity_index": {
           "description": "The activity's place in its session, as `activity_index`. On every event of an activity.",
@@ -292,11 +292,11 @@
               "type": "null"
             }
           ],
-          "description": "Contextual information (study, studyflow, and the session→activity→run→block→trial scoping hierarchy) under `context.extensions`, keyed by `bdm:` keys and `custom:` keys.",
+          "description": "Contextual information (the study, and the session→activity→run→block→trial scoping hierarchy) under `context.extensions`, keyed by `bdm:` keys and `custom:` keys.",
           "title": "Context"
         },
         "id": {
-          "description": "The event's identifier: a UUID (RFC 9562) in its standard string form, assigned by the program that writes the event. It is assigned once, and does not change when the event is stored, merged or sent again. A store that receives an older event without one assigns it.",
+          "description": "The event's identifier: a UUID (RFC 9562) in its standard string form, assigned by the program that writes the event. It is assigned once, and does not change when the event is stored, merged, or sent again. A store that receives an older event without one assigns it.",
           "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
           "type": "string",
           "title": "Id"
@@ -315,7 +315,7 @@
               "type": "null"
             }
           ],
-          "description": "The outcome of the event (e.g. accuracy, response_time, score). Domain-specific payload lives under `result.extensions`, keyed by `bdm:` keys and `custom:` keys.",
+          "description": "What the event's action produced or carries (e.g., `bdm:response_time`, `bdm:correct`), under `result.extensions`, keyed by `bdm:` keys and `custom:` keys.",
           "title": "Result"
         },
         "stored": {
@@ -437,7 +437,7 @@
     },
     "ObjectExtensions": {
       "additionalProperties": false,
-      "description": "The keys of what describes the event's object. Each `bdm:` key is declared below with its type. A key BDM does not define is written `custom:<name>` and described in the dataset card's codebook; any other key is refused.",
+      "description": "The keys of what describes the event's object. Each `bdm:` key is declared below with its type. A key BDM does not define is written `custom:<name>`, the name in lowercase letters, digits, and underscores, beginning with a letter, and described in the dataset card's codebook; any other key is refused.",
       "properties": {
         "bdm:description": {
           "description": "The text as displayed, with any value filled in, as `Stimulus.description`. On the `bdm:presented` of a message.",
@@ -600,7 +600,7 @@
     },
     "ResultExtensions": {
       "additionalProperties": false,
-      "description": "The keys of what the event's action produced or carries. Each `bdm:` key is declared below with its type. A key BDM does not define is written `custom:<name>` and described in the dataset card's codebook; any other key is refused.",
+      "description": "The keys of what the event's action produced or carries. Each `bdm:` key is declared below with its type. A key BDM does not define is written `custom:<name>`, the name in lowercase letters, digits, and underscores, beginning with a letter, and described in the dataset card's codebook; any other key is refused.",
       "properties": {
         "bdm:abandon_at_trial": {
           "anyOf": [

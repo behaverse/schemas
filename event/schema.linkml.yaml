@@ -226,7 +226,7 @@ enums:
             value:
             - 'bdm:Trial'
       'bdm:trial_ended':
-        description: "Trial finalized; a Response (trial) row is created. Carries the canonical response_*, response_time, correct and timed_out; its bdm:response_id is in context.extensions, as on every event of the row. Exactly one per trial."
+        description: "Trial finalized; a Response (trial) row is created. Carries the canonical response_*, response_time, correct, and timed_out; its bdm:response_id is in context.extensions, as on every event of the row. Exactly one per trial."
         annotations:
           layer: system
           object_types:
@@ -266,7 +266,7 @@ enums:
     description: "The canonical bdm: object-type vocabulary."
     permissible_values:
       'bdm:Run':
-        description: "One specific run of an Activity (distinguishes restarts)."
+        description: "One execution of an Activity (distinguishes restarts)."
       'bdm:Screen':
         description: "One screen unit (questionnaire page, instruction screen, trial screen)."
       'bdm:Panel':
@@ -296,7 +296,7 @@ enums:
       'bdm:Scorer':
         description: "A Scorer entity invocation."
       'bdm:LocaleSwitch':
-        description: "A programmatic locale change."
+        description: "A programmatic change of the run's language."
   ActorTypeEnum:
     description: "The canonical bdm: actor-type vocabulary."
     permissible_values:
@@ -325,7 +325,7 @@ classes:
         required: true
         range: string
         pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-        description: "The event's identifier: a UUID (RFC 9562) in its standard string form, assigned by the program that writes the event. It is assigned once, and does not change when the event is stored, merged or sent again. A store that receives an older event without one assigns it."
+        description: "The event's identifier: a UUID (RFC 9562) in its standard string form, assigned by the program that writes the event. It is assigned once, and does not change when the event is stored, merged, or sent again. A store that receives an older event without one assigns it."
         annotations:
           bdm_type:
             value: string
@@ -363,14 +363,14 @@ classes:
       result:
         range: Result
         slot_uri: bdm:result
-        description: The outcome of the event (e.g. accuracy, response_time, score). Domain-specific payload lives under `result.extensions`, keyed by `bdm:` keys and `custom:` keys.
+        description: What the event's action produced or carries (e.g., `bdm:response_time`, `bdm:correct`), under `result.extensions`, keyed by `bdm:` keys and `custom:` keys.
         annotations:
           bdm_type:
             value: object
       context:
         range: Context
         slot_uri: bdm:context
-        description: Contextual information (study, studyflow, and the session→activity→run→block→trial scoping hierarchy) under `context.extensions`, keyed by `bdm:` keys and `custom:` keys.
+        description: Contextual information (the study, and the session→activity→run→block→trial scoping hierarchy) under `context.extensions`, keyed by `bdm:` keys and `custom:` keys.
         annotations:
           bdm_type:
             value: object
@@ -476,7 +476,7 @@ classes:
         description: Contextual payload keyed by `bdm:` keys and `custom:` keys.
 
   ContextExtensions:
-    description: "The keys that place an event: the study, the session, the activity, the run, the block, the trial and the row. Each `bdm:` key is declared below with its type. A key BDM does not define is written `custom:<name>` and described in the dataset card's codebook; any other key is refused."
+    description: "The keys that place an event: the study, the session, the activity, the run, the block, the trial, and the row. Each `bdm:` key is declared below with its type. A key BDM does not define is written `custom:<name>`, the name in lowercase letters, digits, and underscores, beginning with a letter, and described in the dataset card's codebook; any other key is refused."
     annotations:
       custom_keys_prefixed: true
     attributes:
@@ -563,7 +563,7 @@ classes:
           events: "the events of a time bin"
 
   ResultExtensions:
-    description: "The keys of what the event's action produced or carries. Each `bdm:` key is declared below with its type. A key BDM does not define is written `custom:<name>` and described in the dataset card's codebook; any other key is refused."
+    description: "The keys of what the event's action produced or carries. Each `bdm:` key is declared below with its type. A key BDM does not define is written `custom:<name>`, the name in lowercase letters, digits, and underscores, beginning with a letter, and described in the dataset card's codebook; any other key is refused."
     annotations:
       custom_keys_prefixed: true
     attributes:
@@ -839,7 +839,7 @@ classes:
           range_description: "a BCP 47 tag"
 
   ObjectExtensions:
-    description: "The keys of what describes the event's object. Each `bdm:` key is declared below with its type. A key BDM does not define is written `custom:<name>` and described in the dataset card's codebook; any other key is refused."
+    description: "The keys of what describes the event's object. Each `bdm:` key is declared below with its type. A key BDM does not define is written `custom:<name>`, the name in lowercase letters, digits, and underscores, beginning with a letter, and described in the dataset card's codebook; any other key is refused."
     annotations:
       custom_keys_prefixed: true
     attributes:
