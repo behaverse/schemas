@@ -24,7 +24,7 @@ their type `objectType`, and its maps of keys are no longer open.
   texts of `26.1215` named or its examples wrote, without a type, are declared, each key
   that mirrors a trial column with that column's type.
 - **Renamed:** `bdm:RuntimeInstance` → `bdm:Run`; `bdm:runtime_id` → `bdm:run_id`;
-  `bdm:session_id` → `bdm:session_uuid`; `bdm:episode_index` → `bdm:timebin_index`;
+  `bdm:session_id` → `bdm:session_uuid`;
   `bdm:key` → `bdm:key_name`, which holds the key's position as the W3C UI Events code
   values name it (`KeyJ`, `Space`), as `Input.key_name` does; `bdm:feedback_kind`, in
   `result.extensions`, → `bdm:feedback_description`, a list of the trial family's
@@ -55,7 +55,8 @@ their type `objectType`, and its maps of keys are no longer open.
   `bdm:consent_declined` is not a BDM verb.
 - **Keys of this release:** `bdm:study_id`; `bdm:run_seed` and `bdm:run_seed_source` on
   `bdm:initialized`; `bdm:option_id`, the options an option belongs to, as
-  `Response.option_id`; and the keys of a message's object, `bdm:description`,
+  `Response.option_id`; `bdm:timebin_index`, as the trial column `timebin_index`; and the
+  keys of a message's object, `bdm:description`,
   `bdm:description_en`, `bdm:language`, `bdm:role`, `bdm:version`, and
   `bdm:index_in_trial`, with `bdm:modality` and `bdm:volume_db` on a presentation.
 
