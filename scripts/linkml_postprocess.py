@@ -73,10 +73,14 @@ def postprocess_schema(schema: Dict[str, Any], sv: SchemaView) -> Dict[str, Any]
     # default range's `type` beside it. JSON Schema applies both, so `type: string` +
     # `anyOf: [string, integer]` silently means "string only" — the union never takes
     # effect. Drop the redundant sibling so the artifact means what the source says.
+    # A multivalued union carries the pair on its `items`, so the same applies there.
     for props in _iter_property_blocks(schema):
         for pschema in props.values():
-            if isinstance(pschema, dict) and "anyOf" in pschema:
-                pschema.pop("type", None)
+            if not isinstance(pschema, dict):
+                continue
+            for node in (pschema, pschema.get("items")):
+                if isinstance(node, dict) and "anyOf" in node:
+                    node.pop("type", None)
 
     # (i) Open value sets: an enum annotated `exhaustive: false` documents its known
     # values without closing the set (custom labels are allowed by the field's own
