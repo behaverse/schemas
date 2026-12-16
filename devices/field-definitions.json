@@ -2,7 +2,7 @@
   "schema": "devices",
   "version": "26.1213",
   "namespace": "https://behaverse.org/schemas/devices",
-  "description": "The device roster of a dataset: `devices.csv` at the dataset root, one row per recording device, holding device-lifetime facts — device type and platform, display geometry, calibration and its provenance, capabilities. Referenced by the trial family's `StudyflowLog.device_id`. Run-lifetime facts (recording engine, viewing distance) stay on the run log.",
+  "description": "The device roster of a dataset: `devices.csv` at the dataset root, one row per recording device, holding device-lifetime facts — device type and operating system, display geometry, calibration and its provenance, capabilities. Referenced by the trial family's `StudyflowLog.device_id`. Run-lifetime facts (recording engine, viewing distance) stay on the run log.",
   "tables": [
     {
       "name": "Device",
@@ -10,7 +10,7 @@
       "docs_url": "https://behaverse.org/schemas/devices/device",
       "description": "One recording device in the dataset. Shipped as `devices.csv` at the dataset root, one row per device: identity, display geometry, calibration with provenance, and capabilities. Referenced by `StudyflowLog.device_id` in the trial family.",
       "notes": [
-        "A device is reused across runs, sessions, and agents; a calibration belongs to the device. Run-lifetime facts — the recording engine (`engine_name`/`engine_version`) and the viewing distance (`screen_distance`) — live on the trial family's `StudyflowLog`, not here.",
+        "A device is reused across runs, sessions, and agents; a calibration belongs to the device. Run-lifetime facts — the recording engine (`engine_name`/`engine_version`/`engine_platform`) and the viewing distance (`screen_distance`) — live on the trial family's `StudyflowLog`, not here.",
         "Physical lengths are centimetres (BIDS' `ScreenSize`/`ScreenDistance` use metres; divide by 100 to map).",
         "Every participant-supplied value is optional. A refusal is recorded (`declined`), and so is an answer of not knowing (`did_not_know`); both are distinct from absence.",
         "A dataset may add columns for facts about a device not specified here. Each is named `custom_` followed by a name that follows BDM's naming conventions (e.g., `custom_headphones_present`) and is described in the codebook of the dataset card. Any other column not specified here is an error."
@@ -48,10 +48,10 @@
           "values_exhaustive": false
         },
         {
-          "name": "platform",
+          "name": "os_name",
           "type": "string",
           "requirement": "optional",
-          "description": "Operating platform of the device (e.g., `windows`, `macos`, `linux`, `web`, `android`, `ios`)."
+          "description": "Operating system of the device (e.g., `windows`, `macos`, `linux`, `android`, `ios`)."
         },
         {
           "name": "os_version",

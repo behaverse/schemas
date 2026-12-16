@@ -75,6 +75,14 @@
           ],
           "title": "Microphone Present"
         },
+        "os_name": {
+          "description": "Operating system of the device (e.g., `windows`, `macos`, `linux`, `android`, `ios`).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Os Name"
+        },
         "os_version": {
           "description": "Version of the operating system, free-form.",
           "type": [
@@ -90,14 +98,6 @@
             "null"
           ],
           "title": "Pixel Aspect Verified"
-        },
-        "platform": {
-          "description": "Operating platform of the device (e.g., `windows`, `macos`, `linux`, `web`, `android`, `ios`).",
-          "type": [
-            "string",
-            "null"
-          ],
-          "title": "Platform"
         },
         "px_per_cm": {
           "description": "Pixel density of the display: device pixels per centimetre, as calibrated or derived. The bridge from pixel geometry to physical size.",
