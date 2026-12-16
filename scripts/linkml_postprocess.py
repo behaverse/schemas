@@ -375,7 +375,7 @@ def postprocess_context(context_doc: Dict[str, Any], sv: SchemaView) -> Dict[str
     _add_secondary_mappings(ctx, sv, slots_by_name)
 
     # (h) Deep-merge the schema-level `context_overrides` annotation (bespoke JSON-LD
-    # constructs LinkML cannot generate from slots alone — e.g. objectType->@type,
+    # constructs LinkML cannot generate from slots alone — e.g. type->@type,
     # @container:@list, extra prefixes, @type:@id terms). Applied last so it wins.
     overrides = _schema_annotation_json(sv, "context_overrides")
     if isinstance(overrides, dict):
