@@ -1,6 +1,6 @@
 # Behaverse Devices Schema
 
-**Version:** v26.1213
+**Version:** v26.1217
 **Namespace:** `https://behaverse.org/schemas/devices#`
 
 ## Overview

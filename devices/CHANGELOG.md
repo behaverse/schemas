@@ -2,7 +2,7 @@
 
 All notable changes to the Behaverse Devices Schema are documented in this file.
 
-## [Unreleased]
+## [26.1217] - 2026-12-17
 
 ### Breaking
 
