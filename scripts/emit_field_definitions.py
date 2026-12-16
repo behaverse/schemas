@@ -128,6 +128,11 @@ def _field(slot, sv: SchemaView, emit_values: bool = True) -> dict:
             v = {"value": str(pv.text)}
             if pv.description:
                 v["description"] = pv.description
+            # A verb's layer and the object types it acts on (the event family).
+            for extra in ("layer", "object_types"):
+                a = _ann(pv, extra)
+                if a is not _MISSING:
+                    v[extra] = _plain(a)
             values.append(v)
         out["values"] = values
         exhaustive = _ann(enum_def, "exhaustive")
@@ -210,30 +215,45 @@ def _plain(obj):
     return obj
 
 
-def build_event(sv: SchemaView, meta: dict) -> dict:
-    """Single-envelope model: the concrete `Event` class -> a flat `fields` list.
+# The event family's maps of `bdm:` keys, in the order the field definitions list them.
+_EVENT_MAPS = [("context", "ContextExtensions"), ("result", "ResultExtensions"),
+               ("object", "ObjectExtensions")]
 
-    The render artifact's fields come specifically from the `Event` envelope class —
-    NOT the abstract `EventDocument` tree_root and NOT `EventBatch`.
+
+def build_event(sv: SchemaView, meta: dict) -> dict:
+    """The event envelope -> a flat `fields` list: the `Event` envelope's fields, then the
+    fields of its actor and object (`actor.type`, `object.type`, ...), then one entry per
+    `bdm:` key (its name, the map it goes in, the events it goes on).
+
+    The fields come from the concrete `Event` class — NOT the abstract `EventDocument`
+    tree_root and NOT `EventBatch`. The verbs, object types and actor types are each
+    field's `values`; a verb's value also carries its `layer` and `object_types`.
     """
     envelope = sv.get_class("Event")
     if envelope is None:
         raise SystemExit("event: no `Event` class found")
-    # No per-field `values` here: the event artifact documents its value sets in the
-    # top-level `vocabularies` key (richer than {value, description} — layers,
-    # object_types), and duplicating the verb list per field would drift from it.
-    fields = [_field(a, sv, emit_values=False) for a in (envelope.attributes or {}).values()]
-    out: dict = {
+    fields = [_field(a, sv) for a in (envelope.attributes or {}).values()]
+    for owner, cls in (("actor", "Actor"), ("object", "EventObject")):
+        for a in (sv.get_class(cls).attributes or {}).values():
+            f = _field(a, sv)
+            f["name"] = f"{owner}.{a.name}"
+            fields.append(f)
+    for mp, cls in _EVENT_MAPS:
+        for a in (sv.get_class(cls).attributes or {}).values():
+            f = _field(a, sv)
+            entry = {"name": a.alias or a.name, "map": mp}
+            events = _ann(a, "events")
+            if events is not _MISSING:
+                entry["events"] = events
+            entry.update({k: v for k, v in f.items() if k != "name"})
+            fields.append(entry)
+    return {
         "schema": meta["schema"],
         "version": meta["version"],
         "namespace": meta["namespace"],
         "description": meta["description"],
         "fields": fields,
     }
-    vocab = _ann(sv.schema, "vocabularies")
-    if vocab is not _MISSING:
-        out["vocabularies"] = _plain(vocab)
-    return out
 
 
 def build(sdir: Path) -> dict:

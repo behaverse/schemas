@@ -40,6 +40,7 @@ import jsonschema
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from families import (CONTEXTS as CONTEXT_SCHEMAS, CUSTOM_COLUMNS, CUSTOM_KEYS,  # noqa: E402
+                      CUSTOM_KEYS_PREFIXED,
                       NAMES as ALL_FAMILIES,
                       SCHEMA_JSON as SCHEMAS)
 
@@ -77,6 +78,20 @@ def check_instrument_conformance(failures: list[str]) -> None:
             loc = "/".join(map(str, err.path)) or "<root>"
             failures.append(f"{path.relative_to(ROOT)}: {loc}: {err.message}")
     for path in sorted((conf / "negative").glob("*.yaml")):
+        if validator.is_valid(_load_document(path)):
+            failures.append(f"{path.relative_to(ROOT)}: accepted, and should be refused")
+
+
+def check_event_conformance(failures: list[str]) -> None:
+    """The event family refuses every file of conformance/negative, each of which departs from
+    examples/minimal_event.json by one change."""
+    schema_path = ROOT / "event" / "schema.json"
+    if not schema_path.exists():
+        failures.append("event/schema.json not found")
+        return
+    schema = json.loads(schema_path.read_text())
+    validator = _validator_cls(schema)(schema)
+    for path in sorted((ROOT / "event" / "conformance" / "negative").glob("*.json")):
         if validator.is_valid(_load_document(path)):
             failures.append(f"{path.relative_to(ROOT)}: accepted, and should be refused")
 
@@ -346,7 +361,7 @@ def check_custom_columns(failures: list[str]) -> None:
     """
     import yaml
 
-    from linkml_postprocess import CUSTOM_COLUMN_PATTERN
+    from linkml_postprocess import CUSTOM_COLUMN_PATTERN, CUSTOM_KEY_PATTERN
 
     expected = {CUSTOM_COLUMN_PATTERN: {}}
     for name in SCHEMAS:
@@ -366,6 +381,12 @@ def check_custom_columns(failures: list[str]) -> None:
             failures.append(f"{name}: the source's `custom_keys` annotation is "
                             f"{str(keys_annotated).lower()}, but scripts/families.py declares "
                             f"{str(keys_opted_in).lower()}")
+        prefixed_annotated = (doc.get("annotations") or {}).get("custom_keys_prefixed") is True
+        prefixed_opted_in = name in CUSTOM_KEYS_PREFIXED
+        if prefixed_annotated != prefixed_opted_in:
+            failures.append(f"{name}: the source's `custom_keys_prefixed` annotation is "
+                            f"{str(prefixed_annotated).lower()}, but scripts/families.py declares "
+                            f"{str(prefixed_opted_in).lower()}")
         if keys_opted_in:
             full = json.loads((ROOT / name / "schema.json").read_text())
             blocks = {"<root>": full, **full.get("$defs", {})}
@@ -400,6 +421,13 @@ def check_custom_columns(failures: list[str]) -> None:
                 if d.get("patternProperties") != expected:
                     failures.append(f"{name}: {cls}: `patternProperties` is "
                                     f"{d.get('patternProperties')!r}, not {expected!r}")
+            elif name in CUSTOM_KEYS_PREFIXED and ((doc.get("classes") or {}).get(cls) or {}).get(
+                    "annotations", {}).get("custom_keys_prefixed") is True:
+                # A map of `bdm:` keys: closed, and open to `custom:<name>` keys only.
+                if d.get("additionalProperties") is not False or \
+                        d.get("patternProperties") != {CUSTOM_KEY_PATTERN: {}}:
+                    failures.append(f"{name}: {cls}: a map of `bdm:` keys must be closed and accept "
+                                    f"only {CUSTOM_KEY_PATTERN!r} beside its declared keys")
             elif "patternProperties" in d and name not in CUSTOM_KEYS:
                 failures.append(f"{name}: {cls}: has `patternProperties`, but "
                                 f"scripts/families.py does not declare `custom_columns`")
@@ -484,6 +512,7 @@ def main() -> int:
     for check, label in [
         (check_bcsv_conformance, "bcsv conformance fixtures agree with schema.json + expected.json"),
         (check_instrument_conformance, "instrument conformance fixtures are accepted or refused"),
+        (check_event_conformance, "event conformance fixtures are refused"),
         (check_instrument_files, "check_instrument.py passes the examples and reports each cross-file fixture once"),
         (check_jsonld_contexts, "JSON-LD contexts expand"),
         (check_linkml_enum_consistency, "LinkML enum examples/defaults are permissible values"),

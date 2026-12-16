@@ -2,101 +2,118 @@
   "batch_id": "kitchensink_all_verbs",
   "events": [
     {
+      "id": "a6dabdfc-f708-5849-989d-80b4b9fa5577",
       "timestamp": "2026-06-05T15:00:00.000Z",
       "actor": {
-        "objectType": "bdm:Engine",
+        "type": "bdm:Engine",
         "id": "behaverse-web-viewer@v26.0603"
       },
       "verb": "bdm:initialized",
       "object": {
-        "objectType": "bdm:RuntimeInstance",
+        "type": "bdm:Run",
         "id": "rt_ks_001"
       },
       "context": {
         "extensions": {
-          "bdm:runtime_id": "rt_ks_001",
-          "bdm:session_id": "session_ks_001"
+          "bdm:study_id": "study_ks",
+          "bdm:run_id": "rt_ks_001",
+          "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4",
+          "bdm:activity_index": 1,
+          "bdm:t": 0.0
+        }
+      },
+      "result": {
+        "extensions": {
+          "bdm:run_seed": 48213,
+          "bdm:run_seed_source": "study"
         }
       }
     },
     {
+      "id": "74a8b860-1288-57f7-ade4-96e0902711af",
       "timestamp": "2026-06-05T15:00:00.200Z",
       "actor": {
-        "objectType": "bdm:Engine",
+        "type": "bdm:Engine",
         "id": "behaverse-web-viewer@v26.0603"
       },
       "verb": "bdm:presented",
       "object": {
-        "objectType": "bdm:ConsentForm",
+        "type": "bdm:ConsentForm",
         "id": "consent_form_v1"
       },
       "context": {
         "extensions": {
-          "bdm:session_id": "session_ks_001"
+          "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4"
         }
       }
     },
     {
+      "id": "2f843caa-9023-5f35-98d4-f72177ea30d2",
       "timestamp": "2026-06-05T15:00:00.350Z",
       "actor": {
-        "objectType": "bdm:Agent",
+        "type": "bdm:Agent",
         "id": "agent_ks_001"
       },
       "verb": "bdm:got_focus",
       "object": {
-        "objectType": "bdm:Window",
+        "type": "bdm:Window",
         "id": "window_main"
       },
       "context": {
         "extensions": {
-          "bdm:session_id": "session_ks_001"
+          "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4"
         }
       }
     },
     {
+      "id": "c8887688-cd0f-563b-9ed4-3926251aa283",
       "timestamp": "2026-06-05T15:00:04.120Z",
       "actor": {
-        "objectType": "bdm:Agent",
+        "type": "bdm:Agent",
         "id": "agent_ks_001"
       },
       "verb": "bdm:clicked",
       "object": {
-        "objectType": "bdm:UIComponent",
+        "type": "bdm:UIComponent",
         "id": "checkbox_consent_agree"
       },
       "context": {
         "extensions": {
-          "bdm:session_id": "session_ks_001"
+          "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4"
         }
       }
     },
     {
+      "id": "8f82392d-5ac5-5b30-bc75-24f47643d3dc",
       "timestamp": "2026-06-05T15:00:04.125Z",
       "actor": {
-        "objectType": "bdm:Agent",
+        "type": "bdm:Agent",
         "id": "agent_ks_001"
       },
       "verb": "bdm:selected",
       "object": {
-        "objectType": "bdm:Option",
+        "type": "bdm:Option",
         "id": "opt_consent_yes",
-        "name": "I agree to participate"
+        "extensions": {
+          "bdm:name": "I agree to participate"
+        }
       },
       "context": {
         "extensions": {
-          "bdm:session_id": "session_ks_001"
+          "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4"
         }
       }
     },
     {
+      "id": "8624075e-9bcb-53ad-b946-b1a00b0f4d30",
       "timestamp": "2026-06-05T15:00:05.800Z",
       "actor": {
-        "objectType": "bdm:Agent",
+        "type": "bdm:Agent",
         "id": "agent_ks_001"
       },
       "verb": "bdm:consented",
       "object": {
-        "objectType": "bdm:Consent",
+        "type": "bdm:Consent",
         "id": "consent_record_ks_001"
       },
       "result": {
@@ -107,279 +124,418 @@
       },
       "context": {
         "extensions": {
-          "bdm:session_id": "session_ks_001"
+          "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4"
         }
       }
     },
     {
+      "id": "7bb36044-c5b2-5232-b63e-f38589bb406c",
       "timestamp": "2026-06-05T15:00:06.000Z",
       "actor": {
-        "objectType": "bdm:Engine",
+        "type": "bdm:Engine",
         "id": "behaverse-web-viewer@v26.0603"
       },
       "verb": "bdm:started",
       "object": {
-        "objectType": "bdm:RuntimeInstance",
+        "type": "bdm:Run",
         "id": "rt_ks_001"
       },
       "context": {
         "extensions": {
-          "bdm:runtime_id": "rt_ks_001",
-          "bdm:session_id": "session_ks_001"
+          "bdm:run_id": "rt_ks_001",
+          "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4"
         }
       }
     },
     {
+      "id": "ad41b712-3deb-5b9c-adcb-9cb5302deb2e",
       "timestamp": "2026-06-05T15:00:06.200Z",
       "actor": {
-        "objectType": "bdm:Engine",
+        "type": "bdm:Engine",
         "id": "behaverse-web-viewer@v26.0603"
       },
       "verb": "bdm:presented",
       "object": {
-        "objectType": "bdm:Screen",
+        "type": "bdm:Screen",
         "id": "screen_instructions",
-        "name": "Task Instructions"
+        "extensions": {
+          "bdm:name": "Task Instructions"
+        }
       },
       "context": {
         "extensions": {
-          "bdm:session_id": "session_ks_001",
-          "bdm:runtime_id": "rt_ks_001"
+          "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4",
+          "bdm:run_id": "rt_ks_001"
         }
       }
     },
     {
+      "id": "e26e6677-4201-56bb-8bfd-40e2024aaa98",
+      "timestamp": "2026-06-05T15:00:06.200Z",
+      "actor": {
+        "type": "bdm:Engine",
+        "id": "behaverse-web-viewer@v26.0603"
+      },
+      "verb": "bdm:presented",
+      "object": {
+        "type": "bdm:Stimulus",
+        "subtype": "message",
+        "id": "msg_intro",
+        "extensions": {
+          "bdm:name": "Introduction",
+          "bdm:description": "Bienvenue ! Cette tâche dure environ 5 minutes.",
+          "bdm:description_en": "Welcome! This task takes about 5 minutes.",
+          "bdm:language": "fr",
+          "bdm:role": [
+            "introduction"
+          ],
+          "bdm:version": 2,
+          "bdm:index_in_trial": 1,
+          "bdm:modality": "visual"
+        }
+      },
+      "context": {
+        "extensions": {
+          "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4",
+          "bdm:run_id": "rt_ks_001"
+        }
+      }
+    },
+    {
+      "id": "7db8e91f-e287-5d75-9940-c9af97188073",
       "timestamp": "2026-06-05T15:00:15.500Z",
       "actor": {
-        "objectType": "bdm:Agent",
+        "type": "bdm:Agent",
         "id": "agent_ks_001"
       },
       "verb": "bdm:navigated",
       "object": {
-        "objectType": "bdm:Screen",
+        "type": "bdm:Screen",
         "id": "screen_test_block_1",
-        "name": "Test Block 1"
+        "extensions": {
+          "bdm:name": "Test Block 1"
+        }
       },
       "context": {
         "extensions": {
-          "bdm:session_id": "session_ks_001",
-          "bdm:runtime_id": "rt_ks_001"
+          "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4",
+          "bdm:run_id": "rt_ks_001"
+        }
+      },
+      "result": {
+        "extensions": {
+          "bdm:from_screen_id": "screen_instructions",
+          "bdm:to_screen_id": "screen_test_block_1"
         }
       }
     },
     {
+      "id": "210d835f-cede-54a8-b4d5-695c502b8876",
       "timestamp": "2026-06-05T15:00:15.600Z",
       "actor": {
-        "objectType": "bdm:Engine",
+        "type": "bdm:Engine",
         "id": "behaverse-web-viewer@v26.0603"
       },
       "verb": "bdm:recording_started",
       "object": {
-        "objectType": "bdm:Recording",
+        "type": "bdm:Recording",
         "id": "recording_mouse_ks_001"
       },
       "result": {
         "extensions": {
           "bdm:recording_modality": "mouse",
           "bdm:sample_rate": 30,
-          "bdm:recording_scope": "runtime"
+          "bdm:recording_scope": "run"
         }
       },
       "context": {
         "extensions": {
-          "bdm:session_id": "session_ks_001",
-          "bdm:runtime_id": "rt_ks_001"
+          "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4",
+          "bdm:run_id": "rt_ks_001"
         }
       }
     },
     {
+      "id": "8b5f410d-1412-5769-9cf6-7119a6d5498d",
       "timestamp": "2026-06-05T15:00:16.000Z",
       "actor": {
-        "objectType": "bdm:Engine",
+        "type": "bdm:Engine",
         "id": "behaverse-web-viewer@v26.0603"
       },
       "verb": "bdm:trial_started",
       "object": {
-        "objectType": "bdm:Trial",
+        "type": "bdm:Trial",
         "id": "trial_ks_1"
       },
       "context": {
         "extensions": {
           "bdm:trial_index": "1",
           "bdm:block_index": 0,
-          "bdm:session_id": "session_ks_001"
+          "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4",
+          "bdm:response_id": "R_ks_1"
         }
       }
     },
     {
+      "id": "49169f2e-fd56-564f-b5fe-9977053acfb1",
       "timestamp": "2026-06-05T15:00:16.100Z",
       "actor": {
-        "objectType": "bdm:Engine",
+        "type": "bdm:Engine",
         "id": "behaverse-web-viewer@v26.0603"
       },
       "verb": "bdm:presented",
       "object": {
-        "objectType": "bdm:Stimulus",
+        "type": "bdm:Stimulus",
         "id": "stimulus_ks_text_1",
-        "name": "Describe your experience"
+        "extensions": {
+          "bdm:name": "Describe your experience"
+        }
       },
       "context": {
         "extensions": {
-          "bdm:session_id": "session_ks_001",
-          "bdm:trial_index": "1"
+          "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4",
+          "bdm:trial_index": "1",
+          "bdm:response_id": "R_ks_1"
+        }
+      },
+      "result": {
+        "extensions": {
+          "bdm:image_missing": [
+            "img_ks_text_1_banner"
+          ]
         }
       }
     },
     {
+      "id": "959a89d3-7234-5bb0-8deb-dbd4cd596d78",
       "timestamp": "2026-06-05T15:00:16.200Z",
       "actor": {
-        "objectType": "bdm:Agent",
+        "type": "bdm:Agent",
         "id": "agent_ks_001"
       },
       "verb": "bdm:got_focus",
       "object": {
-        "objectType": "bdm:UIComponent",
+        "type": "bdm:UIComponent",
         "id": "textfield_response_1"
       },
       "context": {
         "extensions": {
-          "bdm:session_id": "session_ks_001",
-          "bdm:trial_index": "1"
+          "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4",
+          "bdm:trial_index": "1",
+          "bdm:response_id": "R_ks_1"
         }
       }
     },
     {
+      "id": "0b90b5b8-ac91-56bc-b6bf-191d892f367d",
       "timestamp": "2026-06-05T15:00:17.800Z",
       "actor": {
-        "objectType": "bdm:Agent",
+        "type": "bdm:Engine",
+        "id": "behaverse-web-viewer@v26.0603"
+      },
+      "verb": "bdm:state_changed",
+      "object": {
+        "type": "bdm:Timer",
+        "id": "timer_idle_ks_1"
+      },
+      "result": {
+        "extensions": {
+          "bdm:state": "expired"
+        }
+      },
+      "context": {
+        "extensions": {
+          "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4",
+          "bdm:trial_index": "1",
+          "bdm:response_id": "R_ks_1"
+        }
+      }
+    },
+    {
+      "id": "c35846d8-6336-568f-86ff-a2c53bb2da3d",
+      "timestamp": "2026-06-05T15:00:17.800Z",
+      "actor": {
+        "type": "bdm:Engine",
+        "id": "behaverse-web-viewer@v26.0603"
+      },
+      "verb": "bdm:presented",
+      "object": {
+        "type": "bdm:Stimulus",
+        "subtype": "hint",
+        "id": "hint_ks_text_1",
+        "extensions": {
+          "bdm:description": "Type the word you saw, then press Enter.",
+          "bdm:language": "en"
+        }
+      },
+      "cause": "0b90b5b8-ac91-56bc-b6bf-191d892f367d",
+      "context": {
+        "extensions": {
+          "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4",
+          "bdm:trial_index": "1",
+          "bdm:response_id": "R_ks_1"
+        }
+      }
+    },
+    {
+      "id": "a63d7bec-7061-58e5-8c3f-8283c2cd131c",
+      "timestamp": "2026-06-05T15:00:17.800Z",
+      "actor": {
+        "type": "bdm:Agent",
         "id": "agent_ks_001"
       },
       "verb": "bdm:typed",
       "object": {
-        "objectType": "bdm:UIComponent",
+        "type": "bdm:UIComponent",
         "id": "textfield_response_1"
       },
       "result": {
         "extensions": {
           "bdm:typed_text": "Feeling well rested",
-          "bdm:key_sequence": ["F", "e", "e", "l", "i", "n", "g", " ", "w", "e", "l", "l"]
+          "bdm:key_sequence": [
+            "F",
+            "e",
+            "e",
+            "l",
+            "i",
+            "n",
+            "g",
+            " ",
+            "w",
+            "e",
+            "l",
+            "l"
+          ]
         }
       },
       "context": {
         "extensions": {
-          "bdm:session_id": "session_ks_001",
-          "bdm:trial_index": "1"
+          "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4",
+          "bdm:trial_index": "1",
+          "bdm:response_id": "R_ks_1"
         }
       }
     },
     {
+      "id": "c3d9cd54-4583-5788-8fbf-7bfb440dfaa1",
       "timestamp": "2026-06-05T15:00:18.900Z",
       "actor": {
-        "objectType": "bdm:Agent",
+        "type": "bdm:Agent",
         "id": "agent_ks_001"
       },
       "verb": "bdm:lost_focus",
       "object": {
-        "objectType": "bdm:UIComponent",
+        "type": "bdm:UIComponent",
         "id": "textfield_response_1"
       },
       "context": {
         "extensions": {
-          "bdm:session_id": "session_ks_001",
-          "bdm:trial_index": "1"
+          "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4",
+          "bdm:trial_index": "1",
+          "bdm:response_id": "R_ks_1"
         }
       }
     },
     {
+      "id": "4375ec51-3e7d-5d3a-93e1-8c2c11f21771",
       "timestamp": "2026-06-05T15:00:19.000Z",
       "actor": {
-        "objectType": "bdm:Engine",
+        "type": "bdm:Engine",
         "id": "behaverse-web-viewer@v26.0603"
       },
       "verb": "bdm:trial_ended",
       "object": {
-        "objectType": "bdm:Trial",
+        "type": "bdm:Trial",
         "id": "trial_ks_1"
       },
       "result": {
         "extensions": {
-          "bdm:response_id": "R_ks_1",
           "bdm:response_description": "Feeling well rested",
-          "bdm:response_time": 2.900
+          "bdm:response_time": 2.9
         }
       },
       "context": {
         "extensions": {
-          "bdm:session_id": "session_ks_001",
-          "bdm:trial_index": "1"
+          "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4",
+          "bdm:trial_index": "1",
+          "bdm:response_id": "R_ks_1"
         }
       }
     },
     {
+      "id": "86d034ed-601e-5e60-b8a3-22e5e0192743",
       "timestamp": "2026-06-05T15:00:19.100Z",
       "actor": {
-        "objectType": "bdm:Engine",
+        "type": "bdm:Engine",
         "id": "behaverse-web-viewer@v26.0603"
       },
       "verb": "bdm:trial_started",
       "object": {
-        "objectType": "bdm:Trial",
+        "type": "bdm:Trial",
         "id": "trial_ks_2"
       },
       "context": {
         "extensions": {
           "bdm:trial_index": "2",
           "bdm:block_index": 0,
-          "bdm:session_id": "session_ks_001"
+          "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4",
+          "bdm:response_id": "R_ks_2"
         }
       }
     },
     {
+      "id": "8dca0112-d552-5547-b57c-1f95f74d1163",
       "timestamp": "2026-06-05T15:00:19.200Z",
       "actor": {
-        "objectType": "bdm:Engine",
+        "type": "bdm:Engine",
         "id": "behaverse-web-viewer@v26.0603"
       },
       "verb": "bdm:presented",
       "object": {
-        "objectType": "bdm:Stimulus",
+        "type": "bdm:Stimulus",
         "id": "stimulus_ks_slider_1",
-        "name": "Rate your mood"
+        "extensions": {
+          "bdm:name": "Rate your mood"
+        }
       },
       "context": {
         "extensions": {
-          "bdm:session_id": "session_ks_001",
-          "bdm:trial_index": "2"
+          "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4",
+          "bdm:trial_index": "2",
+          "bdm:response_id": "R_ks_2"
         }
       }
     },
     {
+      "id": "277fd22d-f087-589a-b697-3fe7a3df81ee",
       "timestamp": "2026-06-05T15:00:19.300Z",
       "actor": {
-        "objectType": "bdm:Engine",
+        "type": "bdm:Engine",
         "id": "behaverse-web-viewer@v26.0603"
       },
       "verb": "bdm:presented",
       "object": {
-        "objectType": "bdm:Panel",
+        "type": "bdm:Panel",
         "id": "panel_mood_matrix"
       },
       "context": {
         "extensions": {
-          "bdm:session_id": "session_ks_001",
-          "bdm:trial_index": "2"
+          "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4",
+          "bdm:trial_index": "2",
+          "bdm:response_id": "R_ks_2"
         }
       }
     },
     {
+      "id": "f2536f5d-920a-5eae-94e8-eedf54f6cb70",
       "timestamp": "2026-06-05T15:00:21.500Z",
       "actor": {
-        "objectType": "bdm:Agent",
+        "type": "bdm:Agent",
         "id": "agent_ks_001"
       },
       "verb": "bdm:adjusted",
       "object": {
-        "objectType": "bdm:UIComponent",
+        "type": "bdm:UIComponent",
         "id": "slider_mood_rating"
       },
       "result": {
@@ -389,20 +545,22 @@
       },
       "context": {
         "extensions": {
-          "bdm:session_id": "session_ks_001",
-          "bdm:trial_index": "2"
+          "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4",
+          "bdm:trial_index": "2",
+          "bdm:response_id": "R_ks_2"
         }
       }
     },
     {
+      "id": "ff44fb86-6e41-5413-ad9a-b95295287343",
       "timestamp": "2026-06-05T15:00:22.100Z",
       "actor": {
-        "objectType": "bdm:Agent",
+        "type": "bdm:Agent",
         "id": "agent_ks_001"
       },
       "verb": "bdm:adjusted",
       "object": {
-        "objectType": "bdm:UIComponent",
+        "type": "bdm:UIComponent",
         "id": "slider_mood_rating"
       },
       "result": {
@@ -413,20 +571,22 @@
       },
       "context": {
         "extensions": {
-          "bdm:session_id": "session_ks_001",
-          "bdm:trial_index": "2"
+          "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4",
+          "bdm:trial_index": "2",
+          "bdm:response_id": "R_ks_2"
         }
       }
     },
     {
+      "id": "1c7386ba-7773-578c-a740-b51c8cb6a20b",
       "timestamp": "2026-06-05T15:00:23.000Z",
       "actor": {
-        "objectType": "bdm:Agent",
+        "type": "bdm:Agent",
         "id": "agent_ks_001"
       },
       "verb": "bdm:drag_and_dropped",
       "object": {
-        "objectType": "bdm:Option",
+        "type": "bdm:Option",
         "id": "opt_category_high"
       },
       "result": {
@@ -437,38 +597,42 @@
       },
       "context": {
         "extensions": {
-          "bdm:session_id": "session_ks_001",
-          "bdm:trial_index": "2"
+          "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4",
+          "bdm:trial_index": "2",
+          "bdm:response_id": "R_ks_2"
         }
       }
     },
     {
+      "id": "b17fc14f-cce3-58c4-ad57-699748278b74",
       "timestamp": "2026-06-05T15:00:23.800Z",
       "actor": {
-        "objectType": "bdm:Agent",
+        "type": "bdm:Agent",
         "id": "agent_ks_001"
       },
       "verb": "bdm:deselected",
       "object": {
-        "objectType": "bdm:Option",
+        "type": "bdm:Option",
         "id": "opt_category_high"
       },
       "context": {
         "extensions": {
-          "bdm:session_id": "session_ks_001",
-          "bdm:trial_index": "2"
+          "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4",
+          "bdm:trial_index": "2",
+          "bdm:response_id": "R_ks_2"
         }
       }
     },
     {
+      "id": "3eb3efe9-053a-5369-978a-6574c9e27c9e",
       "timestamp": "2026-06-05T15:00:30.000Z",
       "actor": {
-        "objectType": "bdm:Engine",
+        "type": "bdm:Engine",
         "id": "behaverse-web-viewer@v26.0603"
       },
       "verb": "bdm:state_changed",
       "object": {
-        "objectType": "bdm:Timer",
+        "type": "bdm:Timer",
         "id": "timer_trial_ks_2"
       },
       "result": {
@@ -478,45 +642,48 @@
       },
       "context": {
         "extensions": {
-          "bdm:session_id": "session_ks_001",
-          "bdm:trial_index": "2"
+          "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4",
+          "bdm:trial_index": "2",
+          "bdm:response_id": "R_ks_2"
         }
       }
     },
     {
+      "id": "3d4b5ef0-1aaf-5953-955e-7561eedd4c5b",
       "timestamp": "2026-06-05T15:00:30.010Z",
       "actor": {
-        "objectType": "bdm:Engine",
+        "type": "bdm:Engine",
         "id": "behaverse-web-viewer@v26.0603"
       },
       "verb": "bdm:trial_ended",
       "object": {
-        "objectType": "bdm:Trial",
+        "type": "bdm:Trial",
         "id": "trial_ks_2"
       },
       "result": {
         "extensions": {
-          "bdm:response_id": "R_ks_2",
-          "bdm:response_time": 10.910,
+          "bdm:response_time": 10.91,
           "bdm:timed_out": true
         }
       },
       "context": {
         "extensions": {
-          "bdm:session_id": "session_ks_001",
-          "bdm:trial_index": "2"
+          "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4",
+          "bdm:trial_index": "2",
+          "bdm:response_id": "R_ks_2"
         }
       }
     },
     {
+      "id": "93a4ea14-af19-5239-8089-74d75f11239c",
       "timestamp": "2026-06-05T15:00:35.000Z",
       "actor": {
-        "objectType": "bdm:Agent",
+        "type": "bdm:Agent",
         "id": "agent_ks_001"
       },
       "verb": "bdm:lost_focus",
       "object": {
-        "objectType": "bdm:Window",
+        "type": "bdm:Window",
         "id": "window_main"
       },
       "result": {
@@ -526,193 +693,239 @@
       },
       "context": {
         "extensions": {
-          "bdm:session_id": "session_ks_001"
+          "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4"
         }
       }
     },
     {
+      "id": "d6e3b66f-375c-565f-9dfa-a0d4dd59586f",
       "timestamp": "2026-06-05T15:00:35.050Z",
       "actor": {
-        "objectType": "bdm:Engine",
+        "type": "bdm:Engine",
         "id": "behaverse-web-viewer@v26.0603"
       },
       "verb": "bdm:paused",
       "object": {
-        "objectType": "bdm:RuntimeInstance",
+        "type": "bdm:Run",
         "id": "rt_ks_001"
       },
       "context": {
         "extensions": {
-          "bdm:session_id": "session_ks_001",
-          "bdm:runtime_id": "rt_ks_001"
+          "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4",
+          "bdm:run_id": "rt_ks_001"
         }
       }
     },
     {
+      "id": "1bd70009-24b7-5709-8698-4420e5e06a65",
       "timestamp": "2026-06-05T15:01:12.300Z",
       "actor": {
-        "objectType": "bdm:Engine",
+        "type": "bdm:Engine",
         "id": "behaverse-web-viewer@v26.0603"
       },
       "verb": "bdm:resumed",
       "object": {
-        "objectType": "bdm:RuntimeInstance",
+        "type": "bdm:Run",
         "id": "rt_ks_001"
       },
       "result": {
         "extensions": {
-          "bdm:pause_duration": 37.250
+          "bdm:pause_duration": 37.25
         }
       },
       "context": {
         "extensions": {
-          "bdm:session_id": "session_ks_001",
-          "bdm:runtime_id": "rt_ks_001"
+          "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4",
+          "bdm:run_id": "rt_ks_001"
         }
       }
     },
     {
+      "id": "29998dfa-64a9-5387-b805-bbfad17ef00a",
       "timestamp": "2026-06-05T15:01:12.400Z",
       "actor": {
-        "objectType": "bdm:Agent",
+        "type": "bdm:Agent",
         "id": "agent_ks_001"
       },
       "verb": "bdm:got_focus",
       "object": {
-        "objectType": "bdm:Window",
+        "type": "bdm:Window",
         "id": "window_main"
       },
       "context": {
         "extensions": {
-          "bdm:session_id": "session_ks_001"
+          "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4"
         }
       }
     },
     {
+      "id": "b52657ec-fe3e-5821-a53d-644a4081a88a",
       "timestamp": "2026-06-05T15:01:12.500Z",
       "actor": {
-        "objectType": "bdm:Engine",
+        "type": "bdm:Engine",
         "id": "behaverse-web-viewer@v26.0603"
       },
       "verb": "bdm:recording_started",
       "object": {
-        "objectType": "bdm:Recording",
+        "type": "bdm:Recording",
         "id": "recording_eeg_ks_001"
       },
       "result": {
         "extensions": {
           "bdm:recording_modality": "eeg",
           "bdm:sample_rate": 500,
-          "bdm:recording_scope": "block"
+          "bdm:recording_scope": "block",
+          "bdm:source": "eeg_cap_64"
         }
       },
       "context": {
         "extensions": {
-          "bdm:session_id": "session_ks_001",
+          "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4",
           "bdm:block_index": 1
         }
       }
     },
     {
+      "id": "f12cce80-9db2-5247-83e7-b4d9089ec67f",
       "timestamp": "2026-06-05T15:01:13.000Z",
       "actor": {
-        "objectType": "bdm:Engine",
+        "type": "bdm:Engine",
         "id": "behaverse-web-viewer@v26.0603"
       },
       "verb": "bdm:trial_started",
       "object": {
-        "objectType": "bdm:Trial",
+        "type": "bdm:Trial",
         "id": "trial_ks_3"
       },
       "context": {
         "extensions": {
           "bdm:trial_index": "3",
           "bdm:block_index": 1,
-          "bdm:session_id": "session_ks_001"
+          "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4",
+          "bdm:block_type": "test",
+          "bdm:timebin_index": 3,
+          "bdm:response_id": "R_ks_3"
         }
       }
     },
     {
+      "id": "51511d91-58d5-5074-8473-fc5db0439516",
       "timestamp": "2026-06-05T15:01:13.100Z",
       "actor": {
-        "objectType": "bdm:Engine",
+        "type": "bdm:Engine",
         "id": "behaverse-web-viewer@v26.0603"
       },
       "verb": "bdm:presented",
       "object": {
-        "objectType": "bdm:Stimulus",
+        "type": "bdm:Stimulus",
         "id": "stimulus_ks_nback_T",
-        "name": "letter_T"
+        "extensions": {
+          "bdm:name": "letter_T"
+        }
       },
       "context": {
         "extensions": {
-          "bdm:session_id": "session_ks_001",
-          "bdm:trial_index": "3"
+          "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4",
+          "bdm:trial_index": "3",
+          "bdm:timebin_index": 3,
+          "bdm:response_id": "R_ks_3"
         }
       }
     },
     {
+      "id": "0175234a-5a30-5eb4-8144-253b9d8736e9",
+      "timestamp": "2026-06-05T15:01:13.100Z",
+      "actor": {
+        "type": "bdm:Engine",
+        "id": "behaverse-web-viewer@v26.0603"
+      },
+      "verb": "bdm:presented",
+      "object": {
+        "type": "bdm:Stimulus",
+        "id": "tone_ks_3",
+        "extensions": {
+          "bdm:modality": "auditory",
+          "bdm:volume_db": -6.0,
+          "custom:volume_trim_db": -1.5
+        }
+      },
+      "context": {
+        "extensions": {
+          "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4",
+          "bdm:trial_index": "3",
+          "bdm:timebin_index": 3,
+          "bdm:response_id": "R_ks_3"
+        }
+      }
+    },
+    {
+      "id": "8cc974c1-673f-58c8-bf39-18c066080dc9",
       "timestamp": "2026-06-05T15:01:13.612Z",
       "actor": {
-        "objectType": "bdm:Agent",
+        "type": "bdm:Agent",
         "id": "agent_ks_001"
       },
       "verb": "bdm:key_pressed",
       "object": {
-        "objectType": "bdm:UIComponent",
+        "type": "bdm:UIComponent",
         "id": "keyboard"
       },
       "result": {
         "extensions": {
-          "bdm:key": "ArrowLeft",
+          "bdm:key_name": "ArrowLeft",
           "bdm:key_code": 37
         }
       },
       "context": {
         "extensions": {
-          "bdm:session_id": "session_ks_001",
-          "bdm:trial_index": "3"
+          "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4",
+          "bdm:trial_index": "3",
+          "bdm:timebin_index": 3,
+          "bdm:response_id": "R_ks_3"
         }
       }
     },
     {
+      "id": "d37c548a-a37d-5364-921c-4a8518c4c3c2",
       "timestamp": "2026-06-05T15:01:13.771Z",
       "actor": {
-        "objectType": "bdm:Agent",
+        "type": "bdm:Agent",
         "id": "agent_ks_001"
       },
       "verb": "bdm:key_released",
       "object": {
-        "objectType": "bdm:UIComponent",
+        "type": "bdm:UIComponent",
         "id": "keyboard"
       },
       "result": {
         "extensions": {
-          "bdm:key": "ArrowLeft",
+          "bdm:key_name": "ArrowLeft",
           "bdm:key_code": 37
         }
       },
       "context": {
         "extensions": {
-          "bdm:session_id": "session_ks_001",
-          "bdm:trial_index": "3"
+          "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4",
+          "bdm:trial_index": "3",
+          "bdm:timebin_index": 3,
+          "bdm:response_id": "R_ks_3"
         }
       }
     },
     {
+      "id": "6e89e9ba-7c20-5a17-9c17-a73086d09e18",
       "timestamp": "2026-06-05T15:01:14.100Z",
       "actor": {
-        "objectType": "bdm:Engine",
+        "type": "bdm:Engine",
         "id": "behaverse-web-viewer@v26.0603"
       },
       "verb": "bdm:trial_ended",
       "object": {
-        "objectType": "bdm:Trial",
+        "type": "bdm:Trial",
         "id": "trial_ks_3"
       },
       "result": {
         "extensions": {
-          "bdm:response_id": "R_ks_3",
           "bdm:response_description": "ArrowLeft",
           "bdm:response_time": 0.512,
           "bdm:correct": true
@@ -720,116 +933,147 @@
       },
       "context": {
         "extensions": {
-          "bdm:session_id": "session_ks_001",
-          "bdm:trial_index": "3"
+          "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4",
+          "bdm:trial_index": "3",
+          "bdm:response_id": "R_ks_3",
+          "bdm:timebin_index": 3
         }
       }
     },
     {
+      "id": "dad85562-16a5-5379-9e0d-1c9a8ea3fc40",
+      "timestamp": "2026-06-05T15:01:14.100Z",
+      "actor": {
+        "type": "bdm:Engine",
+        "id": "behaverse-web-viewer@v26.0603"
+      },
+      "verb": "bdm:presented",
+      "object": {
+        "type": "bdm:Feedback",
+        "id": "feedback_ks_3",
+        "extensions": {
+          "bdm:feedback_description": [
+            "correctness_on_screen",
+            "expected_response"
+          ]
+        }
+      },
+      "context": {
+        "extensions": {
+          "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4",
+          "bdm:trial_index": "3",
+          "bdm:response_id": "R_ks_3"
+        }
+      }
+    },
+    {
+      "id": "9b8f5aee-7cd8-5abb-b8d3-c3d88d935ac2",
       "timestamp": "2026-06-05T15:01:14.200Z",
       "actor": {
-        "objectType": "bdm:Engine",
+        "type": "bdm:Engine",
         "id": "behaverse-web-viewer@v26.0603"
       },
       "verb": "bdm:recording_ended",
       "object": {
-        "objectType": "bdm:Recording",
+        "type": "bdm:Recording",
         "id": "recording_eeg_ks_001"
       },
       "result": {
         "extensions": {
           "bdm:recording_url": "https://storage.behaverse.org/recordings/eeg_ks_001.edf",
           "bdm:recording_sha256": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
-          "bdm:duration": 1.200
+          "bdm:duration": 1.2
         }
       },
       "context": {
         "extensions": {
-          "bdm:session_id": "session_ks_001",
+          "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4",
           "bdm:block_index": 1
         }
       }
     },
     {
+      "id": "9cb25861-0ef1-5354-ade2-7d441ee86157",
       "timestamp": "2026-06-05T15:01:14.300Z",
       "actor": {
-        "objectType": "bdm:Engine",
+        "type": "bdm:Engine",
         "id": "behaverse-web-viewer@v26.0603"
       },
       "verb": "bdm:state_changed",
       "object": {
-        "objectType": "bdm:LocaleSwitch",
+        "type": "bdm:LocaleSwitch",
         "id": "locale_switch_ks_001"
       },
       "result": {
         "extensions": {
-          "bdm:state": "changed",
-          "bdm:previous_locale": "en",
-          "bdm:current_locale": "fr"
+          "bdm:previous_language": "en",
+          "bdm:language": "fr"
         }
       },
       "context": {
         "extensions": {
-          "bdm:session_id": "session_ks_001"
+          "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4"
         }
       }
     },
     {
+      "id": "df0115f7-847f-5c6d-8e0f-08785005595d",
       "timestamp": "2026-06-05T15:01:15.000Z",
       "actor": {
-        "objectType": "bdm:Engine",
+        "type": "bdm:Engine",
         "id": "behaverse-web-viewer@v26.0603"
       },
       "verb": "bdm:completed",
       "object": {
-        "objectType": "bdm:RuntimeInstance",
+        "type": "bdm:Run",
         "id": "rt_ks_001"
       },
       "context": {
         "extensions": {
-          "bdm:session_id": "session_ks_001",
-          "bdm:runtime_id": "rt_ks_001"
+          "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4",
+          "bdm:run_id": "rt_ks_001"
         }
       }
     },
     {
+      "id": "a3299dd9-d426-58ad-8fb7-3ffe75ade7c9",
       "timestamp": "2026-06-05T15:01:15.200Z",
       "actor": {
-        "objectType": "bdm:Engine",
+        "type": "bdm:Engine",
         "id": "behaverse-web-viewer@v26.0603"
       },
       "verb": "bdm:presented",
       "object": {
-        "objectType": "bdm:Feedback",
-        "id": "feedback_score_ks_001"
-      },
-      "result": {
+        "type": "bdm:Outcome",
+        "id": "outcome_score_ks_001",
         "extensions": {
-          "bdm:feedback_kind": "score"
+          "bdm:description": "+10 points"
         }
       },
       "context": {
         "extensions": {
-          "bdm:session_id": "session_ks_001"
+          "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4",
+          "bdm:run_id": "rt_ks_001"
         }
       }
     },
     {
+      "id": "a15fdc1b-bcd9-5b57-9d81-0a689bc93560",
       "timestamp": "2026-06-05T15:01:16.000Z",
       "actor": {
-        "objectType": "bdm:Engine",
+        "type": "bdm:Engine",
         "id": "behaverse-web-viewer@v26.0603"
       },
       "verb": "bdm:recording_ended",
       "object": {
-        "objectType": "bdm:Recording",
+        "type": "bdm:Recording",
         "id": "recording_mouse_ks_001"
       },
       "result": {
         "extensions": {
           "bdm:recording_url": "https://storage.behaverse.org/recordings/mouse_ks_001.json",
           "bdm:recording_sha256": "b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3",
-          "bdm:duration": 75.400
+          "bdm:duration": 75.4
         }
       },
       "attachments": [
@@ -844,49 +1088,52 @@
       ],
       "context": {
         "extensions": {
-          "bdm:session_id": "session_ks_001"
+          "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4"
         }
       }
     },
     {
+      "id": "37125f4d-6d8c-56f3-a610-3d989790ee06",
       "timestamp": "2026-06-05T15:01:16.100Z",
       "actor": {
-        "objectType": "bdm:Engine",
+        "type": "bdm:Engine",
         "id": "behaverse-web-viewer@v26.0603"
       },
       "verb": "bdm:submitted",
       "object": {
-        "objectType": "bdm:RuntimeInstance",
+        "type": "bdm:Run",
         "id": "rt_ks_001"
       },
       "context": {
         "extensions": {
-          "bdm:session_id": "session_ks_001",
-          "bdm:runtime_id": "rt_ks_001"
+          "bdm:session_uuid": "3a318794-9a72-5f0f-a8fd-4b28d2c598c4",
+          "bdm:run_id": "rt_ks_001"
         }
       }
     },
     {
+      "id": "6ef28489-4939-5651-98ba-0fda60fd98e1",
       "timestamp": "2026-06-05T15:01:17.000Z",
       "actor": {
-        "objectType": "bdm:Agent",
+        "type": "bdm:Agent",
         "id": "agent_ks_002"
       },
       "verb": "bdm:abandoned",
       "object": {
-        "objectType": "bdm:RuntimeInstance",
+        "type": "bdm:Run",
         "id": "rt_ks_002"
       },
       "result": {
         "extensions": {
           "bdm:abandon_reason": "withdrew",
-          "bdm:abandon_at_trial": "5"
+          "bdm:abandon_at_trial": "5",
+          "bdm:abandon_description": "The browser tab was closed during trial 4."
         }
       },
       "context": {
         "extensions": {
-          "bdm:session_id": "session_ks_002",
-          "bdm:runtime_id": "rt_ks_002"
+          "bdm:session_uuid": "341f362f-b341-5d75-8552-29f48be84bca",
+          "bdm:run_id": "rt_ks_002"
         }
       }
     }

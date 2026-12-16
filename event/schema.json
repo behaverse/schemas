@@ -17,14 +17,14 @@
           ],
           "title": "Name"
         },
-        "objectType": {
+        "type": {
           "$ref": "#/$defs/ActorTypeEnum",
           "description": "The actor type (one of the bdm: actor types).",
-          "title": "Objecttype"
+          "title": "Type"
         }
       },
       "required": [
-        "objectType",
+        "type",
         "id"
       ],
       "title": "Actor",
@@ -114,18 +114,133 @@
         "extensions": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Extensions"
+              "$ref": "#/$defs/ContextExtensions"
             },
             {
               "type": "null"
             }
           ],
-          "description": "Contextual payload keyed by `bdm:*` extension keys.",
+          "description": "Contextual payload keyed by `bdm:` keys and `custom:` keys.",
           "title": "Extensions"
         }
       },
       "title": "Context",
       "type": "object"
+    },
+    "ContextExtensions": {
+      "additionalProperties": false,
+      "description": "The keys that place an event: the study, the session, the activity, the run, the block, the trial and the row. Each `bdm:` key is declared below with its type. A key BDM does not define is written `custom:<name>` and described in the dataset card's codebook; any other key is refused.",
+      "properties": {
+        "bdm:activity_index": {
+          "description": "The activity's place in its session, as `activity_index`. On every event of an activity.",
+          "minimum": 1,
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Activity Index"
+        },
+        "bdm:block_index": {
+          "description": "The block's number, as `block_index` in the trial family. On `bdm:trial_started`, and the events of a block's recordings.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Block Index"
+        },
+        "bdm:block_type": {
+          "description": "The block's type, as `block_type`. On `bdm:trial_started`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Block Type"
+        },
+        "bdm:response_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The row, as `response_id`; rows numbered as they begin. On every event that belongs to a `Response` row; an event part of no row's presentation or response carries the row of the task's open trial, otherwise the most recently begun row.",
+          "title": "Response Id"
+        },
+        "bdm:run_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The run, as `run_id` in the trial tables. On every event of a run.",
+          "title": "Run Id"
+        },
+        "bdm:session_uuid": {
+          "description": "The session, as `session_uuid` in the trial tables. On every event.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Session Uuid"
+        },
+        "bdm:study_id": {
+          "description": "The study, as `study_id` in the trial tables. On every event of a study's run.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Study Id"
+        },
+        "bdm:t": {
+          "description": "The event's time on the declared monotonic clock, as the vocabulary's `t`, beside the wall-clock `timestamp`. On any event.",
+          "minimum": 0,
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "T"
+        },
+        "bdm:timebin_index": {
+          "description": "The bin of time, as `timebin_index`. On the events of a time bin.",
+          "minimum": 1,
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Timebin Index"
+        },
+        "bdm:trial_index": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The trial's number, as `trial_index` in the trial family. On `bdm:trial_started`, and the other events of the trial.",
+          "title": "Trial Index"
+        }
+      },
+      "title": "ContextExtensions",
+      "type": "object",
+      "patternProperties": {
+        "^custom:[a-z][a-z0-9_]*$": {}
+      }
     },
     "Event": {
       "additionalProperties": false,
@@ -133,7 +248,7 @@
       "properties": {
         "actor": {
           "$ref": "#/$defs/Actor",
-          "description": "Who or what performed/experienced the event — `{objectType, id, name?}`, where objectType is one of the actor types below. (Renamed from `agent`; an Agent is one type of actor — BDM deviation D5.)",
+          "description": "Who or what performed/experienced the event — `{type, id, name?}`, where `type` is one of the actor types below. (Renamed from `agent`; an Agent is one type of actor — BDM deviation D5.) The actor of an action an agent performs in another agent's place is the performing agent, by its `agent_id`, as `executed_by` names it.",
           "title": "Actor"
         },
         "attachments": {
@@ -159,6 +274,15 @@
           "description": "The authority that generated the event (e.g. the client app/developer). Populated by the LRS.",
           "title": "Authority"
         },
+        "cause": {
+          "description": "The `id` of the earlier event of the same run that caused this one (e.g., on the `bdm:presented` of a hint, the idle timer's `bdm:state_changed` or the `bdm:clicked` on the hint button). Optional, and absent on most events.",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Cause"
+        },
         "context": {
           "anyOf": [
             {
@@ -168,12 +292,18 @@
               "type": "null"
             }
           ],
-          "description": "Contextual information (study, studyflow, and the session→activity→runtime→block→trial scoping hierarchy) under `context.extensions`, keyed by `bdm:*` extension keys.",
+          "description": "Contextual information (study, studyflow, and the session→activity→run→block→trial scoping hierarchy) under `context.extensions`, keyed by `bdm:` keys and `custom:` keys.",
           "title": "Context"
+        },
+        "id": {
+          "description": "The event's identifier: a UUID (RFC 9562) in its standard string form, assigned by the program that writes the event. It is assigned once, and does not change when the event is stored, merged or sent again. A store that receives an older event without one assigns it.",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+          "type": "string",
+          "title": "Id"
         },
         "object": {
           "$ref": "#/$defs/EventObject",
-          "description": "What the action was performed on — `{objectType, id, name?}`, where objectType is one of the object types below.",
+          "description": "What the action was performed on — `{type, subtype?, id, extensions?}`, where `type` is one of the object types below.",
           "title": "Object"
         },
         "result": {
@@ -185,7 +315,7 @@
               "type": "null"
             }
           ],
-          "description": "The outcome of the event (e.g. accuracy, response_time, score). Domain-specific payload lives under `result.extensions` keyed by `bdm:*` extension keys.",
+          "description": "The outcome of the event (e.g. accuracy, response_time, score). Domain-specific payload lives under `result.extensions`, keyed by `bdm:` keys and `custom:` keys.",
           "title": "Result"
         },
         "stored": {
@@ -227,6 +357,7 @@
         }
       },
       "required": [
+        "id",
         "actor",
         "verb",
         "object",
@@ -266,48 +397,168 @@
       "additionalProperties": false,
       "description": "What the action was performed on.",
       "properties": {
+        "extensions": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ObjectExtensions"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What describes the object, keyed by `bdm:` keys and `custom:` keys. The object's name for people is `bdm:name`.",
+          "title": "Extensions"
+        },
         "id": {
           "description": "Stable identifier for the object.",
           "type": "string",
           "title": "Id"
         },
-        "name": {
-          "description": "Human-readable display name.",
+        "subtype": {
+          "description": "The kind of thing within its type. On the presentation of an instruction screen, a game-rules panel, a hint, or one of their messages, it is the `Response` row's `stimulus_type`, as the column writes it (`message`, `game_rules`, `hint`).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Subtype"
+        },
+        "type": {
+          "$ref": "#/$defs/ObjectTypeEnum",
+          "description": "The object type (one of the bdm: object types).",
+          "title": "Type"
+        }
+      },
+      "required": [
+        "type",
+        "id"
+      ],
+      "title": "EventObject",
+      "type": "object"
+    },
+    "ObjectExtensions": {
+      "additionalProperties": false,
+      "description": "The keys of what describes the event's object. Each `bdm:` key is declared below with its type. A key BDM does not define is written `custom:<name>` and described in the dataset card's codebook; any other key is refused.",
+      "properties": {
+        "bdm:description": {
+          "description": "The text as displayed, with any value filled in, as `Stimulus.description`. On the `bdm:presented` of a message.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Description"
+        },
+        "bdm:description_en": {
+          "description": "The English text with the same values. On the `bdm:presented` of a message whose text is not English.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Description En"
+        },
+        "bdm:feedback_description": {
+          "description": "The kinds of feedback presented, as `feedback_description`. On the `bdm:presented` of a `bdm:Feedback`.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "title": "Feedback Description"
+        },
+        "bdm:index_in_trial": {
+          "description": "The message's place in its trial, shared by messages shown at the same moment, as `Stimulus.index_in_trial`. On the `bdm:presented` of a message.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Index In Trial"
+        },
+        "bdm:language": {
+          "description": "The language of the text displayed, as `Stimulus.language`. On the `bdm:presented` of a message.",
+          "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Language"
+        },
+        "bdm:modality": {
+          "description": "Whether what was presented was seen or heard. On `bdm:presented`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Modality"
+        },
+        "bdm:name": {
+          "description": "The object's name for people. On any event.",
           "type": [
             "string",
             "null"
           ],
           "title": "Name"
         },
-        "objectType": {
-          "$ref": "#/$defs/ObjectTypeEnum",
-          "description": "The object type (one of the bdm: object types).",
-          "title": "Objecttype"
+        "bdm:option_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The options (set or generator) the option belongs to, as `Response.option_id`. On the events of an option.",
+          "title": "Option Id"
+        },
+        "bdm:role": {
+          "description": "The message's role or roles, as `Stimulus.role`. On the `bdm:presented` of a message.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "title": "Role"
+        },
+        "bdm:version": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The version of the text displayed, as `Stimulus.object_version`. On the `bdm:presented` of a message.",
+          "title": "Version"
+        },
+        "bdm:volume_db": {
+          "description": "The gain the program applied to a sound, 0 being the level of the sound file. On the `bdm:presented` of a sound.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Volume Db"
         }
       },
-      "required": [
-        "objectType",
-        "id"
-      ],
-      "title": "EventObject",
-      "type": "object"
-    },
-    "Extensions": {
-      "additionalProperties": true,
-      "description": "An open map of `bdm:*` extension keys to arbitrary values.",
-      "title": "Extensions",
-      "type": [
-        "null",
-        "boolean",
-        "object",
-        "number",
-        "string"
-      ]
+      "title": "ObjectExtensions",
+      "type": "object",
+      "patternProperties": {
+        "^custom:[a-z][a-z0-9_]*$": {}
+      }
     },
     "ObjectTypeEnum": {
       "description": "The canonical bdm: object-type vocabulary.",
       "enum": [
-        "bdm:RuntimeInstance",
+        "bdm:Run",
         "bdm:Screen",
         "bdm:Panel",
         "bdm:Stimulus",
@@ -316,6 +567,7 @@
         "bdm:UIComponent",
         "bdm:Window",
         "bdm:Feedback",
+        "bdm:Outcome",
         "bdm:ConsentForm",
         "bdm:Consent",
         "bdm:Recording",
@@ -333,21 +585,343 @@
         "extensions": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Extensions"
+              "$ref": "#/$defs/ResultExtensions"
             },
             {
               "type": "null"
             }
           ],
-          "description": "Domain-specific payload keyed by `bdm:*` extension keys.",
+          "description": "Domain-specific payload keyed by `bdm:` keys and `custom:` keys.",
           "title": "Extensions"
         }
       },
       "title": "Result",
       "type": "object"
     },
+    "ResultExtensions": {
+      "additionalProperties": false,
+      "description": "The keys of what the event's action produced or carries. Each `bdm:` key is declared below with its type. A key BDM does not define is written `custom:<name>` and described in the dataset card's codebook; any other key is refused.",
+      "properties": {
+        "bdm:abandon_at_trial": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The `trial_index` of the trial during which the run was abandoned. On `bdm:abandoned`.",
+          "title": "Abandon At Trial"
+        },
+        "bdm:abandon_description": {
+          "description": "The specific cause, in the program's own words, as `abandon_description`. On `bdm:abandoned`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Abandon Description"
+        },
+        "bdm:abandon_reason": {
+          "description": "Why the run ended without completion, as `abandon_reason`. On `bdm:abandoned`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Abandon Reason"
+        },
+        "bdm:consent_scope": {
+          "description": "What the consent covers. On `bdm:consented`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Consent Scope"
+        },
+        "bdm:consent_text_hash": {
+          "description": "The hash of the consent text agreed to. On `bdm:consented`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Consent Text Hash"
+        },
+        "bdm:correct": {
+          "description": "As `correct`. On `bdm:trial_ended`.",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "title": "Correct"
+        },
+        "bdm:current_value": {
+          "description": "The value the control was set to. On `bdm:adjusted`.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Current Value"
+        },
+        "bdm:drag_source": {
+          "description": "Where the drag began. On `bdm:drag_and_dropped`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Drag Source"
+        },
+        "bdm:drop_target": {
+          "description": "Where the drop ended. On `bdm:drag_and_dropped`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Drop Target"
+        },
+        "bdm:duration": {
+          "description": "How long the recording lasted. On `bdm:recording_ended`.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Duration"
+        },
+        "bdm:focus_loss_reason": {
+          "description": "Why focus was lost (`tab_switch`). On `bdm:lost_focus`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Focus Loss Reason"
+        },
+        "bdm:from_screen_id": {
+          "description": "The screen left. On `bdm:navigated`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "From Screen Id"
+        },
+        "bdm:image_missing": {
+          "description": "The media keys that could not be resolved when the presentation rendered. On `bdm:presented`.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "title": "Image Missing"
+        },
+        "bdm:key_code": {
+          "description": "The platform's number for the key; in the events only. On `bdm:key_pressed` and `bdm:key_released`.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Key Code"
+        },
+        "bdm:key_name": {
+          "description": "The key, by its position as the W3C UI Events code values name it (`KeyJ`, `Space`), as `Input.key_name`. On `bdm:key_pressed` and `bdm:key_released`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Key Name"
+        },
+        "bdm:key_sequence": {
+          "description": "The keys typed, in order. On `bdm:typed`.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "title": "Key Sequence"
+        },
+        "bdm:language": {
+          "description": "The language the run changed to. On the `bdm:state_changed` of a `bdm:LocaleSwitch`.",
+          "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Language"
+        },
+        "bdm:pause_duration": {
+          "description": "How long the run was paused. On `bdm:resumed`.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Pause Duration"
+        },
+        "bdm:previous_language": {
+          "description": "The language the run changed from. On the `bdm:state_changed` of a `bdm:LocaleSwitch`.",
+          "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Previous Language"
+        },
+        "bdm:previous_value": {
+          "description": "The control's value before. On `bdm:adjusted`.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Previous Value"
+        },
+        "bdm:recording_modality": {
+          "description": "What is recorded (`mouse`, `keyboard`, `eeg`). On `bdm:recording_started`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Recording Modality"
+        },
+        "bdm:recording_scope": {
+          "description": "What the recording spans (e.g., `run`). On `bdm:recording_started`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Recording Scope"
+        },
+        "bdm:recording_sha256": {
+          "description": "The SHA-256 hash of the stored recording. On `bdm:recording_ended`.",
+          "pattern": "^[a-f0-9]{64}$",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Recording Sha256"
+        },
+        "bdm:recording_url": {
+          "description": "Where the recording is stored. On `bdm:recording_ended`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Recording Url"
+        },
+        "bdm:response_description": {
+          "description": "As `response_description`. On `bdm:trial_ended`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Response Description"
+        },
+        "bdm:response_numeric": {
+          "description": "As `response_numeric`. On `bdm:trial_ended`.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Response Numeric"
+        },
+        "bdm:response_option_index": {
+          "description": "As `response_option_index`. On `bdm:trial_ended`.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Response Option Index"
+        },
+        "bdm:response_time": {
+          "description": "As `response_time`. On `bdm:trial_ended`.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Response Time"
+        },
+        "bdm:run_seed": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The seed the run started from, as `run_seed`. On `bdm:initialized`.",
+          "title": "Run Seed"
+        },
+        "bdm:run_seed_source": {
+          "description": "Where the seed came from, as `run_seed_source`. On `bdm:initialized`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Run Seed Source"
+        },
+        "bdm:sample_rate": {
+          "description": "The recording's sampling rate. On `bdm:recording_started`.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Sample Rate"
+        },
+        "bdm:source": {
+          "description": "The device or stream recorded. On `bdm:recording_started`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Source"
+        },
+        "bdm:state": {
+          "description": "The state a timer or scorer entered (`expired`). On `bdm:state_changed`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "State"
+        },
+        "bdm:timed_out": {
+          "description": "As `timed_out`. On `bdm:trial_ended`.",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "title": "Timed Out"
+        },
+        "bdm:to_screen_id": {
+          "description": "The screen reached. On `bdm:navigated`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "To Screen Id"
+        },
+        "bdm:typed_text": {
+          "description": "The text committed. On `bdm:typed`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Typed Text"
+        }
+      },
+      "title": "ResultExtensions",
+      "type": "object",
+      "patternProperties": {
+        "^custom:[a-z][a-z0-9_]*$": {}
+      }
+    },
     "VerbEnum": {
-      "description": "The canonical bdm: verb vocabulary.",
+      "description": "The canonical bdm: verb vocabulary: each verb, the layer it belongs to, and the object types it acts on.",
       "enum": [
         "bdm:initialized",
         "bdm:started",
@@ -369,6 +943,7 @@
         "bdm:got_focus",
         "bdm:lost_focus",
         "bdm:consented",
+        "bdm:declined",
         "bdm:trial_started",
         "bdm:trial_ended",
         "bdm:state_changed",
