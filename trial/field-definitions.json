@@ -9,22 +9,22 @@
       "slug": "studyflow-log",
       "docs_url": "https://behaverse.org/schemas/trial/studyflow-log",
       "label": "StudyflowLog",
-      "description": "The run log: one row per activity run — a single execution of one activity by one agent, with restarts counted as separate runs. Shipped as `studyflow_log.csv` in the agent's folder. This is the *realized* record of what an agent actually did; it is not the study-level plan (the BPMN studyflow diagram authored in the `studyflow` schema family), which describes what was designed to happen.",
+      "description": "The run log: one row per run — a single execution of one activity by one agent, with restarts counted as separate runs. Shipped as `studyflow_log.csv` in the agent's folder. This is the *realized* record of what an agent actually did; it is not the study-level plan (the BPMN studyflow diagram authored in the `studyflow` schema family), which describes what was designed to happen.",
       "notes": [
-        "This table is what makes an activity run addressable: every other trial table carries its `runtime_id`, so files can be concatenated across agents, sessions, and attempts without losing scope.",
+        "This table is what makes a run addressable: every other trial table carries its `run_id`, so files can be concatenated across agents, sessions, and attempts without losing scope.",
         "A run that was started and abandoned before any trial finished produces no rows in the other tables; its row here is the only record that it happened. The same holds for a run the program refused before any content was shown: its `status` is `abandoned` and its `start_datetime` is empty.",
-        "Selecting the last complete attempt is a filter plus a join: keep rows with `status` = `completed`, take the largest `attempt` per (`agent_id`, `instrument_id`), then join `Response` on `runtime_id`.",
-        "The same run is identified in the event layer by `bdm:runtime_id`, so events and trials join directly."
+        "Selecting the last complete attempt is a filter plus a join: keep rows with `status` = `completed`, take the largest `attempt` per (`agent_id`, `instrument_id`), then join `Response` on `run_id`.",
+        "The same run is identified in the event layer by `bdm:run_id`, so events and trials join directly."
       ],
       "fields": [
         {
           "categories": [
             "Key"
           ],
-          "name": "runtime_id",
+          "name": "run_id",
           "type": "PRIMARY KEY",
           "requirement": "required",
-          "description": "Primary key: a dataset-wide unique identifier for this activity run. A UUID is recommended so that runs stay distinguishable when datasets are pooled. Equals the event layer's `bdm:runtime_id` for the same run.",
+          "description": "Primary key: a dataset-wide unique identifier for this run. A UUID is recommended so that runs stay distinguishable when datasets are pooled. Equals the event layer's `bdm:run_id` for the same run.",
           "range": "unique across the whole dataset"
         },
         {
@@ -83,18 +83,8 @@
           "name": "instrument_id",
           "type": "string",
           "requirement": "required",
-          "description": "The instrument (task) that ran.",
-          "range": "`instrument_id` in the `Instrument` table"
-        },
-        {
-          "categories": [
-            "Context"
-          ],
-          "name": "timeline_id",
-          "type": "string",
-          "requirement": "optional",
-          "description": "The specific parameterization of the instrument that ran.",
-          "range": "`timeline_id` in the `Instrument` table"
+          "description": "The configured instrument the agent did (e.g., `XCIT_MOT_02`), described by the instrument's file, `instruments/<instrument_id>.yaml`.",
+          "range": "the instrument's file, `instruments/<instrument_id>.yaml`"
         },
         {
           "categories": [
@@ -114,16 +104,6 @@
           "type": "integer",
           "requirement": "optional",
           "description": "The number of times this instrument had already been completed by this agent earlier in the study (0 the first time). Counts one agent's own history across sessions — not completions across participants, and not restarts within a session (that is `attempt`).",
-          "range": "0-based"
-        },
-        {
-          "categories": [
-            "Context"
-          ],
-          "name": "timeline_repetition",
-          "type": "integer",
-          "requirement": "optional",
-          "description": "The same count for this timeline: how many times this agent had already completed it earlier in the study.",
           "range": "0-based"
         },
         {
@@ -262,7 +242,7 @@
           "name": "engine_name",
           "type": "string",
           "requirement": "optional",
-          "description": "Name of the recording software (the engine) that produced this run (e.g., `task_builder`). Provenance of the recording process itself, distinct from the instrument: `Instrument.version` states which test was run, `engine_name`/`engine_version` state which software recorded it."
+          "description": "The name the engine, the program that produced this run, is published under (e.g., `assessment-unity`). Provenance of the recording process itself, distinct from the instrument: `instrument_id` states which test was run, `engine_name`/`engine_version` state which software recorded it."
         },
         {
           "categories": [
@@ -272,6 +252,42 @@
           "type": "string",
           "requirement": "optional",
           "description": "The release of the engine, the program that produced this run, written exactly as the program publishes it (e.g., `26.10.1`), and nothing else. No format is set for the version. A build that is not a published release writes the version it gives itself."
+        },
+        {
+          "categories": [
+            "Context"
+          ],
+          "name": "engine_platform",
+          "type": "enum",
+          "requirement": "optional",
+          "description": "The platform the engine, the program that produced this run, was running on (e.g., `web`, `windows`). With `engine_name` and `engine_version`, it names exactly what was installed or loaded. It is not the device's operating system, which the `Device` table records in `os_name`: a run played in a browser on a Windows laptop is `web` here and `windows` there.",
+          "values": [
+            {
+              "value": "web",
+              "description": "In a web browser."
+            },
+            {
+              "value": "windows",
+              "description": "On Windows."
+            },
+            {
+              "value": "macos",
+              "description": "On macOS."
+            },
+            {
+              "value": "linux",
+              "description": "On Linux."
+            },
+            {
+              "value": "android",
+              "description": "On Android."
+            },
+            {
+              "value": "ios",
+              "description": "On iOS."
+            }
+          ],
+          "values_exhaustive": false
         },
         {
           "categories": [
@@ -350,6 +366,16 @@
           "categories": [
             "Context"
           ],
+          "name": "screen_distance_run_id",
+          "type": "id",
+          "requirement": "optional",
+          "description": "The run in which this row's `screen_distance` was obtained, such as a run of device questions or a blind-spot procedure; the row's own `run_id` when the distance was measured during the run itself. Empty when the distance was not obtained in a run of the dataset (e.g., it is assumed, or fixed by a chinrest).",
+          "range": "`run_id` in the `StudyflowLog` table"
+        },
+        {
+          "categories": [
+            "Context"
+          ],
           "name": "screen_origin",
           "type": "list[string]",
           "requirement": "optional",
@@ -405,11 +431,11 @@
           "categories": [
             "Key"
           ],
-          "name": "runtime_id",
+          "name": "run_id",
           "type": "id",
           "requirement": "required",
-          "description": "Identifies the activity run (one specific execution of an activity by one agent, distinguishing restarts) this response belongs to. Unique dataset-wide, so rows from different agents, sessions, or attempts stay distinguishable when files are concatenated. Resolves in the `StudyflowLog` table, and equals the event layer's `bdm:runtime_id` for the same run.",
-          "range": "`runtime_id` in the `StudyflowLog` table"
+          "description": "Identifies the run (one specific execution of an activity by one agent, distinguishing restarts) this response belongs to. Unique dataset-wide, so rows from different agents, sessions, or attempts stay distinguishable when files are concatenated. Resolves in the `StudyflowLog` table, and equals the event layer's `bdm:run_id` for the same run.",
+          "range": "`run_id` in the `StudyflowLog` table"
         },
         {
           "categories": [
@@ -418,7 +444,7 @@
           "name": "response_id",
           "type": "PRIMARY KEY",
           "requirement": "required",
-          "description": "A unique identifier assigned to responses in temporal order, meaning that larger IDs correspond to more recent responses that occurred later in time. This ID is unique within one activity run; the dataset-wide key is the pair (`runtime_id`, `response_id`).",
+          "description": "A unique identifier of the row, assigned when the row begins, so that the rows of a run are numbered in the order in which the rows begin: a trial that begins before a panel opens has the smaller `response_id`, even if its response comes after the panel closes. This ID is unique within one run; the dataset-wide key is the pair (`run_id`, `response_id`).",
           "notes": [
             "This identifier is used by other tables, for example `Stimulus` table which describes in greater detail the sequence of images shown during a trial, their timing, and visual properties. That table will refer to this `id` in order to link those descriptions (typically multiple lines in the Stimulus table) to a unique row in the `Response` table."
           ]
@@ -508,9 +534,9 @@
           "description": "The 1-based ordinal position of this response within the agent's participation in the study. response_index is nested within agents — not within any lower-level construct (session, activity, block, or trial) — so the counter starts at the agent's first response and increments to their last without ever resetting. Its maximum value for a given agent equals the number of responses recorded from that agent in the study.",
           "range": "1-based integer, nested within agent (never reset across sessions or activities)",
           "notes": [
-            "Often redundant with `episode_index`, but not always: in multitask settings an agent may emit two distinct responses at (approximately) the same time; each response gets its own `response_index`, but both share one `episode_index` value.",
+            "Often redundant with `timebin_index`, but not always: in multitask settings an agent may emit two distinct responses at (approximately) the same time; each response gets its own `response_index`, but both share one `timebin_index` value.",
             "In a questionnaire where agents may answer questions in any order, stimulus_index encodes the order of the questions on the page while response_index encodes the order in which the agent answered them.",
-            "Not to be confused with response_option_index (which option was chosen) or response_id (an identifier unique within this table, assigned in temporal order)."
+            "Not to be confused with response_option_index (which option was chosen) or response_id (an identifier unique within the run, assigned in the order in which the rows begin)."
           ]
         },
         {
@@ -529,8 +555,8 @@
           "name": "instrument_id",
           "type": "string",
           "requirement": "required",
-          "description": "The unique identifier of the instrument used for collecting data (e.g., the name of the computer script used to run the test). Unique in the `Instrument` table and corresponding files in the `instruments/` folder.",
-          "range": "`instrument_id` in the `Instrument` table"
+          "description": "The configured instrument the agent did (e.g., `XCIT_MOT_02`), described by the instrument's file, `instruments/<instrument_id>.yaml`.",
+          "range": "the instrument's file, `instruments/<instrument_id>.yaml`"
         },
         {
           "categories": [
@@ -552,7 +578,7 @@
           "name": "attempt",
           "type": "index",
           "requirement": "required",
-          "description": "The 1-based ordinal of this activity run within the session: the first run of the activity has `attempt` = 1, a restart after an interruption has `attempt` = 2, and so on. This is what distinguishes several runs of the same activity that now live in one file together.",
+          "description": "The 1-based ordinal of this run within the session: the first run of the activity has `attempt` = 1, a restart after an interruption has `attempt` = 2, and so on. This is what distinguishes several runs of the same activity that now live in one file together.",
           "range": "1-based index of the run within (agent, session, activity); see `attempt` in the `StudyflowLog` table"
         },
         {
@@ -562,7 +588,7 @@
           "name": "status",
           "type": "enum",
           "requirement": "optional",
-          "description": "How far this response's activity run got — copied from the run's row in the `StudyflowLog` table so that trials from abandoned runs can be filtered without a join. The `StudyflowLog` table is authoritative; a disagreement between the two is a dataset error.",
+          "description": "How far this response's run got — copied from the run's row in the `StudyflowLog` table so that trials from abandoned runs can be filtered without a join. The `StudyflowLog` table is authoritative; a disagreement between the two is a dataset error.",
           "values": [
             {
               "value": "initialized",
@@ -585,25 +611,6 @@
           "notes": [
             "Derived, and only final once the run has ended; runs recorded while still in flight read `in_progress`. In a published dataset every run has reached a terminal state."
           ]
-        },
-        {
-          "categories": [
-            "Task"
-          ],
-          "name": "timeline_id",
-          "type": "string",
-          "requirement": "optional",
-          "description": "Timelines are specific parameterization of an instrument and their identifiers are unique within the corresponding table for the instrument in the `instruments/` folder."
-        },
-        {
-          "categories": [
-            "Task"
-          ],
-          "name": "timeline_repetition",
-          "type": "integer",
-          "requirement": "optional",
-          "description": "The number of times this particular timeline has already been completed anytime in the past by this particular agent in this study. This variable has a value 0 the first time a timeline is completed.",
-          "range": "0-based"
         },
         {
           "categories": [
@@ -676,7 +683,7 @@
           "name": "job_repeat",
           "type": "enum",
           "requirement": "optional",
-          "description": "Whether this trial's job has not been seen before in this timeline (i.e., specific version of the instrument).",
+          "description": "Whether this trial's job has not been seen before in this instrument.",
           "values": [
             {
               "value": "new",
@@ -688,7 +695,7 @@
             },
             {
               "value": "switch",
-              "description": "The job is different from the previous trial but has been seen prior in the timeline."
+              "description": "The job is different from the previous trial but has been seen prior in the instrument."
             }
           ],
           "values_exhaustive": true
@@ -713,7 +720,7 @@
           "name": "block_name",
           "type": "string",
           "requirement": "optional",
-          "description": "The name of a particular block in a timeline. If the same block is completed twice in a row, they would have different `block_index` values (1 and 2, respectively) but they would have the same `block_name` (e.g., “NB_timeline1_block1”). More details about the `block_name` is available in the `Instrument` table."
+          "description": "The name of a particular block of an instrument. If the same block is completed twice in a row, they would have different `block_index` values (1 and 2, respectively) but they would have the same `block_name` (e.g., “NB_block1”). The block is described under its name in the `blocks` of the instrument's file, `instruments/<instrument_id>.yaml`."
         },
         {
           "categories": [
@@ -772,10 +779,10 @@
           "categories": [
             "Task"
           ],
-          "name": "episode_index",
+          "name": "timebin_index",
           "type": "index",
           "requirement": "optional",
-          "description": "Episodes are temporally distinct bins of time (no overlap and discrete). The binning of the time into successive episodes depends on the task; it is mostly used and necessary to group data in cases where two distinct trials occurred at the same time (e.g., dual N-back).",
+          "description": "Time bins are temporally distinct bins of time (no overlap and discrete). The binning of the time into successive time bins depends on the task; it is mostly used and necessary to group data in cases where two distinct trials occurred at the same time (e.g., dual N-back).",
           "range": "1-based integer index"
         },
         {
@@ -838,9 +845,9 @@
             "Stimulus"
           ],
           "name": "stimulus_id",
-          "type": "id",
+          "type": "list[id]",
           "requirement": "required",
-          "description": "Is a unique identifier for the (unitary, set or sequence of) stimuli presented during a trial; if those exact same stimuli are repeated in a different trial, that trial would have the same value for stimulus_id. stimulus_id may also be used to refer to a specific message or question in a questionnaire.",
+          "description": "The names of the stimuli presented during a trial, one entry for each stimulus, in the order shown; if those exact same stimuli are repeated in a different trial, that trial would have the same value for stimulus_id. stimulus_id may also be used to refer to a specific message or question in a questionnaire.",
           "range": "The name of the stimulus presented, not the key of a row of the `Stimulus` table",
           "notes": [
             "For a trial with one stimulus, this is the `object_id` of the trial's row in the `Stimulus` table. The rows of the `Stimulus` table are joined to their `Response` row by `response_id`, never by `stimulus_id`.",
@@ -1025,7 +1032,7 @@
           "requirement": "optional",
           "description": "Index of the stimulus within the set named by stimulus_source: its `index` in the listing of the set, `instruments/<instrument_id>/stimuli/<stimulus_source>.csv` (see \"Source tables\" in the trial schema's README); empty for a stimulus generated on the trial. For example, if stimulus_source == \"digit1to9\", stimulus_index_in_source = 1 refers to \"1\" while for stimulus_source == \"LettersAtoD\", stimulus_index_in_source = 1 refers to \"A\".",
           "notes": [
-            "It is not because a particular stimulus_source is used in a given timeline that all possible stimuli of that source are displayed to the user. For example, the AX-CPT may use \"upper-case-letters\" but only use a subset of those letters (e.g., \"A\", \"B\", \"X\", \"Y\"). Whenever possible, we specify the most relevant/specific set (e.g., \"digit1to9\" rather than \"digit\")."
+            "It is not because a particular stimulus_source is used in a given instrument that all possible stimuli of that source are displayed to the user. For example, the AX-CPT may use \"upper-case-letters\" but only use a subset of those letters (e.g., \"A\", \"B\", \"X\", \"Y\"). Whenever possible, we specify the most relevant/specific set (e.g., \"digit1to9\" rather than \"digit\")."
           ]
         },
         {
@@ -1056,9 +1063,9 @@
             "Stimulus"
           ],
           "name": "stimulus_role",
-          "type": "enum",
+          "type": "list[enum]",
           "requirement": "optional",
-          "description": "The role the stimulus plays within the trial.",
+          "description": "The roles the stimuli of the trial play within the trial.",
           "values": [
             {
               "value": "target",
@@ -1087,10 +1094,6 @@
             {
               "value": "probe",
               "description": "A stimulus indicating which stimulus to respond about."
-            },
-            {
-              "value": "response_mapping",
-              "description": "A stimulus showing which input gives which response (e.g., a reminder of the keys, shown during a trial). Replaced by `response`; removed in a later breaking release."
             },
             {
               "value": "progression",
@@ -1199,7 +1202,7 @@
           ],
           "values_exhaustive": false,
           "notes": [
-            "The values are of two kinds: the roles of a stimulus in a trial of a task (`target` to `response_mapping`) and the roles of a message (`progression` to `thank_you`). A row uses one kind or the other; `response` is also a role of a stimulus in a trial of a task, such as a reminder of the keys shown during a trial.",
+            "The values are of two kinds: the roles of a stimulus in a trial of a task (`target` to `probe`) and the roles of a message (`progression` to `thank_you`). A row uses one kind or the other; `response` is also a role of a stimulus in a trial of a task, such as a reminder of the keys shown during a trial.",
             "Several roles are joined by `;` with no spaces (e.g., `your_job;response`): in the order of the messages in `stimulus_id`, then, within a message, in the order of the list of values."
           ]
         },
@@ -1403,11 +1406,12 @@
             "Expectation"
           ],
           "name": "expected_response_option_index",
-          "type": "integer",
+          "type": "list[integer]",
           "requirement": "optional",
-          "description": "The index of the option the agent is expected to choose from the set of options.",
+          "description": "The index of the option the agent is expected to choose from the set of options or, when a trial has several correct responses, the index of each of them, separated by `;` in a CSV file.",
           "notes": [
-            "When expected_response_option_index = 0, it means that the agent should not respond at all.",
+            "When expected_response_option_index = 0, it means that the agent should not respond at all. `0` stands alone: it is not combined with other entries.",
+            "`;` separates alternatives, and nothing else. The list is complete: it holds every response the task accepts on that trial. A set of correct responses that cannot be listed leaves both this column and `expected_response_description` empty; `correct` then holds the judgment, and the dataset's codebook states the rule.",
             "Sometimes stimuli serve both as stimuli and as response options as agents have to click on a particular stimuli to give their response (e.g., spatial span, odd one out). It is convenient in those cases to use stimulus_position_index to order/index the options (i.e., option_index == stimulus_position_index) and consequently also the responses."
           ]
         },
@@ -1416,9 +1420,12 @@
             "Expectation"
           ],
           "name": "expected_response_description",
-          "type": "string",
+          "type": "list[string]",
           "requirement": "optional",
-          "description": "A description of the expected response using the same convention as response_description."
+          "description": "A description of the expected response using the same convention as response_description or, when a trial has several correct responses, a description of each of them, separated by `;` in a CSV file.",
+          "notes": [
+            "`;` separates alternatives, and nothing else. Where one response is itself a sequence, such as the moves of a Tower of London solution, each alternative is written in the task's own form, which must not use `;`. The list is complete, as in `expected_response_option_index`, and a set of correct responses that cannot be listed leaves both columns empty."
+          ]
         },
         {
           "categories": [
@@ -1638,7 +1645,7 @@
           "name": "correct",
           "type": "boolean",
           "requirement": "optional",
-          "description": "Indicates whether the response matches the expected response (i.e., correct = TRUE) or not (i.e., correct = FALSE)."
+          "description": "Indicates whether the response matches an expected response (i.e., correct = TRUE) or not (i.e., correct = FALSE)."
         },
         {
           "categories": [
@@ -1694,7 +1701,7 @@
             "Feedback"
           ],
           "name": "feedback_description",
-          "type": "string",
+          "type": "list[string]",
           "requirement": "optional",
           "description": "Lists the different kinds of feedback that were shown on a given trial. When multiple types of feedback were used, feedback will list them using `;` as a separator. If a given type of feedback was shown multiple times during a trial, that feedback type is listed only once (i.e., feedback_description does *not* represent the sequence of feedbacks).",
           "values": [
@@ -1858,11 +1865,11 @@
           "categories": [
             "Key"
           ],
-          "name": "runtime_id",
+          "name": "run_id",
           "type": "id",
           "requirement": "required",
-          "description": "Identifies the activity run (one specific execution of an activity by one agent, distinguishing restarts) this stimulus belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with `stimulus_id` it forms this table's dataset-wide key.",
-          "range": "`runtime_id` in the `StudyflowLog` table"
+          "description": "Identifies the run (one specific execution of an activity by one agent, distinguishing restarts) this stimulus belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with `stimulus_id` it forms this table's dataset-wide key.",
+          "range": "`run_id` in the `StudyflowLog` table"
         },
         {
           "categories": [
@@ -1886,7 +1893,7 @@
           "type": "id",
           "requirement": "optional",
           "description": "Refers to the `trial_index` in the `Response` table and indicates in which trial this stimulus was shown.",
-          "range": "`trial_index` in the `Response` table, within the same `runtime_id`"
+          "range": "`trial_index` in the `Response` table, within the same `run_id`"
         },
         {
           "categories": [
@@ -1896,7 +1903,7 @@
           "type": "id",
           "requirement": "required",
           "description": "Refers to the `response_id` in the `Response` table and indicates for which response this stimulus was shown.",
-          "range": "`response_id` in the `Response` table, within the same `runtime_id`"
+          "range": "`response_id` in the `Response` table, within the same `run_id`"
         },
         {
           "categories": [
@@ -2092,7 +2099,7 @@
           "requirement": "optional",
           "description": "When a stimulus is picked from a particular set (e.g., \"digits1to9\"), this index refers to the index within that set: the stimulus's `index` in the listing of the set, `instruments/<instrument_id>/stimuli/<source>.csv` (see \"Source tables\" in the trial schema's README). Empty for a stimulus generated on the trial.",
           "notes": [
-            "The features of the stimulus are in its source table, `stimuli/<source>.csv`, in the row of the same `runtime_id` whose `stimulus_id` is this row's `object_id` (see \"Source tables\" in the trial schema's README)."
+            "The features of the stimulus are in its source table, `stimuli/<source>.csv`, in the row of the same `run_id` whose `stimulus_id` is this row's `object_id` (see \"Source tables\" in the trial schema's README)."
           ]
         },
         {
@@ -2100,9 +2107,9 @@
             "What"
           ],
           "name": "role",
-          "type": "enum",
+          "type": "list[enum]",
           "requirement": "required",
-          "description": "Describes the role the stimulus plays in the trial.",
+          "description": "Describes the role or roles the stimulus plays in the trial.",
           "values": [
             {
               "value": "target",
@@ -2131,10 +2138,6 @@
             {
               "value": "probe",
               "description": "A stimulus indicating which stimulus to respond about."
-            },
-            {
-              "value": "response_mapping",
-              "description": "A stimulus showing which input gives which response (e.g., a reminder of the keys, shown during a trial). Replaced by `response`; removed in a later breaking release."
             },
             {
               "value": "progression",
@@ -2243,7 +2246,7 @@
           ],
           "values_exhaustive": false,
           "notes": [
-            "The values are of two kinds: the roles of a stimulus in a trial of a task (`target` to `response_mapping`) and the roles of a message (`progression` to `thank_you`). A row uses one kind or the other; `response` is also a role of a stimulus in a trial of a task, such as a reminder of the keys shown during a trial.",
+            "The values are of two kinds: the roles of a stimulus in a trial of a task (`target` to `probe`) and the roles of a message (`progression` to `thank_you`). A row uses one kind or the other; `response` is also a role of a stimulus in a trial of a task, such as a reminder of the keys shown during a trial.",
             "A message with several roles carries them joined by `;` with no spaces (e.g., `your_job;response`), in the order of the list of values."
           ]
         },
@@ -2275,11 +2278,11 @@
           "categories": [
             "Key"
           ],
-          "name": "runtime_id",
+          "name": "run_id",
           "type": "id",
           "requirement": "required",
-          "description": "Identifies the activity run (one specific execution of an activity by one agent, distinguishing restarts) this option belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with `option_id` it forms this table's dataset-wide key.",
-          "range": "`runtime_id` in the `StudyflowLog` table"
+          "description": "Identifies the run (one specific execution of an activity by one agent, distinguishing restarts) this option belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with `option_id` it forms this table's dataset-wide key.",
+          "range": "`run_id` in the `StudyflowLog` table"
         },
         {
           "categories": [
@@ -2302,7 +2305,7 @@
           "type": "id",
           "requirement": "required",
           "description": "Refers to the `trial_index` in the `Response` table and indicates in which trial this option was shown.",
-          "range": "`trial_index` in the `Response` table, within the same `runtime_id`"
+          "range": "`trial_index` in the `Response` table, within the same `run_id`"
         },
         {
           "categories": [
@@ -2322,7 +2325,7 @@
           "type": "id",
           "requirement": "optional",
           "description": "Refers to the `response_id` in the `Response` table and indicates for which response this option was shown.",
-          "range": "`response_id` in the `Response` table, within the same `runtime_id`"
+          "range": "`response_id` in the `Response` table, within the same `run_id`"
         },
         {
           "categories": [
@@ -2538,11 +2541,11 @@
           "categories": [
             "Key"
           ],
-          "name": "runtime_id",
+          "name": "run_id",
           "type": "id",
           "requirement": "required",
-          "description": "Identifies the activity run (one specific execution of an activity by one agent, distinguishing restarts) this input belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with `input_id` it forms this table's dataset-wide key.",
-          "range": "`runtime_id` in the `StudyflowLog` table"
+          "description": "Identifies the run (one specific execution of an activity by one agent, distinguishing restarts) this input belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with `input_id` it forms this table's dataset-wide key.",
+          "range": "`run_id` in the `StudyflowLog` table"
         },
         {
           "categories": [
@@ -2712,7 +2715,7 @@
           "type": "id",
           "requirement": "optional",
           "description": "If the input chose an option (a click on the option, or a key that answers with it), this variable indicates which option it was.",
-          "range": "`option_id` in the `Option` table, within the same `runtime_id`"
+          "range": "`option_id` in the `Option` table, within the same `run_id`"
         },
         {
           "categories": [
@@ -2722,7 +2725,7 @@
           "type": "id",
           "requirement": "optional",
           "description": "If the click is on a stimulus, this variable indicates which stimulus it was.",
-          "range": "`stimulus_id` in the `Stimulus` table, within the same `runtime_id`"
+          "range": "`stimulus_id` in the `Stimulus` table, within the same `run_id`"
         }
       ]
     },
@@ -2737,11 +2740,11 @@
           "categories": [
             "Key"
           ],
-          "name": "runtime_id",
+          "name": "run_id",
           "type": "id",
           "requirement": "required",
-          "description": "Identifies the activity run (one specific execution of an activity by one agent, distinguishing restarts) this stimulus component belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with (`stimulus_id`, `index`) it forms this table's dataset-wide key.",
-          "range": "`runtime_id` in the `StudyflowLog` table"
+          "description": "Identifies the run (one specific execution of an activity by one agent, distinguishing restarts) this stimulus component belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with (`stimulus_id`, `index`) it forms this table's dataset-wide key.",
+          "range": "`run_id` in the `StudyflowLog` table"
         },
         {
           "categories": [
@@ -2751,7 +2754,7 @@
           "type": "id",
           "requirement": "required",
           "description": "A reference to the primary key `stimulus_id` of the `Stimulus` table.",
-          "range": "`stimulus_id` in the `Stimulus` table, within the same `runtime_id`"
+          "range": "`stimulus_id` in the `Stimulus` table, within the same `run_id`"
         },
         {
           "categories": [
@@ -2979,11 +2982,11 @@
           "categories": [
             "Key"
           ],
-          "name": "runtime_id",
+          "name": "run_id",
           "type": "id",
           "requirement": "required",
-          "description": "Identifies the activity run (one specific execution of an activity by one agent, distinguishing restarts) this option component belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with (`option_id`, `index`) it forms this table's dataset-wide key.",
-          "range": "`runtime_id` in the `StudyflowLog` table"
+          "description": "Identifies the run (one specific execution of an activity by one agent, distinguishing restarts) this option component belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with (`option_id`, `index`) it forms this table's dataset-wide key.",
+          "range": "`run_id` in the `StudyflowLog` table"
         },
         {
           "categories": [
@@ -3006,7 +3009,7 @@
           "type": "id",
           "requirement": "required",
           "description": "A reference to the key `option_id` in the `Option` table.",
-          "range": "`option_id` in the `Option` table, within the same `runtime_id`"
+          "range": "`option_id` in the `Option` table, within the same `run_id`"
         },
         {
           "categories": [
@@ -3249,84 +3252,6 @@
       ]
     },
     {
-      "name": "Instrument",
-      "slug": "instrument",
-      "docs_url": "https://behaverse.org/schemas/trial/instrument",
-      "label": "Instrument",
-      "description": "Describes the instrument used for data acquisition.",
-      "notes": [
-        "A row describes a specific parameterization of an instrument (a timeline) — for example, the parameters of the software that presents the stimuli and records the key presses."
-      ],
-      "fields": [
-        {
-          "categories": [
-            "Identifier"
-          ],
-          "name": "instrument_id",
-          "type": "string",
-          "requirement": "required",
-          "description": "Unique identifier of an instrument. It can be formed by combining name and version (e.g., \"DS_v2024.01\")."
-        },
-        {
-          "categories": [
-            "Identifier"
-          ],
-          "name": "timeline_id",
-          "type": "string",
-          "requirement": "required",
-          "description": "Identifier for a timeline. Timeline is a variant of an instrument with specific parameterization, for the whole experiment or for multiple block of trials (e.g., \"DS_FORWARD\" and \"DS_BACKWARD\" for digit span task). Timelines are configurations that specify instrument parameters."
-        },
-        {
-          "categories": [
-            "Identifier"
-          ],
-          "name": "block_id",
-          "type": "string",
-          "requirement": "required",
-          "description": "Specific parameterization of the instrument for a single block of trials (e.g., \"DS_FORWARD_PRACTICE\" and \"DS_FORWARD_TEST\"). Block-level parameters override timeline-level parameters."
-        },
-        {
-          "categories": [
-            "What"
-          ],
-          "name": "name",
-          "type": "string",
-          "requirement": "required",
-          "description": "Name of the toolkit (scene, code, or configuration) that is used to collect the data, e.g., \"DS\" for a software that runs digit span task in forward or backward order. The specific parameterization of the instrument is defined by the \"Timeline\" (e.g., a variant of instrument called \"DS_FORWARD\")."
-        },
-        {
-          "categories": [
-            "What"
-          ],
-          "name": "version",
-          "type": "string",
-          "requirement": "optional",
-          "description": "Refers to the specific version/build of a particular instrument. We will use a calendar based versioning system ([calver.org](https://calver.org/); e.g., \"v2024.01\")."
-        },
-        {
-          "categories": [
-            "What"
-          ],
-          "name": "description",
-          "type": "string",
-          "requirement": "optional",
-          "description": "A human readable, compact description of the main aspects of the instrument."
-        },
-        {
-          "categories": [
-            "What"
-          ],
-          "name": "link",
-          "type": "url",
-          "requirement": "optional",
-          "description": "External link, if any, the provides more information about the instrument, e.g., on Cognitive Atlas.",
-          "notes": [
-            "Permanent links, e.g., DOIs, are preferred over particular websites."
-          ]
-        }
-      ]
-    },
-    {
       "name": "Subtrial",
       "slug": "subtrial",
       "docs_url": "https://behaverse.org/schemas/trial/subtrial",
@@ -3343,11 +3268,11 @@
           "categories": [
             "Key"
           ],
-          "name": "runtime_id",
+          "name": "run_id",
           "type": "id",
           "requirement": "required",
-          "description": "Identifies the activity run (one specific execution of an activity by one agent, distinguishing restarts) this subtrial belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with `subtrial_id` it forms this table's dataset-wide key.",
-          "range": "`runtime_id` in the `StudyflowLog` table"
+          "description": "Identifies the run (one specific execution of an activity by one agent, distinguishing restarts) this subtrial belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with `subtrial_id` it forms this table's dataset-wide key.",
+          "range": "`run_id` in the `StudyflowLog` table"
         },
         {
           "categories": [
@@ -3366,7 +3291,7 @@
           "type": "id",
           "requirement": "required",
           "description": "Refers to the `trial_index` in the `Response` table and indicates which trial this stage belongs to.",
-          "range": "`trial_index` in the `Response` table, within the same `runtime_id`"
+          "range": "`trial_index` in the `Response` table, within the same `run_id`"
         },
         {
           "categories": [
@@ -3376,7 +3301,7 @@
           "type": "id",
           "requirement": "optional",
           "description": "Refers to the `response_id` in the `Response` table for the parent trial's response row.",
-          "range": "`response_id` in the `Response` table, within the same `runtime_id`"
+          "range": "`response_id` in the `Response` table, within the same `run_id`"
         },
         {
           "categories": [
@@ -3443,9 +3368,9 @@
             "Stimulus"
           ],
           "name": "stimulus_id",
-          "type": "id",
+          "type": "list[id]",
           "requirement": "optional",
-          "description": "The stimulus (or stimulus set/sequence) presented in this stage.",
+          "description": "The names of the stimuli presented in this stage, one entry for each stimulus.",
           "range": "The name of the stimulus presented, as in the `Response` table; not the key of a row of the `Stimulus` table"
         },
         {
@@ -3453,7 +3378,7 @@
             "Expectation"
           ],
           "name": "expected_response_option_index",
-          "type": "integer",
+          "type": "list[integer]",
           "requirement": "optional",
           "description": "The index of the option the agent is expected to choose in this stage. Same conventions as the `Response` table's field of the same name."
         },
@@ -3520,7 +3445,7 @@
           "name": "correct",
           "type": "boolean",
           "requirement": "optional",
-          "description": "Whether this stage's response matches the expected response."
+          "description": "Whether this stage's response matches an expected response."
         },
         {
           "categories": [
@@ -3581,7 +3506,7 @@
             "Feedback"
           ],
           "name": "feedback_description",
-          "type": "string",
+          "type": "list[string]",
           "requirement": "optional",
           "description": "Lists the kinds of feedback given within this stage, written as `feedback_description` in the `Response` table is. Feedback given within a stage belongs to that subtrial; feedback on the whole trial belongs to the trial's row in `Response`.",
           "values": [
@@ -3653,8 +3578,8 @@
       "label": "TrialParameter",
       "description": "Per-trial (and per-subtrial) ground-truth *generative* task parameters — latent task state, not behavior — in long format: one row per parameter, per grid cell, per trial. These are the values that vary from trial to trial within a run, such as a two-step task's drifting reward probabilities. Serves simulation, parameter recovery, and engine calibration.",
       "notes": [
-        "The natural key is (`runtime_id`, `response_id`, `subtrial_index`, `task_index`, `parameter`, `parameter_index`).",
-        "Values that are constant across a whole activity run, or across one block of it, belong in the `TaskParameter` table instead; joining the two on `runtime_id` reconstructs the full generative state in effect on any trial.",
+        "The natural key is (`run_id`, `response_id`, `subtrial_index`, `task_index`, `parameter`, `parameter_index`).",
+        "Values that are constant across a whole run, or across one block of it, belong in the `TaskParameter` table instead; joining the two on `run_id` reconstructs the full generative state in effect on any trial.",
         "These values are legitimate inputs for simulation and recovery tooling, but they are *not* legitimate predictors for models of behavior: analysis pipelines should refuse (or loudly flag) any model that consumes ground-truth task parameters when predicting the very responses those parameters generated."
       ],
       "fields": [
@@ -3662,11 +3587,11 @@
           "categories": [
             "Key"
           ],
-          "name": "runtime_id",
+          "name": "run_id",
           "type": "id",
           "requirement": "required",
-          "description": "Identifies the activity run this row's trial belongs to. Unique dataset-wide, so rows stay distinguishable when files are concatenated.",
-          "range": "`runtime_id` in the `StudyflowLog` table"
+          "description": "Identifies the run this row's trial belongs to. Unique dataset-wide, so rows stay distinguishable when files are concatenated.",
+          "range": "`run_id` in the `StudyflowLog` table"
         },
         {
           "categories": [
@@ -3676,7 +3601,7 @@
           "type": "id",
           "requirement": "required",
           "description": "Refers to the `response_id` in the `Response` table: the trial whose generative state this row records.",
-          "range": "`response_id` in the `Response` table, within the same `runtime_id`"
+          "range": "`response_id` in the `Response` table, within the same `run_id`"
         },
         {
           "categories": [
@@ -3686,7 +3611,7 @@
           "type": "id",
           "requirement": "optional",
           "description": "Refers to the `trial_index` in the `Response` table for the same trial. Redundant with `response_id`; kept because the sibling detail tables carry both.",
-          "range": "`trial_index` in the `Response` table, within the same `runtime_id`"
+          "range": "`trial_index` in the `Response` table, within the same `run_id`"
         },
         {
           "categories": [
@@ -3773,8 +3698,8 @@
       "label": "TaskParameter",
       "description": "Per-activity-run ground-truth *generative* task parameters — latent task state, not behavior — in long format: one row per parameter and grid cell per run. These are the values that stay constant across one run of an activity, or across one block of it, but vary between runs and agents, such as a per-agent fixed reward mapping or a per-group volatility level.",
       "notes": [
-        "The natural key is (`runtime_id`, `task_index`, `parameter`, `parameter_index`). The grain is the activity run, so there is no `response_id`—the value applies to all of the run's trials, or, for a row whose `parameter_dimensions` include `block`, to the trials of that block.",
-        "Values that change from trial to trial belong in the `TrialParameter` table instead; joining the two on `runtime_id` reconstructs the full generative state in effect on any trial.",
+        "The natural key is (`run_id`, `task_index`, `parameter`, `parameter_index`). The grain is the run, so there is no `response_id`—the value applies to all of the run's trials, or, for a row whose `parameter_dimensions` include `block`, to the trials of that block.",
+        "Values that change from trial to trial belong in the `TrialParameter` table instead; joining the two on `run_id` reconstructs the full generative state in effect on any trial.",
         "A hidden value fixed for one block (e.g., a machine's true average payout in that block) is a row of this table with `parameter_dimensions` = `block` and `parameter_index` = the block's `block_index`, as the `Score` table records a score per block. `block_index` counts the blocks of the run, so the index always names a block of this run. A value shown to the agent (e.g., a block's horizon, \"5 choices\") is recorded on the trial rows instead, on every trial of the block, as `block_name` and `block_type` are; where BDM has no column for it, it is a `custom_` column (e.g., `custom_horizon`).",
         "The instrument-level configuration that generated these values (drift hyperparameters, fixed task constants) is a different level of description and is not represented here.",
         "The `TrialParameter` rule applies here too: ground-truth parameters are inputs for simulation and recovery tooling, never predictors of the responses they generated."
@@ -3784,11 +3709,11 @@
           "categories": [
             "Key"
           ],
-          "name": "runtime_id",
+          "name": "run_id",
           "type": "id",
           "requirement": "required",
-          "description": "Identifies the activity run these parameters describe. Unique dataset-wide, so rows stay distinguishable when files are concatenated.",
-          "range": "`runtime_id` in the `StudyflowLog` table"
+          "description": "Identifies the run these parameters describe. Unique dataset-wide, so rows stay distinguishable when files are concatenated.",
+          "range": "`run_id` in the `StudyflowLog` table"
         },
         {
           "categories": [
@@ -3797,7 +3722,7 @@
           "name": "agent_id",
           "type": "string",
           "requirement": "required",
-          "description": "The agent whose run these parameters describe. Carried directly so the file can be read without resolving `runtime_id`.",
+          "description": "The agent whose run these parameters describe. Carried directly so the file can be read without resolving `run_id`.",
           "range": "`agent_id` in the `Response` table"
         },
         {
@@ -3817,8 +3742,8 @@
           "name": "instrument_id",
           "type": "string",
           "requirement": "required",
-          "description": "The instrument (task) these parameters belong to — this is what names the activity the row is about.",
-          "range": "`instrument_id` in the `Instrument` table"
+          "description": "The configured instrument the agent did, which these parameters belong to — this is what names the activity the row is about. It is described by the instrument's file, `instruments/<instrument_id>.yaml`.",
+          "range": "the instrument's file, `instruments/<instrument_id>.yaml`"
         },
         {
           "categories": [
@@ -3893,9 +3818,9 @@
       "slug": "trial-measure",
       "docs_url": "https://behaverse.org/schemas/trial/trial-measure",
       "label": "TrialMeasure",
-      "description": "Task-specific per-trial *measures* — named quantities a paradigm derives per response that have no shared `Response` column: a realized SOA, an endpoint error in stage units, an attributed error type, a per-trial partial-credit score. Long format: one row per measure value. These are derived *outputs* of the trial — the mirror image of `TrialParameter`, which holds the generative inputs; summaries of a whole activity run belong in the `Score` table.",
+      "description": "Task-specific per-trial *measures* — named quantities a paradigm derives per response that have no shared `Response` column: a realized SOA, an endpoint error in stage units, an attributed error type, a per-trial partial-credit score. Long format: one row per measure value. These are derived *outputs* of the trial — the mirror image of `TrialParameter`, which holds the generative inputs; summaries of a whole run belong in the `Score` table.",
       "notes": [
-        "The natural key is (`runtime_id`, `response_id`, `subtrial_index`, `task_index`, `measure`, `measure_index`).",
+        "The natural key is (`run_id`, `response_id`, `subtrial_index`, `task_index`, `measure`, `measure_index`).",
         "Exactly one of `value_numeric` and `value_description` is non-null per row.",
         "The `measure` vocabulary is open; what a measure means and how it is computed are documented per instrument in the dataset's codebook. Dataset-level summaries are derived from these rows, never separately declared."
       ],
@@ -3904,11 +3829,11 @@
           "categories": [
             "Key"
           ],
-          "name": "runtime_id",
+          "name": "run_id",
           "type": "id",
           "requirement": "required",
-          "description": "Identifies the activity run this row's trial belongs to. Unique dataset-wide, so rows stay distinguishable when files are concatenated.",
-          "range": "`runtime_id` in the `StudyflowLog` table"
+          "description": "Identifies the run this row's trial belongs to. Unique dataset-wide, so rows stay distinguishable when files are concatenated.",
+          "range": "`run_id` in the `StudyflowLog` table"
         },
         {
           "categories": [
@@ -3918,7 +3843,7 @@
           "type": "id",
           "requirement": "required",
           "description": "Refers to the `response_id` in the `Response` table: the trial this measure was derived from.",
-          "range": "`response_id` in the `Response` table, within the same `runtime_id`"
+          "range": "`response_id` in the `Response` table, within the same `run_id`"
         },
         {
           "categories": [
@@ -3928,7 +3853,7 @@
           "type": "id",
           "requirement": "optional",
           "description": "Refers to the `trial_index` in the `Response` table for the same trial. Redundant with `response_id`; kept because the sibling detail tables carry both.",
-          "range": "`trial_index` in the `Response` table, within the same `runtime_id`"
+          "range": "`trial_index` in the `Response` table, within the same `run_id`"
         },
         {
           "categories": [
@@ -4015,10 +3940,10 @@
       "slug": "score",
       "docs_url": "https://behaverse.org/schemas/trial/score",
       "label": "Score",
-      "description": "Scores summarizing a whole activity run — a questionnaire subscale total, a span threshold, a d-prime, a staircase estimate. Long format: one row per score, so a single scoring method that produces several scores writes several rows. These are *derived* values, computed from the trial tables (or, for fitted estimates, by the instrument itself); they are not raw measurements.",
+      "description": "Scores summarizing a whole run — a questionnaire subscale total, a span threshold, a d-prime, a staircase estimate. Long format: one row per score, so a single scoring method that produces several scores writes several rows. These are *derived* values, computed from the trial tables (or, for fitted estimates, by the instrument itself); they are not raw measurements.",
       "notes": [
-        "The natural key is (`runtime_id`, `score_name`, `score_index`).",
-        "Scope is *one* activity run: both `runtime_id` and `instrument_id` are required. A score spanning several runs or several instruments within a session — a battery-wide index, a cross-test composite — is deliberately not expressible here. Such a score has a different grain, and mixing grains in one table is exactly what the `TrialParameter`/`TaskParameter` split exists to avoid; if a concrete case arises it warrants its own table rather than optional scope keys here.",
+        "The natural key is (`run_id`, `score_name`, `score_index`).",
+        "Scope is *one* run: both `run_id` and `instrument_id` are required. A score spanning several runs or several instruments within a session — a battery-wide index, a cross-test composite — is deliberately not expressible here. Such a score has a different grain, and mixing grains in one table is exactly what the `TrialParameter`/`TaskParameter` split exists to avoid; if a concrete case arises it warrants its own table rather than optional scope keys here.",
         "Trial-level evaluation stays in the `Response` table (`accuracy`, `score`, `evaluation_label`). This table is one level up: it summarizes the run, not a single response.",
         "Some scores *cannot* be recomputed from the trial tables — an adaptive threshold is produced by the estimator built into the instrument, not by a formula over the recorded trials. Recording them here is what makes those datasets reusable.",
         "`method` records how a value was produced and `classification` where that value falls against a stated reference; a classification without its `classification_reference` is uninterpretable, because two datasets applying different cutoffs would look identical."
@@ -4028,11 +3953,11 @@
           "categories": [
             "Key"
           ],
-          "name": "runtime_id",
+          "name": "run_id",
           "type": "id",
           "requirement": "required",
-          "description": "Identifies the activity run this score summarizes. Unique dataset-wide, so rows stay distinguishable when files are concatenated.",
-          "range": "`runtime_id` in the `StudyflowLog` table"
+          "description": "Identifies the run this score summarizes. Unique dataset-wide, so rows stay distinguishable when files are concatenated.",
+          "range": "`run_id` in the `StudyflowLog` table"
         },
         {
           "categories": [
@@ -4041,7 +3966,7 @@
           "name": "agent_id",
           "type": "string",
           "requirement": "required",
-          "description": "The agent whose run this score summarizes. Carried directly so the file can be read without resolving `runtime_id`.",
+          "description": "The agent whose run this score summarizes. Carried directly so the file can be read without resolving `run_id`.",
           "range": "`agent_id` in the `Response` table"
         },
         {
@@ -4061,8 +3986,8 @@
           "name": "instrument_id",
           "type": "string",
           "requirement": "required",
-          "description": "The instrument (task) that was scored.",
-          "range": "`instrument_id` in the `Instrument` table"
+          "description": "The configured instrument the agent did, which was scored. It is described by the instrument's file, `instruments/<instrument_id>.yaml`.",
+          "range": "the instrument's file, `instruments/<instrument_id>.yaml`"
         },
         {
           "categories": [

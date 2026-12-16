@@ -53,7 +53,7 @@ enums:
       right:
       center:
   RunStatusEnum:
-    description: "How far an activity run got. Derived from the lifecycle events (`bdm:started`, `bdm:completed`, `bdm:abandoned`) where an event stream exists, and authored directly otherwise. In a published dataset every run has reached a terminal state; `initialized`/`in_progress` describe runs recorded while still in flight."
+    description: "How far a run got. Derived from the lifecycle events (`bdm:started`, `bdm:completed`, `bdm:abandoned`) where an event stream exists, and authored directly otherwise. In a published dataset every run has reached a terminal state; `initialized`/`in_progress` describe runs recorded while still in flight."
     permissible_values:
       initialized:
         description: "The run was created but no content was ever shown to the agent (no `bdm:started`)."
@@ -72,6 +72,23 @@ enums:
         description: "The instrument fixes it, so every run of that instrument uses it."
       random:
         description: "The program drew it when the run, or its session, started."
+  EnginePlatformEnum:
+    description: "The platform a program ran on, as the game engines Unity and Godot name it: the web counts as a platform. The list is not exhaustive."
+    annotations:
+      exhaustive: false
+    permissible_values:
+      web:
+        description: "In a web browser."
+      windows:
+        description: "On Windows."
+      macos:
+        description: "On macOS."
+      linux:
+        description: "On Linux."
+      android:
+        description: "On Android."
+      ios:
+        description: "On iOS."
   AbandonReasonEnum:
     description: "Why a run ended without completion, as the program observed it. The list is not exhaustive."
     annotations:
@@ -113,16 +130,16 @@ enums:
       compound:
         description: "The task requires multiple successive stages or involves tasks that are dependent/coupled."
   JobRepeatEnum:
-    description: "Whether the trial's job is new, repeated, or switched-to, relative to the agent's history in this timeline."
+    description: "Whether the trial's job is new, repeated, or switched-to, relative to the agent's history in this instrument."
     permissible_values:
       new:
         description: "The job has never been seen before by this agent in the current study."
       repeat:
         description: "The job is the same as the previous trial."
       switch:
-        description: "The job is different from the previous trial but has been seen prior in the timeline."
+        description: "The job is different from the previous trial but has been seen prior in the instrument."
   BlockTypeEnum:
-    description: "The experimental role a block plays within a timeline."
+    description: "The experimental role a block plays within an instrument."
     annotations:
       exhaustive: false
     permissible_values:
@@ -171,7 +188,7 @@ enums:
       generator:
         description: "Created using a procedure/algorithm."
   StimulusRoleEnum:
-    description: "Roles a stimulus can play. The values are of two kinds: the roles of a stimulus in a trial of a task (`target` to `response_mapping`) and the roles of a message (`progression` to `thank_you`), which state what the message is for. A row uses one kind or the other, except `response`, which is also a role of a stimulus in a trial of a task. The list is not exhaustive; use a custom label when none applies."
+    description: "Roles a stimulus can play. The values are of two kinds: the roles of a stimulus in a trial of a task (`target` to `probe`) and the roles of a message (`progression` to `thank_you`), which state what the message is for. A row uses one kind or the other, except `response`, which is also a role of a stimulus in a trial of a task. The list is not exhaustive; use a custom label when none applies."
     annotations:
       exhaustive: false
     permissible_values:
@@ -190,8 +207,6 @@ enums:
         description: "A stimulus signaling the agent that they should abort the current action."
       probe:
         description: "A stimulus indicating which stimulus to respond about."
-      response_mapping:
-        description: "A stimulus showing which input gives which response (e.g., a reminder of the keys, shown during a trial). Replaced by `response`; removed in a later breaking release."
       # The roles of a message, in the order in which a task generally presents them.
       progression:
         description: "A message that informs the agent where they stand in a series of activities. It may for instance say how many parts there are, which part comes next, and how long it will take."
@@ -410,11 +425,6 @@ classes:
         range: OptionComponent
         inlined_as_list: true
         description: "Rows of the OptionComponent table."
-      Instrument:
-        multivalued: true
-        range: Instrument
-        inlined_as_list: true
-        description: "Rows of the Instrument table."
       Subtrial:
         multivalued: true
         range: Subtrial
@@ -442,22 +452,22 @@ classes:
         description: "Rows of the TrialParameter table."
 
   StudyflowLog:
-    description: "The run log: one row per activity run — a single execution of one activity by one agent, with restarts counted as separate runs. Shipped as `studyflow_log.csv` in the agent's folder. This is the *realized* record of what an agent actually did; it is not the study-level plan (the BPMN studyflow diagram authored in the `studyflow` schema family), which describes what was designed to happen."
+    description: "The run log: one row per run — a single execution of one activity by one agent, with restarts counted as separate runs. Shipped as `studyflow_log.csv` in the agent's folder. This is the *realized* record of what an agent actually did; it is not the study-level plan (the BPMN studyflow diagram authored in the `studyflow` schema family), which describes what was designed to happen."
     title: "StudyflowLog"
     annotations:
       notes:
         value:
-        - "This table is what makes an activity run addressable: every other trial table carries its `runtime_id`, so files can be concatenated across agents, sessions, and attempts without losing scope."
+        - "This table is what makes a run addressable: every other trial table carries its `run_id`, so files can be concatenated across agents, sessions, and attempts without losing scope."
         - "A run that was started and abandoned before any trial finished produces no rows in the other tables; its row here is the only record that it happened. The same holds for a run the program refused before any content was shown: its `status` is `abandoned` and its `start_datetime` is empty."
-        - "Selecting the last complete attempt is a filter plus a join: keep rows with `status` = `completed`, take the largest `attempt` per (`agent_id`, `instrument_id`), then join `Response` on `runtime_id`."
-        - "The same run is identified in the event layer by `bdm:runtime_id`, so events and trials join directly."
+        - "Selecting the last complete attempt is a filter plus a join: keep rows with `status` = `completed`, take the largest `attempt` per (`agent_id`, `instrument_id`), then join `Response` on `run_id`."
+        - "The same run is identified in the event layer by `bdm:run_id`, so events and trials join directly."
     attributes:
-      runtime_id:
+      run_id:
         any_of:
         - range: string
         - range: integer
         required: true
-        description: "Primary key: a dataset-wide unique identifier for this activity run. A UUID is recommended so that runs stay distinguishable when datasets are pooled. Equals the event layer's `bdm:runtime_id` for the same run."
+        description: "Primary key: a dataset-wide unique identifier for this run. A UUID is recommended so that runs stay distinguishable when datasets are pooled. Equals the event layer's `bdm:run_id` for the same run."
         annotations:
           categories:
             value:
@@ -525,7 +535,7 @@ classes:
       instrument_id:
         range: string
         required: true
-        description: "The instrument (task) that ran."
+        description: "The configured instrument the agent did (e.g., `XCIT_MOT_02`), described by the instrument's file, `instruments/<instrument_id>.yaml`."
         annotations:
           categories:
             value:
@@ -533,18 +543,7 @@ classes:
           bdm_type:
             value: "string"
           range_description:
-            value: "`instrument_id` in the `Instrument` table"
-      timeline_id:
-        range: string
-        description: "The specific parameterization of the instrument that ran."
-        annotations:
-          categories:
-            value:
-            - "Context"
-          bdm_type:
-            value: "string"
-          range_description:
-            value: "`timeline_id` in the `Instrument` table"
+            value: "the instrument's file, `instruments/<instrument_id>.yaml`"
       attempt:
         range: integer
         required: true
@@ -560,17 +559,6 @@ classes:
       instrument_repetition:
         range: integer
         description: "The number of times this instrument had already been completed by this agent earlier in the study (0 the first time). Counts one agent's own history across sessions — not completions across participants, and not restarts within a session (that is `attempt`)."
-        annotations:
-          categories:
-            value:
-            - "Context"
-          bdm_type:
-            value: "integer"
-          range_description:
-            value: "0-based"
-      timeline_repetition:
-        range: integer
-        description: "The same count for this timeline: how many times this agent had already completed it earlier in the study."
         annotations:
           categories:
             value:
@@ -658,7 +646,7 @@ classes:
             value: "datetime"
       engine_name:
         range: string
-        description: "Name of the recording software (the engine) that produced this run (e.g., `task_builder`). Provenance of the recording process itself, distinct from the instrument: `Instrument.version` states which test was run, `engine_name`/`engine_version` state which software recorded it."
+        description: "The name the engine, the program that produced this run, is published under (e.g., `assessment-unity`). Provenance of the recording process itself, distinct from the instrument: `instrument_id` states which test was run, `engine_name`/`engine_version` state which software recorded it."
         annotations:
           categories:
             value:
@@ -674,6 +662,15 @@ classes:
             - "Context"
           bdm_type:
             value: "string"
+      engine_platform:
+        range: EnginePlatformEnum
+        description: "The platform the engine, the program that produced this run, was running on (e.g., `web`, `windows`). With `engine_name` and `engine_version`, it names exactly what was installed or loaded. It is not the device's operating system, which the `Device` table records in `os_name`: a run played in a browser on a Windows laptop is `web` here and `windows` there."
+        annotations:
+          categories:
+            value:
+            - "Context"
+          bdm_type:
+            value: "enum"
       device_id:
         description: "Identifies the device that recorded this run. Resolves in the `Device` table of the `devices` family, shipped as `devices.csv` at the dataset root."
         annotations:
@@ -713,6 +710,19 @@ classes:
             value: "float"
           range_description:
             value: "centimetres"
+      screen_distance_run_id:
+        any_of:
+        - range: string
+        - range: integer
+        description: "The run in which this row's `screen_distance` was obtained, such as a run of device questions or a blind-spot procedure; the row's own `run_id` when the distance was measured during the run itself. Empty when the distance was not obtained in a run of the dataset (e.g., it is assumed, or fixed by a chinrest)."
+        annotations:
+          categories:
+            value:
+            - "Context"
+          bdm_type:
+            value: "id"
+          range_description:
+            value: "`run_id` in the `StudyflowLog` table"
       screen_origin:
         range: ScreenOriginKeywordEnum
         multivalued: true
@@ -751,12 +761,12 @@ classes:
         - "When `decided_by` and `executed_by` are absent, the response is an ordinary free response (`self`/`self`). An omission or timeout is not an agency fact — the absence of a decision is recorded by `response_skipped` and `timed_out`, not here."
         - "Dataset-level summaries such as \"has instructed trials\" are derived from these per-trial fields, never separately declared."
     attributes:
-      runtime_id:
+      run_id:
         any_of:
         - range: string
         - range: integer
         required: true
-        description: "Identifies the activity run (one specific execution of an activity by one agent, distinguishing restarts) this response belongs to. Unique dataset-wide, so rows from different agents, sessions, or attempts stay distinguishable when files are concatenated. Resolves in the `StudyflowLog` table, and equals the event layer's `bdm:runtime_id` for the same run."
+        description: "Identifies the run (one specific execution of an activity by one agent, distinguishing restarts) this response belongs to. Unique dataset-wide, so rows from different agents, sessions, or attempts stay distinguishable when files are concatenated. Resolves in the `StudyflowLog` table, and equals the event layer's `bdm:run_id` for the same run."
         annotations:
           categories:
             value:
@@ -764,13 +774,13 @@ classes:
           bdm_type:
             value: "id"
           range_description:
-            value: "`runtime_id` in the `StudyflowLog` table"
+            value: "`run_id` in the `StudyflowLog` table"
       response_id:
         any_of:
         - range: string
         - range: integer
         required: true
-        description: "A unique identifier assigned to responses in temporal order, meaning that larger IDs correspond to more recent responses that occurred later in time. This ID is unique within one activity run; the dataset-wide key is the pair (`runtime_id`, `response_id`)."
+        description: "A unique identifier of the row, assigned when the row begins, so that the rows of a run are numbered in the order in which the rows begin: a trial that begins before a panel opens has the smaller `response_id`, even if its response comes after the panel closes. This ID is unique within one run; the dataset-wide key is the pair (`run_id`, `response_id`)."
         annotations:
           categories:
             value:
@@ -874,11 +884,12 @@ classes:
             value: "1-based integer, nested within agent (never reset across sessions or activities)"
           notes:
             value:
-            - "Often redundant with `episode_index`, but not always: in multitask settings an agent may emit two distinct responses at (approximately) the same time; each response gets its own `response_index`, but both share one `episode_index` value."
+            - "Often redundant with `timebin_index`, but not always: in multitask settings an agent may emit two distinct responses at (approximately) the same time; each response gets its own `response_index`, but both share one `timebin_index` value."
             - "In a questionnaire where agents may answer questions in any order, stimulus_index encodes the order of the questions on the page while response_index encodes the order in which the agent answered them."
-            - "Not to be confused with response_option_index (which option was chosen) or response_id (an identifier unique within this table, assigned in temporal order)."
+            - "Not to be confused with response_option_index (which option was chosen) or response_id (an identifier unique within the run, assigned in the order in which the rows begin)."
       language:
         range: string
+        pattern: "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$"
         slot_uri: sdo:inLanguage
         description: "The language the row's stimuli were presented in, as a BCP 47 language tag, of which the two-letter code is the common case (e.g., `en`, `pt-BR`, `fr-x-informal`): the tag its stimuli that have a language have in common, or the requested tag (the language the run was started in, or the language that a part of the run, such as a question of a questionnaire, names for itself) when they differ only by variant. A stimulus with no language (e.g., a dot) is left out. A row whose stimuli are in different languages by design, or none of whose stimuli has a language, has the language the run was started in."
         annotations:
@@ -890,7 +901,7 @@ classes:
       instrument_id:
         range: string
         required: true
-        description: "The unique identifier of the instrument used for collecting data (e.g., the name of the computer script used to run the test). Unique in the `Instrument` table and corresponding files in the `instruments/` folder."
+        description: "The configured instrument the agent did (e.g., `XCIT_MOT_02`), described by the instrument's file, `instruments/<instrument_id>.yaml`."
         annotations:
           categories:
             value:
@@ -898,7 +909,7 @@ classes:
           bdm_type:
             value: "string"
           range_description:
-            value: "`instrument_id` in the `Instrument` table"
+            value: "the instrument's file, `instruments/<instrument_id>.yaml`"
       instrument_repetition:
         range: integer
         description: "The number of times this particular instrument has already been completed **by this agent** anywhere earlier in this study. It counts one agent's own history across sessions — never how many times the instrument was completed across participants. This variable has a value 0 the first time an instrument is used."
@@ -916,7 +927,7 @@ classes:
       attempt:
         range: integer
         required: true
-        description: "The 1-based ordinal of this activity run within the session: the first run of the activity has `attempt` = 1, a restart after an interruption has `attempt` = 2, and so on. This is what distinguishes several runs of the same activity that now live in one file together."
+        description: "The 1-based ordinal of this run within the session: the first run of the activity has `attempt` = 1, a restart after an interruption has `attempt` = 2, and so on. This is what distinguishes several runs of the same activity that now live in one file together."
         annotations:
           categories:
             value:
@@ -927,7 +938,7 @@ classes:
             value: "1-based index of the run within (agent, session, activity); see `attempt` in the `StudyflowLog` table"
       status:
         range: RunStatusEnum
-        description: "How far this response's activity run got — copied from the run's row in the `StudyflowLog` table so that trials from abandoned runs can be filtered without a join. The `StudyflowLog` table is authoritative; a disagreement between the two is a dataset error."
+        description: "How far this response's run got — copied from the run's row in the `StudyflowLog` table so that trials from abandoned runs can be filtered without a join. The `StudyflowLog` table is authoritative; a disagreement between the two is a dataset error."
         annotations:
           categories:
             value:
@@ -937,26 +948,6 @@ classes:
           notes:
             value:
             - "Derived, and only final once the run has ended; runs recorded while still in flight read `in_progress`. In a published dataset every run has reached a terminal state."
-      timeline_id:
-        range: string
-        description: "Timelines are specific parameterization of an instrument and their identifiers are unique within the corresponding table for the instrument in the `instruments/` folder."
-        annotations:
-          categories:
-            value:
-            - "Task"
-          bdm_type:
-            value: "string"
-      timeline_repetition:
-        range: integer
-        description: "The number of times this particular timeline has already been completed anytime in the past by this particular agent in this study. This variable has a value 0 the first time a timeline is completed."
-        annotations:
-          categories:
-            value:
-            - "Task"
-          bdm_type:
-            value: "integer"
-          range_description:
-            value: "0-based"
       multitask_type:
         range: MultitaskTypeEnum
         required: true
@@ -1014,7 +1005,7 @@ classes:
             value: "string"
       job_repeat:
         range: JobRepeatEnum
-        description: "Whether this trial's job has not been seen before in this timeline (i.e., specific version of the instrument)."
+        description: "Whether this trial's job has not been seen before in this instrument."
         annotations:
           categories:
             value:
@@ -1038,7 +1029,7 @@ classes:
             - "In questionnaires, `block_index` may refer to distinct pages where each page may contain multiple questions."
       block_name:
         range: string
-        description: "The name of a particular block in a timeline. If the same block is completed twice in a row, they would have different `block_index` values (1 and 2, respectively) but they would have the same `block_name` (e.g., “NB_timeline1_block1”). More details about the `block_name` is available in the `Instrument` table."
+        description: "The name of a particular block of an instrument. If the same block is completed twice in a row, they would have different `block_index` values (1 and 2, respectively) but they would have the same `block_name` (e.g., “NB_block1”). The block is described under its name in the `blocks` of the instrument's file, `instruments/<instrument_id>.yaml`."
         annotations:
           categories:
             value:
@@ -1085,9 +1076,9 @@ classes:
           notes:
             value:
             - "This field emphasizes order of trials and alignment with projection-based definition of trials. A more complete name would be `projection_index` or `projected_trial_index`. For brevity, BDM uses `trial_index` instead."
-      episode_index:
+      timebin_index:
         range: integer
-        description: "Episodes are temporally distinct bins of time (no overlap and discrete). The binning of the time into successive episodes depends on the task; it is mostly used and necessary to group data in cases where two distinct trials occurred at the same time (e.g., dual N-back)."
+        description: "Time bins are temporally distinct bins of time (no overlap and discrete). The binning of the time into successive time bins depends on the task; it is mostly used and necessary to group data in cases where two distinct trials occurred at the same time (e.g., dual N-back)."
         annotations:
           categories:
             value:
@@ -1155,17 +1146,18 @@ classes:
             - "Use semicolon-separated indices if more than one stimulus was presented, e.g., `1;2;3`."
             - "In a questionnaire this is the position of the question: `stimulus_index` = 1 is the first question presented, = 23 the twenty-third."
       stimulus_id:
+        multivalued: true
         any_of:
         - range: string
         - range: integer
         required: true
-        description: "Is a unique identifier for the (unitary, set or sequence of) stimuli presented during a trial; if those exact same stimuli are repeated in a different trial, that trial would have the same value for stimulus_id. stimulus_id may also be used to refer to a specific message or question in a questionnaire."
+        description: "The names of the stimuli presented during a trial, one entry for each stimulus, in the order shown; if those exact same stimuli are repeated in a different trial, that trial would have the same value for stimulus_id. stimulus_id may also be used to refer to a specific message or question in a questionnaire."
         annotations:
           categories:
             value:
             - "Stimulus"
           bdm_type:
-            value: "id"
+            value: "list[id]"
           range_description:
             value: "The name of the stimulus presented, not the key of a row of the `Stimulus` table"
           notes:
@@ -1296,7 +1288,7 @@ classes:
             value: "integer"
           notes:
             value:
-            - "It is not because a particular stimulus_source is used in a given timeline that all possible stimuli of that source are displayed to the user. For example, the AX-CPT may use \"upper-case-letters\" but only use a subset of those letters (e.g., \"A\", \"B\", \"X\", \"Y\"). Whenever possible, we specify the most relevant/specific set (e.g., \"digit1to9\" rather than \"digit\")."
+            - "It is not because a particular stimulus_source is used in a given instrument that all possible stimuli of that source are displayed to the user. For example, the AX-CPT may use \"upper-case-letters\" but only use a subset of those letters (e.g., \"A\", \"B\", \"X\", \"Y\"). Whenever possible, we specify the most relevant/specific set (e.g., \"digit1to9\" rather than \"digit\")."
       stimulus_position_index:
         range: integer
         description: "Refers to discrete positions on the screen the stimulus may appear on. The set and ordering of possible positions depends on the test. Whenever possible, it follows a natural order (left to right, top to bottom), but in free-form layouts, indices are arbitrary."
@@ -1321,17 +1313,18 @@ classes:
             - "For questionnaires this holds the question text as presented, in English. When a question was shown in another language (recorded in `language`), the translations belong in the questionnaire's supplementary resources rather than in this column."
             - "For instruction messages this holds the message's text in English, with its values filled in, whatever the language presented; the text as displayed is the `description` of the message's row in the `Stimulus` table. When a screen shows several messages, their English texts are joined by `;` in the order shown."
       stimulus_role:
+        multivalued: true
         range: StimulusRoleEnum
-        description: "The role the stimulus plays within the trial."
+        description: "The roles the stimuli of the trial play within the trial."
         annotations:
           categories:
             value:
             - "Stimulus"
           bdm_type:
-            value: "enum"
+            value: "list[enum]"
           notes:
             value:
-            - "The values are of two kinds: the roles of a stimulus in a trial of a task (`target` to `response_mapping`) and the roles of a message (`progression` to `thank_you`). A row uses one kind or the other; `response` is also a role of a stimulus in a trial of a task, such as a reminder of the keys shown during a trial."
+            - "The values are of two kinds: the roles of a stimulus in a trial of a task (`target` to `probe`) and the roles of a message (`progression` to `thank_you`). A row uses one kind or the other; `response` is also a role of a stimulus in a trial of a task, such as a reminder of the keys shown during a trial."
             - "Several roles are joined by `;` with no spaces (e.g., `your_job;response`): in the order of the messages in `stimulus_id`, then, within a message, in the order of the list of values."
       option_source_type:
         range: SourceTypeEnum
@@ -1431,27 +1424,33 @@ classes:
             value:
             - "For mouse-drag, it corresponds to the number of drag points that have been sampled during the drag-and-drop."
       expected_response_option_index:
+        multivalued: true
         range: integer
-        description: "The index of the option the agent is expected to choose from the set of options."
+        description: "The index of the option the agent is expected to choose from the set of options or, when a trial has several correct responses, the index of each of them, separated by `;` in a CSV file."
         annotations:
           categories:
             value:
             - "Expectation"
           bdm_type:
-            value: "integer"
+            value: "list[integer]"
           notes:
             value:
-            - "When expected_response_option_index = 0, it means that the agent should not respond at all."
+            - "When expected_response_option_index = 0, it means that the agent should not respond at all. `0` stands alone: it is not combined with other entries."
+            - "`;` separates alternatives, and nothing else. The list is complete: it holds every response the task accepts on that trial. A set of correct responses that cannot be listed leaves both this column and `expected_response_description` empty; `correct` then holds the judgment, and the dataset's codebook states the rule."
             - "Sometimes stimuli serve both as stimuli and as response options as agents have to click on a particular stimuli to give their response (e.g., spatial span, odd one out). It is convenient in those cases to use stimulus_position_index to order/index the options (i.e., option_index == stimulus_position_index) and consequently also the responses."
       expected_response_description:
+        multivalued: true
         range: string
-        description: "A description of the expected response using the same convention as response_description."
+        description: "A description of the expected response using the same convention as response_description or, when a trial has several correct responses, a description of each of them, separated by `;` in a CSV file."
         annotations:
           categories:
             value:
             - "Expectation"
           bdm_type:
-            value: "string"
+            value: "list[string]"
+          notes:
+            value:
+            - "`;` separates alternatives, and nothing else. Where one response is itself a sequence, such as the moves of a Tower of London solution, each alternative is written in the task's own form, which must not use `;`. The list is complete, as in `expected_response_option_index`, and a set of correct responses that cannot be listed leaves both columns empty."
       response_structure:
         range: ResponseStructureEnum
         description: "The structure of the response required by the agent."
@@ -1630,7 +1629,7 @@ classes:
             value: "float"
       correct:
         range: boolean
-        description: "Indicates whether the response matches the expected response (i.e., correct = TRUE) or not (i.e., correct = FALSE)."
+        description: "Indicates whether the response matches an expected response (i.e., correct = TRUE) or not (i.e., correct = FALSE)."
         annotations:
           categories:
             value:
@@ -1660,6 +1659,7 @@ classes:
           bdm_type:
             value: "enum"
       feedback_description:
+        multivalued: true
         range: FeedbackTypeEnum
         description: "Lists the different kinds of feedback that were shown on a given trial. When multiple types of feedback were used, feedback will list them using `;` as a separator. If a given type of feedback was shown multiple times during a trial, that feedback type is listed only once (i.e., feedback_description does *not* represent the sequence of feedbacks)."
         annotations:
@@ -1667,7 +1667,7 @@ classes:
             value:
             - "Feedback"
           bdm_type:
-            value: "string"
+            value: "list[string]"
           notes:
             value:
             - "This list is not exhaustive and characterizing feedback in the future will involve more variables (e.g., separating the type of information shown (e.g., correctness) and how it is shown (“on_option” versus “on_screen”)."
@@ -1782,12 +1782,12 @@ classes:
         value:
         - "Each trial can contain a different number of stimuli."
     attributes:
-      runtime_id:
+      run_id:
         any_of:
         - range: string
         - range: integer
         required: true
-        description: "Identifies the activity run (one specific execution of an activity by one agent, distinguishing restarts) this stimulus belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with `stimulus_id` it forms this table's dataset-wide key."
+        description: "Identifies the run (one specific execution of an activity by one agent, distinguishing restarts) this stimulus belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with `stimulus_id` it forms this table's dataset-wide key."
         annotations:
           categories:
             value:
@@ -1795,7 +1795,7 @@ classes:
           bdm_type:
             value: "id"
           range_description:
-            value: "`runtime_id` in the `StudyflowLog` table"
+            value: "`run_id` in the `StudyflowLog` table"
       stimulus_id:
         any_of:
         - range: string
@@ -1826,7 +1826,7 @@ classes:
           bdm_type:
             value: "id"
           range_description:
-            value: "`trial_index` in the `Response` table, within the same `runtime_id`"
+            value: "`trial_index` in the `Response` table, within the same `run_id`"
       response_id:
         any_of:
         - range: string
@@ -1840,7 +1840,7 @@ classes:
           bdm_type:
             value: "id"
           range_description:
-            value: "`response_id` in the `Response` table, within the same `runtime_id`"
+            value: "`response_id` in the `Response` table, within the same `run_id`"
       object_id:
         range: string
         description: "A stimulus is defined by a set of features. This variable is used to identify each time the same stimulus features were used. It is the name of the stimulus that the trial's `Response` row carries in `stimulus_id`."
@@ -2042,20 +2042,21 @@ classes:
             value: "integer"
           notes:
             value:
-            - "The features of the stimulus are in its source table, `stimuli/<source>.csv`, in the row of the same `runtime_id` whose `stimulus_id` is this row's `object_id` (see \"Source tables\" in the trial schema's README)."
+            - "The features of the stimulus are in its source table, `stimuli/<source>.csv`, in the row of the same `run_id` whose `stimulus_id` is this row's `object_id` (see \"Source tables\" in the trial schema's README)."
       role:
+        multivalued: true
         range: StimulusRoleEnum
         required: true
-        description: "Describes the role the stimulus plays in the trial."
+        description: "Describes the role or roles the stimulus plays in the trial."
         annotations:
           categories:
             value:
             - "What"
           bdm_type:
-            value: "enum"
+            value: "list[enum]"
           notes:
             value:
-            - "The values are of two kinds: the roles of a stimulus in a trial of a task (`target` to `response_mapping`) and the roles of a message (`progression` to `thank_you`). A row uses one kind or the other; `response` is also a role of a stimulus in a trial of a task, such as a reminder of the keys shown during a trial."
+            - "The values are of two kinds: the roles of a stimulus in a trial of a task (`target` to `probe`) and the roles of a message (`progression` to `thank_you`). A row uses one kind or the other; `response` is also a role of a stimulus in a trial of a task, such as a reminder of the keys shown during a trial."
             - "A message with several roles carries them joined by `;` with no spaces (e.g., `your_job;response`), in the order of the list of values."
       animation:
         range: string
@@ -2077,12 +2078,12 @@ classes:
         value:
         - "Note that in some tasks, the options may change within a trial after each input (e.g., serial self-ordered search task); therefore the options are optionally indexed by `input_index`."
     attributes:
-      runtime_id:
+      run_id:
         any_of:
         - range: string
         - range: integer
         required: true
-        description: "Identifies the activity run (one specific execution of an activity by one agent, distinguishing restarts) this option belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with `option_id` it forms this table's dataset-wide key."
+        description: "Identifies the run (one specific execution of an activity by one agent, distinguishing restarts) this option belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with `option_id` it forms this table's dataset-wide key."
         annotations:
           categories:
             value:
@@ -2090,7 +2091,7 @@ classes:
           bdm_type:
             value: "id"
           range_description:
-            value: "`runtime_id` in the `StudyflowLog` table"
+            value: "`run_id` in the `StudyflowLog` table"
       option_id:
         any_of:
         - range: string
@@ -2121,7 +2122,7 @@ classes:
           bdm_type:
             value: "id"
           range_description:
-            value: "`trial_index` in the `Response` table, within the same `runtime_id`"
+            value: "`trial_index` in the `Response` table, within the same `run_id`"
       task_index:
         range: integer
         description: "When `multitask_type` is not empty, the individual task of the trial in which this option was shown. It is 0 when the option was shown on a row of the `Response` table in which the agent reads messages; see `task_index` in the `Response` table. With `trial_index`, it says which of the run's `trial_index` counters the row belongs to."
@@ -2145,7 +2146,7 @@ classes:
           bdm_type:
             value: "id"
           range_description:
-            value: "`response_id` in the `Response` table, within the same `runtime_id`"
+            value: "`response_id` in the `Response` table, within the same `run_id`"
       subtrial_index:
         range: integer
         description: "When the option was offered at a specific stage of a staged trial, the 1-based `subtrial_index` of that stage (see the `Subtrial` table). Empty for a trial with a single stage."
@@ -2355,12 +2356,12 @@ classes:
         value:
         - "Other inputs (e.g., a touch, a drag, a swipe) are not yet recorded in this table."
     attributes:
-      runtime_id:
+      run_id:
         any_of:
         - range: string
         - range: integer
         required: true
-        description: "Identifies the activity run (one specific execution of an activity by one agent, distinguishing restarts) this input belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with `input_id` it forms this table's dataset-wide key."
+        description: "Identifies the run (one specific execution of an activity by one agent, distinguishing restarts) this input belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with `input_id` it forms this table's dataset-wide key."
         annotations:
           categories:
             value:
@@ -2368,7 +2369,7 @@ classes:
           bdm_type:
             value: "id"
           range_description:
-            value: "`runtime_id` in the `StudyflowLog` table"
+            value: "`run_id` in the `StudyflowLog` table"
       input_id:
         any_of:
         - range: string
@@ -2557,7 +2558,7 @@ classes:
           bdm_type:
             value: "id"
           range_description:
-            value: "`option_id` in the `Option` table, within the same `runtime_id`"
+            value: "`option_id` in the `Option` table, within the same `run_id`"
       stimulus_id:
         any_of:
         - range: string
@@ -2570,17 +2571,17 @@ classes:
           bdm_type:
             value: "id"
           range_description:
-            value: "`stimulus_id` in the `Stimulus` table, within the same `runtime_id`"
+            value: "`stimulus_id` in the `Stimulus` table, within the same `run_id`"
   StimulusComponent:
     description: "Stimuli can comprise multiple components. This table describes each component of a stimulus."
     title: "StimulusComponent"
     attributes:
-      runtime_id:
+      run_id:
         any_of:
         - range: string
         - range: integer
         required: true
-        description: "Identifies the activity run (one specific execution of an activity by one agent, distinguishing restarts) this stimulus component belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with (`stimulus_id`, `index`) it forms this table's dataset-wide key."
+        description: "Identifies the run (one specific execution of an activity by one agent, distinguishing restarts) this stimulus component belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with (`stimulus_id`, `index`) it forms this table's dataset-wide key."
         annotations:
           categories:
             value:
@@ -2588,7 +2589,7 @@ classes:
           bdm_type:
             value: "id"
           range_description:
-            value: "`runtime_id` in the `StudyflowLog` table"
+            value: "`run_id` in the `StudyflowLog` table"
       stimulus_id:
         any_of:
         - range: string
@@ -2602,7 +2603,7 @@ classes:
           bdm_type:
             value: "id"
           range_description:
-            value: "`stimulus_id` in the `Stimulus` table, within the same `runtime_id`"
+            value: "`stimulus_id` in the `Stimulus` table, within the same `run_id`"
       index:
         range: integer
         required: true
@@ -2766,12 +2767,12 @@ classes:
     description: "Options can comprise multiple components. This table describes each component of an option."
     title: "OptionComponent"
     attributes:
-      runtime_id:
+      run_id:
         any_of:
         - range: string
         - range: integer
         required: true
-        description: "Identifies the activity run (one specific execution of an activity by one agent, distinguishing restarts) this option component belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with (`option_id`, `index`) it forms this table's dataset-wide key."
+        description: "Identifies the run (one specific execution of an activity by one agent, distinguishing restarts) this option component belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with (`option_id`, `index`) it forms this table's dataset-wide key."
         annotations:
           categories:
             value:
@@ -2779,7 +2780,7 @@ classes:
           bdm_type:
             value: "id"
           range_description:
-            value: "`runtime_id` in the `StudyflowLog` table"
+            value: "`run_id` in the `StudyflowLog` table"
       index:
         range: integer
         required: true
@@ -2808,7 +2809,7 @@ classes:
           bdm_type:
             value: "id"
           range_description:
-            value: "`option_id` in the `Option` table, within the same `runtime_id`"
+            value: "`option_id` in the `Option` table, within the same `run_id`"
       panel_id:
         range: string
         description: "Identifier of the panel this option is displayed over."
@@ -2994,84 +2995,6 @@ classes:
             value:
             - "This is the stated chance, not the true one. A chance the task hides, or one that differs from what the agent was shown, goes in a parameter table: `TrialParameter` when it varies from trial to trial, `TaskParameter` when it is fixed for a block or for the run."
             - "For example, an option A that gives 3 points for sure and an option B that gives 4 points with a chance of 0.8, otherwise 0, are three rows of (`option_id`, `index`, `outcome_numeric`, `outcome_probability`): (A, 1, 3, 1), (B, 1, 4, 0.8) and (B, 2, 0, 0.2)."
-  Instrument:
-    description: "Describes the instrument used for data acquisition."
-    title: "Instrument"
-    annotations:
-      notes:
-        value:
-        - "A row describes a specific parameterization of an instrument (a timeline) — for example, the parameters of the software that presents the stimuli and records the key presses."
-    attributes:
-      instrument_id:
-        range: string
-        required: true
-        description: "Unique identifier of an instrument. It can be formed by combining name and version (e.g., \"DS_v2024.01\")."
-        annotations:
-          categories:
-            value:
-            - "Identifier"
-          bdm_type:
-            value: "string"
-      timeline_id:
-        range: string
-        required: true
-        description: "Identifier for a timeline. Timeline is a variant of an instrument with specific parameterization, for the whole experiment or for multiple block of trials (e.g., \"DS_FORWARD\" and \"DS_BACKWARD\" for digit span task). Timelines are configurations that specify instrument parameters."
-        annotations:
-          categories:
-            value:
-            - "Identifier"
-          bdm_type:
-            value: "string"
-      block_id:
-        range: string
-        required: true
-        description: "Specific parameterization of the instrument for a single block of trials (e.g., \"DS_FORWARD_PRACTICE\" and \"DS_FORWARD_TEST\"). Block-level parameters override timeline-level parameters."
-        annotations:
-          categories:
-            value:
-            - "Identifier"
-          bdm_type:
-            value: "string"
-      name:
-        range: string
-        required: true
-        description: "Name of the toolkit (scene, code, or configuration) that is used to collect the data, e.g., \"DS\" for a software that runs digit span task in forward or backward order. The specific parameterization of the instrument is defined by the \"Timeline\" (e.g., a variant of instrument called \"DS_FORWARD\")."
-        annotations:
-          categories:
-            value:
-            - "What"
-          bdm_type:
-            value: "string"
-      version:
-        range: string
-        description: "Refers to the specific version/build of a particular instrument. We will use a calendar based versioning system ([calver.org](https://calver.org/); e.g., \"v2024.01\")."
-        annotations:
-          categories:
-            value:
-            - "What"
-          bdm_type:
-            value: "string"
-      description:
-        range: string
-        description: "A human readable, compact description of the main aspects of the instrument."
-        annotations:
-          categories:
-            value:
-            - "What"
-          bdm_type:
-            value: "string"
-      link:
-        range: uri
-        description: "External link, if any, the provides more information about the instrument, e.g., on Cognitive Atlas."
-        annotations:
-          categories:
-            value:
-            - "What"
-          bdm_type:
-            value: "url"
-          notes:
-            value:
-            - "Permanent links, e.g., DOIs, are preferred over particular websites."
   Subtrial:
     description: "Per-stage detail for trials composed of successive, dependent stages, each with its own cycle of stimulus → options → response → outcome → feedback, of which a stage uses a part (e.g., the two-step task). The trial row in `Response` remains *the* unit and carries the trial-level (aggregate or final) response and evaluation; each `Subtrial` row is a miniature trial anatomy for one stage."
     title: "Subtrial"
@@ -3083,12 +3006,12 @@ classes:
         - "Do not confuse stages with the pieces of one response: a digit-span trial recalling \"3-5-7\" is *one* subtrial with `response_count` = 3 in the `Response` table; a two-step trial is *two* subtrials, each with its own stimulus and outcome."
         - "Per-stage agency (`decided_by`/`executed_by`) can differ from the trial-level values; the shared value rules are stated on the `Response` table."
     attributes:
-      runtime_id:
+      run_id:
         any_of:
         - range: string
         - range: integer
         required: true
-        description: "Identifies the activity run (one specific execution of an activity by one agent, distinguishing restarts) this subtrial belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with `subtrial_id` it forms this table's dataset-wide key."
+        description: "Identifies the run (one specific execution of an activity by one agent, distinguishing restarts) this subtrial belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with `subtrial_id` it forms this table's dataset-wide key."
         annotations:
           categories:
             value:
@@ -3096,7 +3019,7 @@ classes:
           bdm_type:
             value: "id"
           range_description:
-            value: "`runtime_id` in the `StudyflowLog` table"
+            value: "`run_id` in the `StudyflowLog` table"
       subtrial_id:
         any_of:
         - range: string
@@ -3122,7 +3045,7 @@ classes:
           bdm_type:
             value: "id"
           range_description:
-            value: "`trial_index` in the `Response` table, within the same `runtime_id`"
+            value: "`trial_index` in the `Response` table, within the same `run_id`"
       response_id:
         any_of:
         - range: string
@@ -3135,7 +3058,7 @@ classes:
           bdm_type:
             value: "id"
           range_description:
-            value: "`response_id` in the `Response` table, within the same `runtime_id`"
+            value: "`response_id` in the `Response` table, within the same `run_id`"
       subtrial_index:
         range: integer
         required: true
@@ -3204,19 +3127,21 @@ classes:
           range_description:
             value: "seconds"
       stimulus_id:
+        multivalued: true
         any_of:
         - range: string
         - range: integer
-        description: "The stimulus (or stimulus set/sequence) presented in this stage."
+        description: "The names of the stimuli presented in this stage, one entry for each stimulus."
         annotations:
           categories:
             value:
             - "Stimulus"
           bdm_type:
-            value: "id"
+            value: "list[id]"
           range_description:
             value: "The name of the stimulus presented, as in the `Response` table; not the key of a row of the `Stimulus` table"
       expected_response_option_index:
+        multivalued: true
         range: integer
         description: "The index of the option the agent is expected to choose in this stage. Same conventions as the `Response` table's field of the same name."
         annotations:
@@ -3224,7 +3149,7 @@ classes:
             value:
             - "Expectation"
           bdm_type:
-            value: "integer"
+            value: "list[integer]"
       response_option_index:
         range: integer
         description: "The index of the option the agent chose in this stage, starting from 1; 0 means none of the options was chosen. Same conventions as the `Response` table's field of the same name."
@@ -3285,7 +3210,7 @@ classes:
             value: "`self` · `task` · `other_agent` · an `agent_id` resolvable in the dataset"
       correct:
         range: boolean
-        description: "Whether this stage's response matches the expected response."
+        description: "Whether this stage's response matches an expected response."
         annotations:
           categories:
             value:
@@ -3320,6 +3245,7 @@ classes:
           bdm_type:
             value: "enum"
       feedback_description:
+        multivalued: true
         range: FeedbackTypeEnum
         description: "Lists the kinds of feedback given within this stage, written as `feedback_description` in the `Response` table is. Feedback given within a stage belongs to that subtrial; feedback on the whole trial belongs to the trial's row in `Response`."
         annotations:
@@ -3327,7 +3253,7 @@ classes:
             value:
             - "Feedback"
           bdm_type:
-            value: "string"
+            value: "list[string]"
       feedback_presented_option_index:
         range: integer
         description: "The option this stage's feedback presented as the correct one, as `feedback_presented_option_index` in the `Response` table."
@@ -3370,16 +3296,16 @@ classes:
     annotations:
       notes:
         value:
-        - "The natural key is (`runtime_id`, `response_id`, `subtrial_index`, `task_index`, `parameter`, `parameter_index`)."
-        - "Values that are constant across a whole activity run, or across one block of it, belong in the `TaskParameter` table instead; joining the two on `runtime_id` reconstructs the full generative state in effect on any trial."
+        - "The natural key is (`run_id`, `response_id`, `subtrial_index`, `task_index`, `parameter`, `parameter_index`)."
+        - "Values that are constant across a whole run, or across one block of it, belong in the `TaskParameter` table instead; joining the two on `run_id` reconstructs the full generative state in effect on any trial."
         - "These values are legitimate inputs for simulation and recovery tooling, but they are *not* legitimate predictors for models of behavior: analysis pipelines should refuse (or loudly flag) any model that consumes ground-truth task parameters when predicting the very responses those parameters generated."
     attributes:
-      runtime_id:
+      run_id:
         any_of:
         - range: string
         - range: integer
         required: true
-        description: "Identifies the activity run this row's trial belongs to. Unique dataset-wide, so rows stay distinguishable when files are concatenated."
+        description: "Identifies the run this row's trial belongs to. Unique dataset-wide, so rows stay distinguishable when files are concatenated."
         annotations:
           categories:
             value:
@@ -3387,7 +3313,7 @@ classes:
           bdm_type:
             value: "id"
           range_description:
-            value: "`runtime_id` in the `StudyflowLog` table"
+            value: "`run_id` in the `StudyflowLog` table"
       response_id:
         any_of:
         - range: string
@@ -3401,7 +3327,7 @@ classes:
           bdm_type:
             value: "id"
           range_description:
-            value: "`response_id` in the `Response` table, within the same `runtime_id`"
+            value: "`response_id` in the `Response` table, within the same `run_id`"
       trial_index:
         any_of:
         - range: string
@@ -3414,7 +3340,7 @@ classes:
           bdm_type:
             value: "id"
           range_description:
-            value: "`trial_index` in the `Response` table, within the same `runtime_id`"
+            value: "`trial_index` in the `Response` table, within the same `run_id`"
       subtrial_index:
         range: integer
         description: "When the parameter is realized at a specific stage of a staged trial, the 1-based `subtrial_index` of that stage (see the `Subtrial` table). Empty for trial-level parameters."
@@ -3504,18 +3430,18 @@ classes:
     annotations:
       notes:
         value:
-        - "The natural key is (`runtime_id`, `task_index`, `parameter`, `parameter_index`). The grain is the activity run, so there is no `response_id`—the value applies to all of the run's trials, or, for a row whose `parameter_dimensions` include `block`, to the trials of that block."
-        - "Values that change from trial to trial belong in the `TrialParameter` table instead; joining the two on `runtime_id` reconstructs the full generative state in effect on any trial."
+        - "The natural key is (`run_id`, `task_index`, `parameter`, `parameter_index`). The grain is the run, so there is no `response_id`—the value applies to all of the run's trials, or, for a row whose `parameter_dimensions` include `block`, to the trials of that block."
+        - "Values that change from trial to trial belong in the `TrialParameter` table instead; joining the two on `run_id` reconstructs the full generative state in effect on any trial."
         - "A hidden value fixed for one block (e.g., a machine's true average payout in that block) is a row of this table with `parameter_dimensions` = `block` and `parameter_index` = the block's `block_index`, as the `Score` table records a score per block. `block_index` counts the blocks of the run, so the index always names a block of this run. A value shown to the agent (e.g., a block's horizon, \"5 choices\") is recorded on the trial rows instead, on every trial of the block, as `block_name` and `block_type` are; where BDM has no column for it, it is a `custom_` column (e.g., `custom_horizon`)."
         - "The instrument-level configuration that generated these values (drift hyperparameters, fixed task constants) is a different level of description and is not represented here."
         - "The `TrialParameter` rule applies here too: ground-truth parameters are inputs for simulation and recovery tooling, never predictors of the responses they generated."
     attributes:
-      runtime_id:
+      run_id:
         any_of:
         - range: string
         - range: integer
         required: true
-        description: "Identifies the activity run these parameters describe. Unique dataset-wide, so rows stay distinguishable when files are concatenated."
+        description: "Identifies the run these parameters describe. Unique dataset-wide, so rows stay distinguishable when files are concatenated."
         annotations:
           categories:
             value:
@@ -3523,11 +3449,11 @@ classes:
           bdm_type:
             value: "id"
           range_description:
-            value: "`runtime_id` in the `StudyflowLog` table"
+            value: "`run_id` in the `StudyflowLog` table"
       agent_id:
         range: string
         required: true
-        description: "The agent whose run these parameters describe. Carried directly so the file can be read without resolving `runtime_id`."
+        description: "The agent whose run these parameters describe. Carried directly so the file can be read without resolving `run_id`."
         annotations:
           categories:
             value:
@@ -3551,7 +3477,7 @@ classes:
       instrument_id:
         range: string
         required: true
-        description: "The instrument (task) these parameters belong to — this is what names the activity the row is about."
+        description: "The configured instrument the agent did, which these parameters belong to — this is what names the activity the row is about. It is described by the instrument's file, `instruments/<instrument_id>.yaml`."
         annotations:
           categories:
             value:
@@ -3559,7 +3485,7 @@ classes:
           bdm_type:
             value: "string"
           range_description:
-            value: "`instrument_id` in the `Instrument` table"
+            value: "the instrument's file, `instruments/<instrument_id>.yaml`"
       task_index:
         range: integer
         description: "When `multitask_type` is not empty, the individual task this parameter belongs to. It is 0 when the parameter governs the rows of the `Response` table in which the agent reads messages; see `task_index` in the `Response` table."
@@ -3632,21 +3558,21 @@ classes:
           bdm_type:
             value: "string"
   TrialMeasure:
-    description: "Task-specific per-trial *measures* — named quantities a paradigm derives per response that have no shared `Response` column: a realized SOA, an endpoint error in stage units, an attributed error type, a per-trial partial-credit score. Long format: one row per measure value. These are derived *outputs* of the trial — the mirror image of `TrialParameter`, which holds the generative inputs; summaries of a whole activity run belong in the `Score` table."
+    description: "Task-specific per-trial *measures* — named quantities a paradigm derives per response that have no shared `Response` column: a realized SOA, an endpoint error in stage units, an attributed error type, a per-trial partial-credit score. Long format: one row per measure value. These are derived *outputs* of the trial — the mirror image of `TrialParameter`, which holds the generative inputs; summaries of a whole run belong in the `Score` table."
     title: "TrialMeasure"
     annotations:
       notes:
         value:
-        - "The natural key is (`runtime_id`, `response_id`, `subtrial_index`, `task_index`, `measure`, `measure_index`)."
+        - "The natural key is (`run_id`, `response_id`, `subtrial_index`, `task_index`, `measure`, `measure_index`)."
         - "Exactly one of `value_numeric` and `value_description` is non-null per row."
         - "The `measure` vocabulary is open; what a measure means and how it is computed are documented per instrument in the dataset's codebook. Dataset-level summaries are derived from these rows, never separately declared."
     attributes:
-      runtime_id:
+      run_id:
         any_of:
         - range: string
         - range: integer
         required: true
-        description: "Identifies the activity run this row's trial belongs to. Unique dataset-wide, so rows stay distinguishable when files are concatenated."
+        description: "Identifies the run this row's trial belongs to. Unique dataset-wide, so rows stay distinguishable when files are concatenated."
         annotations:
           categories:
             value:
@@ -3654,7 +3580,7 @@ classes:
           bdm_type:
             value: "id"
           range_description:
-            value: "`runtime_id` in the `StudyflowLog` table"
+            value: "`run_id` in the `StudyflowLog` table"
       response_id:
         any_of:
         - range: string
@@ -3668,7 +3594,7 @@ classes:
           bdm_type:
             value: "id"
           range_description:
-            value: "`response_id` in the `Response` table, within the same `runtime_id`"
+            value: "`response_id` in the `Response` table, within the same `run_id`"
       trial_index:
         any_of:
         - range: string
@@ -3681,7 +3607,7 @@ classes:
           bdm_type:
             value: "id"
           range_description:
-            value: "`trial_index` in the `Response` table, within the same `runtime_id`"
+            value: "`trial_index` in the `Response` table, within the same `run_id`"
       subtrial_index:
         range: integer
         description: "When the measure is attributed to a specific stage of a staged trial, the 1-based `subtrial_index` of that stage (see the `Subtrial` table). Empty for trial-level measures."
@@ -3767,23 +3693,23 @@ classes:
           bdm_type:
             value: "string"
   Score:
-    description: "Scores summarizing a whole activity run — a questionnaire subscale total, a span threshold, a d-prime, a staircase estimate. Long format: one row per score, so a single scoring method that produces several scores writes several rows. These are *derived* values, computed from the trial tables (or, for fitted estimates, by the instrument itself); they are not raw measurements."
+    description: "Scores summarizing a whole run — a questionnaire subscale total, a span threshold, a d-prime, a staircase estimate. Long format: one row per score, so a single scoring method that produces several scores writes several rows. These are *derived* values, computed from the trial tables (or, for fitted estimates, by the instrument itself); they are not raw measurements."
     title: "Score"
     annotations:
       notes:
         value:
-        - "The natural key is (`runtime_id`, `score_name`, `score_index`)."
-        - "Scope is *one* activity run: both `runtime_id` and `instrument_id` are required. A score spanning several runs or several instruments within a session — a battery-wide index, a cross-test composite — is deliberately not expressible here. Such a score has a different grain, and mixing grains in one table is exactly what the `TrialParameter`/`TaskParameter` split exists to avoid; if a concrete case arises it warrants its own table rather than optional scope keys here."
+        - "The natural key is (`run_id`, `score_name`, `score_index`)."
+        - "Scope is *one* run: both `run_id` and `instrument_id` are required. A score spanning several runs or several instruments within a session — a battery-wide index, a cross-test composite — is deliberately not expressible here. Such a score has a different grain, and mixing grains in one table is exactly what the `TrialParameter`/`TaskParameter` split exists to avoid; if a concrete case arises it warrants its own table rather than optional scope keys here."
         - "Trial-level evaluation stays in the `Response` table (`accuracy`, `score`, `evaluation_label`). This table is one level up: it summarizes the run, not a single response."
         - "Some scores *cannot* be recomputed from the trial tables — an adaptive threshold is produced by the estimator built into the instrument, not by a formula over the recorded trials. Recording them here is what makes those datasets reusable."
         - "`method` records how a value was produced and `classification` where that value falls against a stated reference; a classification without its `classification_reference` is uninterpretable, because two datasets applying different cutoffs would look identical."
     attributes:
-      runtime_id:
+      run_id:
         any_of:
         - range: string
         - range: integer
         required: true
-        description: "Identifies the activity run this score summarizes. Unique dataset-wide, so rows stay distinguishable when files are concatenated."
+        description: "Identifies the run this score summarizes. Unique dataset-wide, so rows stay distinguishable when files are concatenated."
         annotations:
           categories:
             value:
@@ -3791,11 +3717,11 @@ classes:
           bdm_type:
             value: "id"
           range_description:
-            value: "`runtime_id` in the `StudyflowLog` table"
+            value: "`run_id` in the `StudyflowLog` table"
       agent_id:
         range: string
         required: true
-        description: "The agent whose run this score summarizes. Carried directly so the file can be read without resolving `runtime_id`."
+        description: "The agent whose run this score summarizes. Carried directly so the file can be read without resolving `run_id`."
         annotations:
           categories:
             value:
@@ -3819,7 +3745,7 @@ classes:
       instrument_id:
         range: string
         required: true
-        description: "The instrument (task) that was scored."
+        description: "The configured instrument the agent did, which was scored. It is described by the instrument's file, `instruments/<instrument_id>.yaml`."
         annotations:
           categories:
             value:
@@ -3827,7 +3753,7 @@ classes:
           bdm_type:
             value: "string"
           range_description:
-            value: "`instrument_id` in the `Instrument` table"
+            value: "the instrument's file, `instruments/<instrument_id>.yaml`"
       score_name:
         range: string
         required: true
