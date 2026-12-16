@@ -14,25 +14,26 @@ columns become lists, and `Response.language` takes a pattern.
 - **`episode_index` is renamed `timebin_index`** in `Response`: the number of a time
   bin, a bin of time that does not overlap another.
 - **`instrument_id` names the configured instrument** the agent did (e.g.,
-  `XCIT_MOT_02`), described by the instrument's file, `instruments/<instrument_id>.yaml`.
-  `timeline_id` and `timeline_repetition` are removed from `StudyflowLog` and
-  `Response`. In a dataset that fills `timeline_id`, the old `timeline_id` becomes
-  `instrument_id`, and the old `instrument_id` becomes the task family, the
-  `task_family` of the instrument's file. A dataset that fills only the task family must
-  be rebuilt from its source. The texts that spoke of timelines speak of the instrument.
+  `XCIT_MOT_02`), described by the instrument's file,
+  `instruments/<instrument_id>.yaml`. `timeline_id` and `timeline_repetition` are
+  removed from `StudyflowLog` and `Response`. In a dataset that fills `timeline_id`, the
+  old `timeline_id` becomes `instrument_id`, and the old `instrument_id` becomes the
+  task family, the `task_family` of the instrument's file. A dataset that fills
+  `instrument_id` but not `timeline_id` must be rebuilt from its source. The texts that
+  spoke of timelines speak of the instrument.
 - **The `Instrument` table is removed.** What it held is in the instrument's file.
 - **`response_mapping` is no longer one of the roles**, as `26.1216` announced: a
   stimulus that says which input gives which response takes `response`. The list of
   roles is not exhaustive, so a file that still writes `response_mapping` is not
   refused, and the value is read as a custom label.
-- **Six columns that already joined several values with `;` are lists:** `stimulus_id` and
-  `feedback_description` in `Response` and `Subtrial`, `Response.stimulus_role`, and
+- **Six columns that already joined several values with `;` are lists:** `stimulus_id`
+  and `feedback_description` in `Response` and `Subtrial`, `Response.stimulus_role`, and
   `Stimulus.role`. In a CSV file the entries are separated by `;`; in JSON a single
   value is written as a list of one.
 - **`expected_response_option_index`** (`Response` and `Subtrial`) and
   **`Response.expected_response_description`** are lists, so that a trial with several
   correct responses lists them all; `correct` says whether the response matches one of
-  them.
+  them. In a CSV file their entries are separated by `;`.
 - **`Response.language`** takes the language-tag pattern of `Stimulus.language`, so a
   value such as `en_US` is refused.
 
