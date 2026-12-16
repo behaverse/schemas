@@ -27,7 +27,7 @@
       "@id": "contentType"
     },
     "description": {
-      "@id": "bdm:description"
+      "@id": "description"
     },
     "length": {
       "@type": "xsd:integer",

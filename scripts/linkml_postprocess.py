@@ -340,11 +340,16 @@ def postprocess_context(context_doc: Dict[str, Any], sv: SchemaView) -> Dict[str
             elif isinstance(val, dict) and "@id" in val and isinstance(val["@id"], str):
                 val["@id"] = _to_published_curie(val["@id"])
 
-    # Build a name->slot lookup once (induced slots of every class, plus all slots).
-    slots_by_name = {s.name: s for s in sv.all_slots().values()}
+    # Build a name->slot lookup once (induced slots of every class, plus all slots). A slot
+    # written under an alias (the event family's `bdm:` keys) does not own its bare name: the
+    # key `bdm:description` must not give the attachment's `description` its meaning.
+    def _owns_name(s):
+        return not s.alias or s.alias == s.name
+    slots_by_name = {s.name: s for s in sv.all_slots().values() if _owns_name(s)}
     for cls in sv.all_classes().values():
         for s in sv.class_induced_slots(cls.name):
-            slots_by_name.setdefault(s.name, s)
+            if _owns_name(s):
+                slots_by_name.setdefault(s.name, s)
 
     for term, val in list(ctx.items()):
         if not isinstance(val, dict):
