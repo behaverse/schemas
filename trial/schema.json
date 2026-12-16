@@ -11,7 +11,7 @@
       "type": "string"
     },
     "BlockTypeEnum": {
-      "description": "The experimental role a block plays within a timeline.",
+      "description": "The experimental role a block plays within an instrument.",
       "title": "BlockTypeEnum",
       "type": "string"
     },
@@ -138,7 +138,7 @@
               "type": "integer"
             }
           ],
-          "description": "Identifies the activity run (one specific execution of an activity by one agent, distinguishing restarts) this input belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with `input_id` it forms this table's dataset-wide key.",
+          "description": "Identifies the run (one specific execution of an activity by one agent, distinguishing restarts) this input belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with `input_id` it forms this table's dataset-wide key.",
           "title": "Run Id"
         },
         "stimulus_id": {
@@ -228,7 +228,7 @@
       "type": "string"
     },
     "JobRepeatEnum": {
-      "description": "Whether the trial's job is new, repeated, or switched-to, relative to the agent's history in this timeline.",
+      "description": "Whether the trial's job is new, repeated, or switched-to, relative to the agent's history in this instrument.",
       "enum": [
         "new",
         "repeat",
@@ -348,7 +348,7 @@
               "type": "integer"
             }
           ],
-          "description": "Identifies the activity run (one specific execution of an activity by one agent, distinguishing restarts) this option belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with `option_id` it forms this table's dataset-wide key.",
+          "description": "Identifies the run (one specific execution of an activity by one agent, distinguishing restarts) this option belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with `option_id` it forms this table's dataset-wide key.",
           "title": "Run Id"
         },
         "source": {
@@ -543,7 +543,7 @@
               "type": "integer"
             }
           ],
-          "description": "Identifies the activity run (one specific execution of an activity by one agent, distinguishing restarts) this option component belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with (`option_id`, `index`) it forms this table's dataset-wide key.",
+          "description": "Identifies the run (one specific execution of an activity by one agent, distinguishing restarts) this option component belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with (`option_id`, `index`) it forms this table's dataset-wide key.",
           "title": "Run Id"
         },
         "symbol_count": {
@@ -704,7 +704,7 @@
           "title": "Agent Id"
         },
         "attempt": {
-          "description": "The 1-based ordinal of this activity run within the session: the first run of the activity has `attempt` = 1, a restart after an interruption has `attempt` = 2, and so on. This is what distinguishes several runs of the same activity that now live in one file together.",
+          "description": "The 1-based ordinal of this run within the session: the first run of the activity has `attempt` = 1, a restart after an interruption has `attempt` = 2, and so on. This is what distinguishes several runs of the same activity that now live in one file together.",
           "type": "integer",
           "title": "Attempt"
         },
@@ -714,7 +714,7 @@
           "title": "Block Index"
         },
         "block_name": {
-          "description": "The name of a particular block in a timeline. If the same block is completed twice in a row, they would have different `block_index` values (1 and 2, respectively) but they would have the same `block_name` (e.g., “NB_timeline1_block1”). More details about the `block_name` is available in the `Instrument` table.",
+          "description": "The name of a particular block of an instrument. If the same block is completed twice in a row, they would have different `block_index` values (1 and 2, respectively) but they would have the same `block_name` (e.g., “NB_block1”). The block is described under its name in the `blocks` of the instrument's file, `instruments/<instrument_id>.yaml`.",
           "type": [
             "string",
             "null"
@@ -839,7 +839,7 @@
           "title": "Input Interface Type"
         },
         "instrument_id": {
-          "description": "The unique identifier of the instrument used for collecting data (e.g., the name of the computer script used to run the test). Unique in the `Instrument` table and corresponding files in the `instruments/` folder.",
+          "description": "The configured instrument the agent did (e.g., `XCIT_MOT_02`), described by the instrument's file, `instruments/<instrument_id>.yaml`.",
           "type": "string",
           "title": "Instrument Id"
         },
@@ -861,7 +861,7 @@
         },
         "job_repeat": {
           "$ref": "#/$defs/JobRepeatEnum",
-          "description": "Whether this trial's job has not been seen before in this timeline (i.e., specific version of the instrument).",
+          "description": "Whether this trial's job has not been seen before in this instrument.",
           "title": "Job Repeat"
         },
         "job_type": {
@@ -874,6 +874,7 @@
         },
         "language": {
           "description": "The language the row's stimuli were presented in, as a BCP 47 language tag, of which the two-letter code is the common case (e.g., `en`, `pt-BR`, `fr-x-informal`): the tag its stimuli that have a language have in common, or the requested tag (the language the run was started in, or the language that a part of the run, such as a question of a questionnaire, names for itself) when they differ only by variant. A stimulus with no language (e.g., a dot) is left out. A row whose stimuli are in different languages by design, or none of whose stimuli has a language, has the language the run was started in.",
+          "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$",
           "type": [
             "string",
             "null"
@@ -989,7 +990,7 @@
               "type": "integer"
             }
           ],
-          "description": "A unique identifier assigned to responses in temporal order, meaning that larger IDs correspond to more recent responses that occurred later in time. This ID is unique within one activity run; the dataset-wide key is the pair (`run_id`, `response_id`).",
+          "description": "A unique identifier of the row, assigned when the row begins, so that the rows of a run are numbered in the order in which the rows begin: a trial that begins before a panel opens has the smaller `response_id`, even if its response comes after the panel closes. This ID is unique within one run; the dataset-wide key is the pair (`run_id`, `response_id`).",
           "title": "Response Id"
         },
         "response_index": {
@@ -1075,7 +1076,7 @@
               "type": "integer"
             }
           ],
-          "description": "Identifies the activity run (one specific execution of an activity by one agent, distinguishing restarts) this response belongs to. Unique dataset-wide, so rows from different agents, sessions, or attempts stay distinguishable when files are concatenated. Resolves in the `StudyflowLog` table, and equals the event layer's `bdm:run_id` for the same run.",
+          "description": "Identifies the run (one specific execution of an activity by one agent, distinguishing restarts) this response belongs to. Unique dataset-wide, so rows from different agents, sessions, or attempts stay distinguishable when files are concatenated. Resolves in the `StudyflowLog` table, and equals the event layer's `bdm:run_id` for the same run.",
           "title": "Run Id"
         },
         "score": {
@@ -1101,7 +1102,7 @@
         },
         "status": {
           "$ref": "#/$defs/RunStatusEnum",
-          "description": "How far this response's activity run got — copied from the run's row in the `StudyflowLog` table so that trials from abandoned runs can be filtered without a join. The `StudyflowLog` table is authoritative; a disagreement between the two is a dataset error.",
+          "description": "How far this response's run got — copied from the run's row in the `StudyflowLog` table so that trials from abandoned runs can be filtered without a join. The `StudyflowLog` table is authoritative; a disagreement between the two is a dataset error.",
           "title": "Status"
         },
         "stimulus_count": {
@@ -1375,7 +1376,7 @@
       "type": "string"
     },
     "RunStatusEnum": {
-      "description": "How far an activity run got. Derived from the lifecycle events (`bdm:started`, `bdm:completed`, `bdm:abandoned`) where an event stream exists, and authored directly otherwise. In a published dataset every run has reached a terminal state; `initialized`/`in_progress` describe runs recorded while still in flight.",
+      "description": "How far a run got. Derived from the lifecycle events (`bdm:started`, `bdm:completed`, `bdm:abandoned`) where an event stream exists, and authored directly otherwise. In a published dataset every run has reached a terminal state; `initialized`/`in_progress` describe runs recorded while still in flight.",
       "enum": [
         "initialized",
         "in_progress",
@@ -1387,7 +1388,7 @@
     },
     "Score": {
       "additionalProperties": false,
-      "description": "Scores summarizing a whole activity run — a questionnaire subscale total, a span threshold, a d-prime, a staircase estimate. Long format: one row per score, so a single scoring method that produces several scores writes several rows. These are *derived* values, computed from the trial tables (or, for fitted estimates, by the instrument itself); they are not raw measurements.",
+      "description": "Scores summarizing a whole run — a questionnaire subscale total, a span threshold, a d-prime, a staircase estimate. Long format: one row per score, so a single scoring method that produces several scores writes several rows. These are *derived* values, computed from the trial tables (or, for fitted estimates, by the instrument itself); they are not raw measurements.",
       "properties": {
         "agent_id": {
           "description": "The agent whose run this score summarizes. Carried directly so the file can be read without resolving `run_id`.",
@@ -1411,7 +1412,7 @@
           "title": "Classification Reference"
         },
         "instrument_id": {
-          "description": "The instrument (task) that was scored.",
+          "description": "The configured instrument the agent did, which was scored. It is described by the instrument's file, `instruments/<instrument_id>.yaml`.",
           "type": "string",
           "title": "Instrument Id"
         },
@@ -1437,7 +1438,7 @@
               "type": "integer"
             }
           ],
-          "description": "Identifies the activity run this score summarizes. Unique dataset-wide, so rows stay distinguishable when files are concatenated.",
+          "description": "Identifies the run this score summarizes. Unique dataset-wide, so rows stay distinguishable when files are concatenated.",
           "title": "Run Id"
         },
         "score_description": {
@@ -1657,7 +1658,7 @@
               "type": "integer"
             }
           ],
-          "description": "Identifies the activity run (one specific execution of an activity by one agent, distinguishing restarts) this stimulus belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with `stimulus_id` it forms this table's dataset-wide key.",
+          "description": "Identifies the run (one specific execution of an activity by one agent, distinguishing restarts) this stimulus belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with `stimulus_id` it forms this table's dataset-wide key.",
           "title": "Run Id"
         },
         "source": {
@@ -1806,7 +1807,7 @@
               "type": "integer"
             }
           ],
-          "description": "Identifies the activity run (one specific execution of an activity by one agent, distinguishing restarts) this stimulus component belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with (`stimulus_id`, `index`) it forms this table's dataset-wide key.",
+          "description": "Identifies the run (one specific execution of an activity by one agent, distinguishing restarts) this stimulus component belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with (`stimulus_id`, `index`) it forms this table's dataset-wide key.",
           "title": "Run Id"
         },
         "stimulus_id": {
@@ -1941,7 +1942,7 @@
     },
     "StudyflowLog": {
       "additionalProperties": false,
-      "description": "The run log: one row per activity run — a single execution of one activity by one agent, with restarts counted as separate runs. Shipped as `studyflow_log.csv` in the agent's folder. This is the *realized* record of what an agent actually did; it is not the study-level plan (the BPMN studyflow diagram authored in the `studyflow` schema family), which describes what was designed to happen.",
+      "description": "The run log: one row per run — a single execution of one activity by one agent, with restarts counted as separate runs. Shipped as `studyflow_log.csv` in the agent's folder. This is the *realized* record of what an agent actually did; it is not the study-level plan (the BPMN studyflow diagram authored in the `studyflow` schema family), which describes what was designed to happen.",
       "properties": {
         "abandon_description": {
           "description": "The specific cause of the abandonment, in the program's own words (e.g., `audio: required, but the sound is muted`). Empty unless `status` is `abandoned`.",
@@ -2008,7 +2009,7 @@
           "title": "End Datetime"
         },
         "engine_name": {
-          "description": "Name of the recording software (the engine) that produced this run (e.g., `task_builder`). Provenance of the recording process itself, distinct from the instrument: `Instrument.version` states which test was run, `engine_name`/`engine_version` state which software recorded it.",
+          "description": "The name the engine, the program that produced this run, is published under (e.g., `assessment-unity`). Provenance of the recording process itself, distinct from the instrument: `instrument_id` states which test was run, `engine_name`/`engine_version` state which software recorded it.",
           "type": [
             "string",
             "null"
@@ -2024,7 +2025,7 @@
           "title": "Engine Version"
         },
         "instrument_id": {
-          "description": "The instrument (task) that ran.",
+          "description": "The configured instrument the agent did (e.g., `XCIT_MOT_02`), described by the instrument's file, `instruments/<instrument_id>.yaml`.",
           "type": "string",
           "title": "Instrument Id"
         },
@@ -2045,7 +2046,7 @@
               "type": "integer"
             }
           ],
-          "description": "Primary key: a dataset-wide unique identifier for this activity run. A UUID is recommended so that runs stay distinguishable when datasets are pooled. Equals the event layer's `bdm:run_id` for the same run.",
+          "description": "Primary key: a dataset-wide unique identifier for this run. A UUID is recommended so that runs stay distinguishable when datasets are pooled. Equals the event layer's `bdm:run_id` for the same run.",
           "title": "Run Id"
         },
         "run_seed": {
@@ -2344,7 +2345,7 @@
               "type": "integer"
             }
           ],
-          "description": "Identifies the activity run (one specific execution of an activity by one agent, distinguishing restarts) this subtrial belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with `subtrial_id` it forms this table's dataset-wide key.",
+          "description": "Identifies the run (one specific execution of an activity by one agent, distinguishing restarts) this subtrial belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with `subtrial_id` it forms this table's dataset-wide key.",
           "title": "Run Id"
         },
         "score": {
@@ -2439,7 +2440,7 @@
           "title": "Agent Id"
         },
         "instrument_id": {
-          "description": "The instrument (task) these parameters belong to — this is what names the activity the row is about.",
+          "description": "The configured instrument the agent did, which these parameters belong to — this is what names the activity the row is about. It is described by the instrument's file, `instruments/<instrument_id>.yaml`.",
           "type": "string",
           "title": "Instrument Id"
         },
@@ -2479,7 +2480,7 @@
               "type": "integer"
             }
           ],
-          "description": "Identifies the activity run these parameters describe. Unique dataset-wide, so rows stay distinguishable when files are concatenated.",
+          "description": "Identifies the run these parameters describe. Unique dataset-wide, so rows stay distinguishable when files are concatenated.",
           "title": "Run Id"
         },
         "session_index": {
@@ -2667,7 +2668,7 @@
     },
     "TrialMeasure": {
       "additionalProperties": false,
-      "description": "Task-specific per-trial *measures* — named quantities a paradigm derives per response that have no shared `Response` column: a realized SOA, an endpoint error in stage units, an attributed error type, a per-trial partial-credit score. Long format: one row per measure value. These are derived *outputs* of the trial — the mirror image of `TrialParameter`, which holds the generative inputs; summaries of a whole activity run belong in the `Score` table.",
+      "description": "Task-specific per-trial *measures* — named quantities a paradigm derives per response that have no shared `Response` column: a realized SOA, an endpoint error in stage units, an attributed error type, a per-trial partial-credit score. Long format: one row per measure value. These are derived *outputs* of the trial — the mirror image of `TrialParameter`, which holds the generative inputs; summaries of a whole run belong in the `Score` table.",
       "properties": {
         "measure": {
           "description": "Name of the measure (e.g., `endpoint_error`, `soa_realized`, `error_type`). What the measure means and how it is computed belong in the dataset's codebook.",
@@ -2717,7 +2718,7 @@
               "type": "integer"
             }
           ],
-          "description": "Identifies the activity run this row's trial belongs to. Unique dataset-wide, so rows stay distinguishable when files are concatenated.",
+          "description": "Identifies the run this row's trial belongs to. Unique dataset-wide, so rows stay distinguishable when files are concatenated.",
           "title": "Run Id"
         },
         "subtrial_index": {
@@ -2839,7 +2840,7 @@
               "type": "integer"
             }
           ],
-          "description": "Identifies the activity run this row's trial belongs to. Unique dataset-wide, so rows stay distinguishable when files are concatenated.",
+          "description": "Identifies the run this row's trial belongs to. Unique dataset-wide, so rows stay distinguishable when files are concatenated.",
           "title": "Run Id"
         },
         "subtrial_index": {

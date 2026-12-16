@@ -14,7 +14,7 @@ A trial is a single instance of a participant interacting with a task. Trial inf
 
 | Table | Fields | Description |
 |-------|-------:|-------------|
-| **StudyflowLog** | 15 | The run log: one row per activity run (`studyflow_log.csv`). |
+| **StudyflowLog** | 15 | The run log: one row per run (`studyflow_log.csv`). |
 | **Response** | 82 | Main table; one row per response in a trial. |
 | **Stimulus** | 20 | Each stimulus shown during a trial. |
 | **Option** | 19 | Each option an agent could choose from. |
@@ -23,20 +23,20 @@ A trial is a single instance of a participant interacting with a task. Trial inf
 | **OptionComponent** | 15 | Components that make up an option. |
 | **Subtrial** | 20 | Per-stage detail for staged trials (e.g. the two-step); the trial row stays the unit. |
 | **TrialParameter** | 10 | Ground-truth generative parameters that vary trial to trial, long format. |
-| **TaskParameter** | 10 | Ground-truth generative parameters constant across an activity run, long format. |
-| **Score** | 14 | Scores summarising a whole activity run (subscale totals, thresholds), long format. |
+| **TaskParameter** | 10 | Ground-truth generative parameters constant across a run, long format. |
+| **Score** | 14 | Scores summarising a whole run (subscale totals, thresholds), long format. |
 
 ## Conventions
 
 - A trailing `_id` denotes a **foreign key** into the table of that name (e.g., `response_id` → the Response table). Two columns named after a table are exceptions: in the Response and Subtrial tables `stimulus_id` names the stimulus presented, and in the Response table `option_id` names the options offered; neither is the key of a row.
 - When several entities occur in one trial (e.g. multiple stimuli), their ids/values are concatenated into a single string on CSV export.
-- **Every table carries `run_id`**, identifying the activity run — one execution of one activity by one agent, with restarts counted separately. Local keys (`response_id`, `stimulus_id`, …) are unique *within a run*, so the dataset-wide key is the pair, e.g. (`run_id`, `response_id`). This is what lets files of the same type be concatenated across agents, sessions, and attempts without losing scope: a data file carries the information needed to interpret it, and the folder layout is a view rather than the source of truth.
+- **Every table carries `run_id`**, identifying the run — one execution of one activity by one agent, with restarts counted separately. Local keys (`response_id`, `stimulus_id`, …) are unique *within a run*, so the dataset-wide key is the pair, e.g. (`run_id`, `response_id`). This is what lets files of the same type be concatenated across agents, sessions, and attempts without losing scope: a data file carries the information needed to interpret it, and the folder layout is a view rather than the source of truth.
 - `run_id` is the same identifier the event layer carries as `bdm:run_id`, so events and trials join directly.
 - A dataset may add columns of its own to any table of this schema, each named `custom_` followed by a name that follows BDM's naming conventions (e.g., `custom_horizon`), and describes them in the codebook of its dataset card. `schema.json` refuses a column the schema does not define unless its name matches `^custom_[a-z][a-z0-9_]*$`.
 
 ## The run log
 
-`StudyflowLog` (shipped as `studyflow_log.csv` in the agent's folder) records what an agent **actually did** — one row per activity run, with its scope, `attempt`, `status`, timing, and the `anchor_datetime` that bridges the monotonic recording clock to wall-clock time. It is distinct from the study-level *plan*: the BPMN studyflow diagram described by the [`studyflow`](../studyflow/) schema family, which says what was designed to happen.
+`StudyflowLog` (shipped as `studyflow_log.csv` in the agent's folder) records what an agent **actually did** — one row per run, with its scope, `attempt`, `status`, timing, and the `anchor_datetime` that bridges the monotonic recording clock to wall-clock time. It is distinct from the study-level *plan*: the BPMN studyflow diagram described by the [`studyflow`](../studyflow/) schema family, which says what was designed to happen.
 
 Because it exists per run rather than per trial, it can represent a run that was started and abandoned before any trial finished — such a run produces no rows in any other table. Selecting the last complete attempt is a filter plus a join: keep `status = completed`, take the largest `attempt` per (`agent_id`, `instrument_id`), then join `Response` on `run_id`.
 
