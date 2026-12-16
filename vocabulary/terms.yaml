@@ -404,7 +404,7 @@ concepts:
   scheme: time
   data_type: datetime
   definition: The RFC 9557 datetime (with timezone offset) corresponding to `engine_seconds` = 0 —
-    the single bridge from the monotonic clock to wall-clock time, recorded once per runtime instance
+    the single bridge from the monotonic clock to wall-clock time, recorded once per run
     (one execution of an activity; a restart begins a new engine clock and therefore a new anchor).
     Wall-clock datetimes are derived as `anchor_datetime` + `t`.
   notes:
