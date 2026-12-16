@@ -2,6 +2,12 @@
 
 All notable changes to the instrument schema are documented here. CalVer `vYY.MMDD`.
 
+## [Unreleased]
+
+### Changed
+
+- `instrument_id`: a new version of a message keeps the instrument, whether the message is a text or an image, a video, or an audio recording. The file records the new version under the message, and runs of both versions share the `instrument_id`; any other change an agent can see still makes a new instrument.
+
 ## [26.1215] - 2026-12-15
 
 ### Added
