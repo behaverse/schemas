@@ -257,6 +257,42 @@
           "categories": [
             "Context"
           ],
+          "name": "engine_platform",
+          "type": "enum",
+          "requirement": "optional",
+          "description": "The platform the engine, the program that produced this run, was running on (e.g., `web`, `windows`). With `engine_name` and `engine_version`, it names exactly what was installed or loaded. It is not the device's operating system, which the `Device` table records in `os_name`: a run played in a browser on a Windows laptop is `web` here and `windows` there.",
+          "values": [
+            {
+              "value": "web",
+              "description": "In a web browser."
+            },
+            {
+              "value": "windows",
+              "description": "On Windows."
+            },
+            {
+              "value": "macos",
+              "description": "On macOS."
+            },
+            {
+              "value": "linux",
+              "description": "On Linux."
+            },
+            {
+              "value": "android",
+              "description": "On Android."
+            },
+            {
+              "value": "ios",
+              "description": "On iOS."
+            }
+          ],
+          "values_exhaustive": false
+        },
+        {
+          "categories": [
+            "Context"
+          ],
           "name": "device_id",
           "type": "string",
           "requirement": "optional",
@@ -325,6 +361,16 @@
           "requirement": "optional",
           "description": "Uncertainty of `screen_distance`, in centimetres (e.g., the method's mean absolute error).",
           "range": "centimetres"
+        },
+        {
+          "categories": [
+            "Context"
+          ],
+          "name": "screen_distance_run_id",
+          "type": "id",
+          "requirement": "optional",
+          "description": "The run in which this row's `screen_distance` was obtained, such as a run of device questions or a blind-spot procedure; the row's own `run_id` when the distance was measured during the run itself. Empty when the distance was not obtained in a run of the dataset (e.g., it is assumed, or fixed by a chinrest).",
+          "range": "`run_id` in the `StudyflowLog` table"
         },
         {
           "categories": [

@@ -72,6 +72,23 @@ enums:
         description: "The instrument fixes it, so every run of that instrument uses it."
       random:
         description: "The program drew it when the run, or its session, started."
+  EnginePlatformEnum:
+    description: "The platform a program ran on, as the game engines name it: the web counts as a platform. The list is not exhaustive."
+    annotations:
+      exhaustive: false
+    permissible_values:
+      web:
+        description: "In a web browser."
+      windows:
+        description: "On Windows."
+      macos:
+        description: "On macOS."
+      linux:
+        description: "On Linux."
+      android:
+        description: "On Android."
+      ios:
+        description: "On iOS."
   AbandonReasonEnum:
     description: "Why a run ended without completion, as the program observed it. The list is not exhaustive."
     annotations:
@@ -645,6 +662,15 @@ classes:
             - "Context"
           bdm_type:
             value: "string"
+      engine_platform:
+        range: EnginePlatformEnum
+        description: "The platform the engine, the program that produced this run, was running on (e.g., `web`, `windows`). With `engine_name` and `engine_version`, it names exactly what was installed or loaded. It is not the device's operating system, which the `Device` table records in `os_name`: a run played in a browser on a Windows laptop is `web` here and `windows` there."
+        annotations:
+          categories:
+            value:
+            - "Context"
+          bdm_type:
+            value: "enum"
       device_id:
         description: "Identifies the device that recorded this run. Resolves in the `Device` table of the `devices` family, shipped as `devices.csv` at the dataset root."
         annotations:
@@ -684,6 +710,19 @@ classes:
             value: "float"
           range_description:
             value: "centimetres"
+      screen_distance_run_id:
+        any_of:
+        - range: string
+        - range: integer
+        description: "The run in which this row's `screen_distance` was obtained, such as a run of device questions or a blind-spot procedure; the row's own `run_id` when the distance was measured during the run itself. Empty when the distance was not obtained in a run of the dataset (e.g., it is assumed, or fixed by a chinrest)."
+        annotations:
+          categories:
+            value:
+            - "Context"
+          bdm_type:
+            value: "id"
+          range_description:
+            value: "`run_id` in the `StudyflowLog` table"
       screen_origin:
         range: ScreenOriginKeywordEnum
         multivalued: true

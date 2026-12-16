@@ -15,6 +15,11 @@
       "title": "BlockTypeEnum",
       "type": "string"
     },
+    "EnginePlatformEnum": {
+      "description": "The platform a program ran on, as the game engines name it: the web counts as a platform. The list is not exhaustive.",
+      "title": "EnginePlatformEnum",
+      "type": "string"
+    },
     "EvaluationLabelEnum": {
       "description": "Commonly used evaluation labels. The list is not exhaustive; prefer the most specific applicable label.",
       "title": "EvaluationLabelEnum",
@@ -2016,6 +2021,11 @@
           ],
           "title": "Engine Name"
         },
+        "engine_platform": {
+          "$ref": "#/$defs/EnginePlatformEnum",
+          "description": "The platform the engine, the program that produced this run, was running on (e.g., `web`, `windows`). With `engine_name` and `engine_version`, it names exactly what was installed or loaded. It is not the device's operating system, which the `Device` table records in `os_name`: a run played in a browser on a Windows laptop is `web` here and `windows` there.",
+          "title": "Engine Platform"
+        },
         "engine_version": {
           "description": "The release of the engine, the program that produced this run, written exactly as the program publishes it (e.g., `26.10.1`), and nothing else. No format is set for the version. A build that is not a published release writes the version it gives itself.",
           "type": [
@@ -2081,6 +2091,21 @@
           "$ref": "#/$defs/ScreenDistanceMethodEnum",
           "description": "How the `screen_distance` value was obtained.",
           "title": "Screen Distance Method"
+        },
+        "screen_distance_run_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The run in which this row's `screen_distance` was obtained, such as a run of device questions or a blind-spot procedure; the row's own `run_id` when the distance was measured during the run itself. Empty when the distance was not obtained in a run of the dataset (e.g., it is assumed, or fixed by a chinrest).",
+          "title": "Screen Distance Run Id"
         },
         "screen_distance_uncertainty": {
           "description": "Uncertainty of `screen_distance`, in centimetres (e.g., the method's mean absolute error).",

@@ -611,6 +611,14 @@
     "engine_name": {
       "@id": "engine_name"
     },
+    "engine_platform": {
+      "@context": {
+        "text": "skos:notation",
+        "description": "skos:prefLabel",
+        "meaning": "@id"
+      },
+      "@id": "engine_platform"
+    },
     "engine_version": {
       "@id": "engine_version"
     },
@@ -636,6 +644,9 @@
         "meaning": "@id"
       },
       "@id": "screen_distance_method"
+    },
+    "screen_distance_run_id": {
+      "@id": "screen_distance_run_id"
     },
     "screen_distance_uncertainty": {
       "@type": "xsd:float",
