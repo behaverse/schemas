@@ -129,7 +129,7 @@
           "description": "Refers to the `response_id` in the `Response` table and indicates for which response this input was recorded.",
           "title": "Response Id"
         },
-        "runtime_id": {
+        "run_id": {
           "anyOf": [
             {
               "type": "string"
@@ -139,7 +139,7 @@
             }
           ],
           "description": "Identifies the activity run (one specific execution of an activity by one agent, distinguishing restarts) this input belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with `input_id` it forms this table's dataset-wide key.",
-          "title": "Runtime Id"
+          "title": "Run Id"
         },
         "stimulus_id": {
           "anyOf": [
@@ -206,7 +206,7 @@
         }
       },
       "required": [
-        "runtime_id",
+        "run_id",
         "input_id",
         "response_id",
         "onset"
@@ -226,67 +226,6 @@
       "description": "Interfaces agents use to input actions. The list is not exhaustive.",
       "title": "InputInterfaceTypeEnum",
       "type": "string"
-    },
-    "Instrument": {
-      "additionalProperties": false,
-      "description": "Describes the instrument used for data acquisition.",
-      "properties": {
-        "block_id": {
-          "description": "Specific parameterization of the instrument for a single block of trials (e.g., \"DS_FORWARD_PRACTICE\" and \"DS_FORWARD_TEST\"). Block-level parameters override timeline-level parameters.",
-          "type": "string",
-          "title": "Block Id"
-        },
-        "description": {
-          "description": "A human readable, compact description of the main aspects of the instrument.",
-          "type": [
-            "string",
-            "null"
-          ],
-          "title": "Description"
-        },
-        "instrument_id": {
-          "description": "Unique identifier of an instrument. It can be formed by combining name and version (e.g., \"DS_v2024.01\").",
-          "type": "string",
-          "title": "Instrument Id"
-        },
-        "link": {
-          "description": "External link, if any, the provides more information about the instrument, e.g., on Cognitive Atlas.",
-          "type": [
-            "string",
-            "null"
-          ],
-          "title": "Link"
-        },
-        "name": {
-          "description": "Name of the toolkit (scene, code, or configuration) that is used to collect the data, e.g., \"DS\" for a software that runs digit span task in forward or backward order. The specific parameterization of the instrument is defined by the \"Timeline\" (e.g., a variant of instrument called \"DS_FORWARD\").",
-          "type": "string",
-          "title": "Name"
-        },
-        "timeline_id": {
-          "description": "Identifier for a timeline. Timeline is a variant of an instrument with specific parameterization, for the whole experiment or for multiple block of trials (e.g., \"DS_FORWARD\" and \"DS_BACKWARD\" for digit span task). Timelines are configurations that specify instrument parameters.",
-          "type": "string",
-          "title": "Timeline Id"
-        },
-        "version": {
-          "description": "Refers to the specific version/build of a particular instrument. We will use a calendar based versioning system ([calver.org](https://calver.org/); e.g., \"v2024.01\").",
-          "type": [
-            "string",
-            "null"
-          ],
-          "title": "Version"
-        }
-      },
-      "required": [
-        "instrument_id",
-        "timeline_id",
-        "block_id",
-        "name"
-      ],
-      "title": "Instrument",
-      "type": "object",
-      "patternProperties": {
-        "^custom_[a-z][a-z0-9_]*$": {}
-      }
     },
     "JobRepeatEnum": {
       "description": "Whether the trial's job is new, repeated, or switched-to, relative to the agent's history in this timeline.",
@@ -400,7 +339,7 @@
           "description": "Refers to the `response_id` in the `Response` table and indicates for which response this option was shown.",
           "title": "Response Id"
         },
-        "runtime_id": {
+        "run_id": {
           "anyOf": [
             {
               "type": "string"
@@ -410,7 +349,7 @@
             }
           ],
           "description": "Identifies the activity run (one specific execution of an activity by one agent, distinguishing restarts) this option belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with `option_id` it forms this table's dataset-wide key.",
-          "title": "Runtime Id"
+          "title": "Run Id"
         },
         "source": {
           "description": "Refers to the specific generator or set from which the option originates (e.g., \"digit1to9\"). Options sharing the same source have the same data structure, and their features are in the source table `options/<source>.csv` (see \"Source tables\" in the trial schema's README).",
@@ -508,7 +447,7 @@
         }
       },
       "required": [
-        "runtime_id",
+        "run_id",
         "option_id",
         "trial_index",
         "onset",
@@ -595,7 +534,7 @@
           ],
           "title": "Panel Id"
         },
-        "runtime_id": {
+        "run_id": {
           "anyOf": [
             {
               "type": "string"
@@ -605,7 +544,7 @@
             }
           ],
           "description": "Identifies the activity run (one specific execution of an activity by one agent, distinguishing restarts) this option component belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with (`option_id`, `index`) it forms this table's dataset-wide key.",
-          "title": "Runtime Id"
+          "title": "Run Id"
         },
         "symbol_count": {
           "description": "The number of symbols represented in this component.",
@@ -678,7 +617,7 @@
         }
       },
       "required": [
-        "runtime_id",
+        "run_id",
         "index",
         "option_id",
         "description"
@@ -810,14 +749,6 @@
             "null"
           ],
           "title": "Decided By"
-        },
-        "episode_index": {
-          "description": "Episodes are temporally distinct bins of time (no overlap and discrete). The binning of the time into successive episodes depends on the task; it is mostly used and necessary to group data in cases where two distinct trials occurred at the same time (e.g., dual N-back).",
-          "type": [
-            "integer",
-            "null"
-          ],
-          "title": "Episode Index"
         },
         "evaluation_label": {
           "$ref": "#/$defs/EvaluationLabelEnum",
@@ -1046,7 +977,7 @@
               "type": "integer"
             }
           ],
-          "description": "A unique identifier assigned to responses in temporal order, meaning that larger IDs correspond to more recent responses that occurred later in time. This ID is unique within one activity run; the dataset-wide key is the pair (`runtime_id`, `response_id`).",
+          "description": "A unique identifier assigned to responses in temporal order, meaning that larger IDs correspond to more recent responses that occurred later in time. This ID is unique within one activity run; the dataset-wide key is the pair (`run_id`, `response_id`).",
           "title": "Response Id"
         },
         "response_index": {
@@ -1123,7 +1054,7 @@
           ],
           "title": "Response Window Duration"
         },
-        "runtime_id": {
+        "run_id": {
           "anyOf": [
             {
               "type": "string"
@@ -1132,8 +1063,8 @@
               "type": "integer"
             }
           ],
-          "description": "Identifies the activity run (one specific execution of an activity by one agent, distinguishing restarts) this response belongs to. Unique dataset-wide, so rows from different agents, sessions, or attempts stay distinguishable when files are concatenated. Resolves in the `StudyflowLog` table, and equals the event layer's `bdm:runtime_id` for the same run.",
-          "title": "Runtime Id"
+          "description": "Identifies the activity run (one specific execution of an activity by one agent, distinguishing restarts) this response belongs to. Unique dataset-wide, so rows from different agents, sessions, or attempts stay distinguishable when files are concatenated. Resolves in the `StudyflowLog` table, and equals the event layer's `bdm:run_id` for the same run.",
+          "title": "Run Id"
         },
         "score": {
           "description": "A numeric value associated with a particular response in a given context. This variable may be used to compute a performance metric or a questionnaire level index (e.g., a well-being score).",
@@ -1318,6 +1249,14 @@
           ],
           "title": "Task Index"
         },
+        "timebin_index": {
+          "description": "Time bins are temporally distinct bins of time (no overlap and discrete). The binning of the time into successive time bins depends on the task; it is mostly used and necessary to group data in cases where two distinct trials occurred at the same time (e.g., dual N-back).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Timebin Index"
+        },
         "timed_out": {
           "description": "Some tasks require agents to give a response within a certain time limit. When agents fail to respond before that time runs out, timed_out is set to TRUE. It is TRUE exactly when no response was completed within `response_window_duration`.",
           "type": [
@@ -1325,22 +1264,6 @@
             "null"
           ],
           "title": "Timed Out"
-        },
-        "timeline_id": {
-          "description": "Timelines are specific parameterization of an instrument and their identifiers are unique within the corresponding table for the instrument in the `instruments/` folder.",
-          "type": [
-            "string",
-            "null"
-          ],
-          "title": "Timeline Id"
-        },
-        "timeline_repetition": {
-          "description": "The number of times this particular timeline has already been completed anytime in the past by this particular agent in this study. This variable has a value 0 the first time a timeline is completed.",
-          "type": [
-            "integer",
-            "null"
-          ],
-          "title": "Timeline Repetition"
         },
         "transformation_name": {
           "description": "Refers to the specific events-to-trials function used to construct rows of this table from raw events. The transformation (or projection in DDD terminology) embodies the definition of a trial for a particular task. The transformer name refers to a code in the format of a function `f(trial_state, event) => trial_state`, where `event` is the event occurred during the performance of the task, and `trial_state` is the data stored for the trial. The final state of a trial is thus the result of applying a sequence of projections such that `trial = f(f(f(initial()), e), e), e)`.",
@@ -1375,7 +1298,7 @@
         }
       },
       "required": [
-        "runtime_id",
+        "run_id",
         "response_id",
         "study_name",
         "agent_id",
@@ -1445,7 +1368,7 @@
       "description": "Scores summarizing a whole activity run — a questionnaire subscale total, a span threshold, a d-prime, a staircase estimate. Long format: one row per score, so a single scoring method that produces several scores writes several rows. These are *derived* values, computed from the trial tables (or, for fitted estimates, by the instrument itself); they are not raw measurements.",
       "properties": {
         "agent_id": {
-          "description": "The agent whose run this score summarizes. Carried directly so the file can be read without resolving `runtime_id`.",
+          "description": "The agent whose run this score summarizes. Carried directly so the file can be read without resolving `run_id`.",
           "type": "string",
           "title": "Agent Id"
         },
@@ -1483,7 +1406,7 @@
           ],
           "title": "Method Version"
         },
-        "runtime_id": {
+        "run_id": {
           "anyOf": [
             {
               "type": "string"
@@ -1493,7 +1416,7 @@
             }
           ],
           "description": "Identifies the activity run this score summarizes. Unique dataset-wide, so rows stay distinguishable when files are concatenated.",
-          "title": "Runtime Id"
+          "title": "Run Id"
         },
         "score_description": {
           "description": "The score, when it is textual or categorical (e.g. a screening outcome of `positive`), or a human-readable rendering of a numeric score.",
@@ -1553,7 +1476,7 @@
         }
       },
       "required": [
-        "runtime_id",
+        "run_id",
         "agent_id",
         "session_index",
         "instrument_id",
@@ -1700,7 +1623,7 @@
           "description": "Describes the role the stimulus plays in the trial.",
           "title": "Role"
         },
-        "runtime_id": {
+        "run_id": {
           "anyOf": [
             {
               "type": "string"
@@ -1710,7 +1633,7 @@
             }
           ],
           "description": "Identifies the activity run (one specific execution of an activity by one agent, distinguishing restarts) this stimulus belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with `stimulus_id` it forms this table's dataset-wide key.",
-          "title": "Runtime Id"
+          "title": "Run Id"
         },
         "source": {
           "description": "Refers to the specific generator or set the stimulus belongs to.",
@@ -1799,7 +1722,7 @@
         }
       },
       "required": [
-        "runtime_id",
+        "run_id",
         "stimulus_id",
         "response_id",
         "onset",
@@ -1849,7 +1772,7 @@
           "description": "Indicates the symbol orientation.",
           "title": "Orientation"
         },
-        "runtime_id": {
+        "run_id": {
           "anyOf": [
             {
               "type": "string"
@@ -1859,7 +1782,7 @@
             }
           ],
           "description": "Identifies the activity run (one specific execution of an activity by one agent, distinguishing restarts) this stimulus component belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with (`stimulus_id`, `index`) it forms this table's dataset-wide key.",
-          "title": "Runtime Id"
+          "title": "Run Id"
         },
         "stimulus_id": {
           "anyOf": [
@@ -1944,7 +1867,7 @@
         }
       },
       "required": [
-        "runtime_id",
+        "run_id",
         "stimulus_id",
         "index",
         "description"
@@ -1956,7 +1879,7 @@
       }
     },
     "StimulusRoleEnum": {
-      "description": "Roles a stimulus can play. The values are of two kinds: the roles of a stimulus in a trial of a task (`target` to `response_mapping`) and the roles of a message (`progression` to `thank_you`), which state what the message is for. A row uses one kind or the other, except `response`, which is also a role of a stimulus in a trial of a task. The list is not exhaustive; use a custom label when none applies.",
+      "description": "Roles a stimulus can play. The values are of two kinds: the roles of a stimulus in a trial of a task (`target` to `probe`) and the roles of a message (`progression` to `thank_you`), which state what the message is for. A row uses one kind or the other, except `response`, which is also a role of a stimulus in a trial of a task. The list is not exhaustive; use a custom label when none applies.",
       "title": "StimulusRoleEnum",
       "type": "string"
     },
@@ -2088,6 +2011,18 @@
           ],
           "title": "Instrument Repetition"
         },
+        "run_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "description": "Primary key: a dataset-wide unique identifier for this activity run. A UUID is recommended so that runs stay distinguishable when datasets are pooled. Equals the event layer's `bdm:run_id` for the same run.",
+          "title": "Run Id"
+        },
         "run_seed": {
           "anyOf": [
             {
@@ -2107,18 +2042,6 @@
           "$ref": "#/$defs/RunSeedSourceEnum",
           "description": "Who chose the value of `run_seed`. A seed derived from another one (e.g., one seed for the session, from which each run's seed is computed) is labeled by where the first one came from. Empty when `run_seed` is empty.",
           "title": "Run Seed Source"
-        },
-        "runtime_id": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "integer"
-            }
-          ],
-          "description": "Primary key: a dataset-wide unique identifier for this activity run. A UUID is recommended so that runs stay distinguishable when datasets are pooled. Equals the event layer's `bdm:runtime_id` for the same run.",
-          "title": "Runtime Id"
         },
         "screen_distance": {
           "description": "Distance from the participant's eyes to the screen during this run, in centimetres. It lives on the run rather than the device because posture is a property of the sitting, not the hardware. BIDS `ScreenDistance` uses metres; divide by 100 to map.",
@@ -2189,22 +2112,6 @@
           ],
           "title": "Study Id"
         },
-        "timeline_id": {
-          "description": "The specific parameterization of the instrument that ran.",
-          "type": [
-            "string",
-            "null"
-          ],
-          "title": "Timeline Id"
-        },
-        "timeline_repetition": {
-          "description": "The same count for this timeline: how many times this agent had already completed it earlier in the study.",
-          "type": [
-            "integer",
-            "null"
-          ],
-          "title": "Timeline Repetition"
-        },
         "y_sign": {
           "description": "Direction of the y axis in the recorded pixel frames: `-1` when y increases downward (the default, and the value for existing datasets), `1` when upward. Together with `screen_origin` this completes the frame declaration — an origin of `center`, `center` alone cannot express axis direction.",
           "type": [
@@ -2215,7 +2122,7 @@
         }
       },
       "required": [
-        "runtime_id",
+        "run_id",
         "agent_id",
         "session_index",
         "activity_index",
@@ -2394,7 +2301,7 @@
           ],
           "title": "Response Time"
         },
-        "runtime_id": {
+        "run_id": {
           "anyOf": [
             {
               "type": "string"
@@ -2404,7 +2311,7 @@
             }
           ],
           "description": "Identifies the activity run (one specific execution of an activity by one agent, distinguishing restarts) this subtrial belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with `subtrial_id` it forms this table's dataset-wide key.",
-          "title": "Runtime Id"
+          "title": "Run Id"
         },
         "score": {
           "description": "A numeric value associated with this stage's response in a given context.",
@@ -2468,7 +2375,7 @@
         }
       },
       "required": [
-        "runtime_id",
+        "run_id",
         "subtrial_id",
         "trial_index",
         "subtrial_index"
@@ -2489,7 +2396,7 @@
       "description": "Per-activity-run ground-truth *generative* task parameters — latent task state, not behavior — in long format: one row per parameter and grid cell per run. These are the values that stay constant across one run of an activity, or across one block of it, but vary between runs and agents, such as a per-agent fixed reward mapping or a per-group volatility level.",
       "properties": {
         "agent_id": {
-          "description": "The agent whose run these parameters describe. Carried directly so the file can be read without resolving `runtime_id`.",
+          "description": "The agent whose run these parameters describe. Carried directly so the file can be read without resolving `run_id`.",
           "type": "string",
           "title": "Agent Id"
         },
@@ -2525,7 +2432,7 @@
           ],
           "title": "Parameter Index"
         },
-        "runtime_id": {
+        "run_id": {
           "anyOf": [
             {
               "type": "string"
@@ -2535,7 +2442,7 @@
             }
           ],
           "description": "Identifies the activity run these parameters describe. Unique dataset-wide, so rows stay distinguishable when files are concatenated.",
-          "title": "Runtime Id"
+          "title": "Run Id"
         },
         "session_index": {
           "description": "The 1-based session, within the agent, that this run belongs to.",
@@ -2568,7 +2475,7 @@
         }
       },
       "required": [
-        "runtime_id",
+        "run_id",
         "agent_id",
         "session_index",
         "instrument_id",
@@ -2594,17 +2501,6 @@
             "null"
           ],
           "title": "Input"
-        },
-        "Instrument": {
-          "description": "Rows of the Instrument table.",
-          "items": {
-            "$ref": "#/$defs/Instrument"
-          },
-          "type": [
-            "array",
-            "null"
-          ],
-          "title": "Instrument"
         },
         "Option": {
           "description": "Rows of the Option table.",
@@ -2774,7 +2670,7 @@
           "description": "Refers to the `response_id` in the `Response` table: the trial this measure was derived from.",
           "title": "Response Id"
         },
-        "runtime_id": {
+        "run_id": {
           "anyOf": [
             {
               "type": "string"
@@ -2784,7 +2680,7 @@
             }
           ],
           "description": "Identifies the activity run this row's trial belongs to. Unique dataset-wide, so rows stay distinguishable when files are concatenated.",
-          "title": "Runtime Id"
+          "title": "Run Id"
         },
         "subtrial_index": {
           "description": "When the measure is attributed to a specific stage of a staged trial, the 1-based `subtrial_index` of that stage (see the `Subtrial` table). Empty for trial-level measures.",
@@ -2843,7 +2739,7 @@
         }
       },
       "required": [
-        "runtime_id",
+        "run_id",
         "response_id",
         "measure"
       ],
@@ -2896,7 +2792,7 @@
           "description": "Refers to the `response_id` in the `Response` table: the trial whose generative state this row records.",
           "title": "Response Id"
         },
-        "runtime_id": {
+        "run_id": {
           "anyOf": [
             {
               "type": "string"
@@ -2906,7 +2802,7 @@
             }
           ],
           "description": "Identifies the activity run this row's trial belongs to. Unique dataset-wide, so rows stay distinguishable when files are concatenated.",
-          "title": "Runtime Id"
+          "title": "Run Id"
         },
         "subtrial_index": {
           "description": "When the parameter is realized at a specific stage of a staged trial, the 1-based `subtrial_index` of that stage (see the `Subtrial` table). Empty for trial-level parameters.",
@@ -2957,7 +2853,7 @@
         }
       },
       "required": [
-        "runtime_id",
+        "run_id",
         "response_id",
         "parameter"
       ],
@@ -2989,17 +2885,6 @@
         "null"
       ],
       "title": "Input"
-    },
-    "Instrument": {
-      "description": "Rows of the Instrument table.",
-      "items": {
-        "$ref": "#/$defs/Instrument"
-      },
-      "type": [
-        "array",
-        "null"
-      ],
-      "title": "Instrument"
     },
     "Option": {
       "description": "Rows of the Option table.",
