@@ -6,6 +6,13 @@ documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project uses [Calendar Versioning](https://calver.org/) (YY.MMDD).
 
+## [Unreleased]
+
+### Changed
+
+- **`anchor_datetime`**: recorded "once per run", where it said "once per runtime
+  instance", since the trial and event families call one execution of an activity a run.
+
 ## [26.1214] - 2026-12-14
 
 ### Changed
