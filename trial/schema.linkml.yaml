@@ -8,7 +8,7 @@ id: https://behaverse.org/schemas/trial
 name: trial
 title: "Behaverse Trial Schema"
 description: "Tidy tables describing trial-level behavioral data for cognitive tests and questionnaires, derived from raw events. The component, parameter, and score tables are keyed by their natural keys and carry no surrogate primary key."
-version: "26.1215"
+version: "26.1216"
 license: MIT
 annotations:
   custom_columns: true
@@ -171,7 +171,7 @@ enums:
       generator:
         description: "Created using a procedure/algorithm."
   StimulusRoleEnum:
-    description: "Roles a stimulus can play. The values form two groups: the roles of a stimulus in a trial of a task (`target` to `response_mapping`) and the roles of a message (`progression` to `thank_you`), which state what the message is for. A row uses one group or the other. The list is not exhaustive; use a custom label when none applies."
+    description: "Roles a stimulus can play. The values are of two kinds: the roles of a stimulus in a trial of a task (`target` to `response_mapping`) and the roles of a message (`progression` to `thank_you`), which state what the message is for. A row uses one kind or the other, except `response`, which is also a role of a stimulus in a trial of a task. The list is not exhaustive; use a custom label when none applies."
     annotations:
       exhaustive: false
     permissible_values:
@@ -191,7 +191,7 @@ enums:
       probe:
         description: "A stimulus indicating which stimulus to respond about."
       response_mapping:
-        description: "A stimulus showing which input gives which response (e.g., a reminder of the keys, shown during a trial)."
+        description: "A stimulus showing which input gives which response (e.g., a reminder of the keys, shown during a trial). Replaced by `response`; removed in a later breaking release."
       # The roles of a message, in the order in which a task generally presents them.
       progression:
         description: "A message that informs the agent where they stand in a series of activities. It may for instance say how many parts there are, which part comes next, and how long it will take."
@@ -210,7 +210,7 @@ enums:
       your_job:
         description: "A message that says what the agent must do with the stimuli on each trial, in greater detail than the `job` message, typically referring to elements explained earlier (e.g., `stimulus`)."
       response:
-        description: "A message that informs the agent how to respond on a given trial, including how to concretely input their responses."
+        description: "A message that informs the agent how to respond on a given trial, including how to concretely input their responses and which input gives which response (e.g., a reminder of the keys, shown during a trial)."
       outcome:
         description: "A message that says what happens in the task after a response (or response time out). These concern changes in the state of the task—they are not about the rewards given to the agent (e.g., coins), nor are they messages to directly inform the agent about their performance (e.g., correct vs incorrect feedback). These distinctions are not always trivial because in some instances outcomes may also provide information about performance and may be rewarding."
       example:
@@ -242,7 +242,7 @@ enums:
       score:
         description: "A message that informs the agent about their performance on the block, typically in the terms of the instructed objective (e.g., their accuracy when the objective is to be accurate, the coins they collected when the objective is to collect coins)."
       pause:
-        description: "A message that says that a break may, should or must be taken, and how the task will resume after that."
+        description: "A message that says that a break may, should, or must be taken, and how the task will resume after that."
       thank_you:
         description: "A message that marks the end of an activity and thanks the agent."
   MeasurementLevelEnum:
@@ -880,7 +880,7 @@ classes:
       language:
         range: string
         slot_uri: sdo:inLanguage
-        description: "The language the task was completed in, as a BCP 47 language tag, of which the two-letter code is the common case (e.g., `en`, `pt-BR`, `fr-x-informal`)."
+        description: "The language the row's stimuli were presented in, as a BCP 47 language tag, of which the two-letter code is the common case (e.g., `en`, `pt-BR`, `fr-x-informal`): the tag its stimuli that have a language have in common, or the requested tag (the language the run was started in, or the language that a part of the run, such as a question of a questionnaire, names for itself) when they differ only by variant. A stimulus with no language (e.g., a dot) is left out. A row whose stimuli are in different languages by design, or none of whose stimuli has a language, has the language the run was started in."
         annotations:
           categories:
             value:
@@ -1331,7 +1331,7 @@ classes:
             value: "enum"
           notes:
             value:
-            - "The values form two groups: the roles of a stimulus in a trial of a task (`target` to `response_mapping`) and the roles of a message (`progression` to `thank_you`). A row uses one group or the other."
+            - "The values are of two kinds: the roles of a stimulus in a trial of a task (`target` to `response_mapping`) and the roles of a message (`progression` to `thank_you`). A row uses one kind or the other; `response` is also a role of a stimulus in a trial of a task, such as a reminder of the keys shown during a trial."
             - "Several roles are joined by `;` with no spaces (e.g., `your_job;response`): in the order of the messages in `stimulus_id`, then, within a message, in the order of the list of values."
       option_source_type:
         range: SourceTypeEnum
@@ -2055,7 +2055,7 @@ classes:
             value: "enum"
           notes:
             value:
-            - "The values form two groups: the roles of a stimulus in a trial of a task (`target` to `response_mapping`) and the roles of a message (`progression` to `thank_you`). A row uses one group or the other."
+            - "The values are of two kinds: the roles of a stimulus in a trial of a task (`target` to `response_mapping`) and the roles of a message (`progression` to `thank_you`). A row uses one kind or the other; `response` is also a role of a stimulus in a trial of a task, such as a reminder of the keys shown during a trial."
             - "A message with several roles carries them joined by `;` with no spaces (e.g., `your_job;response`), in the order of the list of values."
       animation:
         range: string
