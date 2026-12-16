@@ -43,7 +43,7 @@ classes:
     attributes:
       instrument_id:
         required: true
-        description: "The configured instrument (`XCIT_MOT_02`), as every `instrument_id` column of the dataset writes it, and the file's name without `.yaml`. A change an agent can see makes a new instrument."
+        description: "The configured instrument (`XCIT_MOT_02`), as every `instrument_id` column of the dataset writes it, and the file's name without `.yaml`. A change an agent can see, other than a new version of a message, makes a new instrument."
       name:
         required: true
         description: "The instrument's name for people (`Multiple object tracking, pick every target`). Neither the task nor the program that plays it."
