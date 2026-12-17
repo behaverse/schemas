@@ -373,19 +373,23 @@ def _instrument_shapes(schema: Dict[str, Any]) -> None:
 
     # A key with no value is left out: no property of the file accepts null.
     for props in _iter_property_blocks(schema):
-        for pschema in props.values():
-            if not isinstance(pschema, dict):
+        for prop in props.values():
+            if not isinstance(prop, dict):
                 continue
-            if isinstance(pschema.get("type"), list) and "null" in pschema["type"]:
-                kept = [t for t in pschema["type"] if t != "null"]
-                pschema["type"] = kept[0] if len(kept) == 1 else kept
-            if "anyOf" in pschema:
-                kept = [b for b in pschema["anyOf"] if b != {"type": "null"}]
-                if len(kept) == 1:
-                    del pschema["anyOf"]
-                    pschema.update(kept[0])
-                else:
-                    pschema["anyOf"] = kept
+            # The property, and the entries of a mapping keyed by name (`task_specs`).
+            for pschema in (prop, prop.get("additionalProperties")):
+                if not isinstance(pschema, dict):
+                    continue
+                if isinstance(pschema.get("type"), list) and "null" in pschema["type"]:
+                    kept = [t for t in pschema["type"] if t != "null"]
+                    pschema["type"] = kept[0] if len(kept) == 1 else kept
+                if "anyOf" in pschema:
+                    kept = [b for b in pschema["anyOf"] if b != {"type": "null"}]
+                    if len(kept) == 1:
+                        del pschema["anyOf"]
+                        pschema.update(kept[0])
+                    else:
+                        pschema["anyOf"] = kept
 
 
 def _abstract_root_to_oneof(schema: Dict[str, Any], sv: SchemaView, tree_root) -> None:
