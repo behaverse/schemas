@@ -380,7 +380,7 @@ A block uses a generator that declares `inputs` through a mapping: its `name`; i
 A block's generators fit its task specs when every trial gets its values: from the block's generators, from the block, or derived within the trial. Two rules say when they fit, and `scripts/check_instrument.py` tests them on every block of trials of a file with `task_specs`:
 
 - Every `scope: trial` parameter of each task spec the block presents is produced by a generator of the block or by one its selector delegates to, fixed by the block's `parameters`, or `derived` from the trial's own values.
-- Every value a `within_trial` generator reads is produced by another generator of the block, fixed by the block, a constant, a block parameter, or a `derived` parameter of those task specs, or one of the generator's own parameters and inputs.
+- Every value a `within_trial` generator reads, in what it produces or through an input that the block wires, is produced by another generator of the block, fixed by the block, a constant, a block parameter, or a `derived` parameter of those task specs, or one of the generator's own parameters; what it produces may also read its inputs.
 
 The checker also tests every generator, whether a block uses it or not. Every value it produces is declared: by a task spec that uses it (by any task spec of the file, for a generator no task spec uses), in its own entry under `produces`, by a selector's `adds`, or as a wired output that a block maps onto a declared parameter.
 
@@ -393,11 +393,12 @@ The checker also tests every generator, whether a block uses it or not. Every va
 - every message a screen shows is held under `instructions`;
 - every generator a block names is defined under `generators`;
 - every `task_spec`, `requires_generator`, `selects_among`, and `delegates` names an entry that exists, and every `of` in a task spec's declarations names an event of its trial; every block of trials names its `task_spec` when `task_specs` has two entries or more, and none does in a file with a top-level `trial`;
-- every condition can be read, and, in a file with `task_specs`, every reference names something in its scope (see [Conditions](#conditions) and [References](#references));
-- a key of an event that is neither one of its own nor a `custom_` key is a column of the trial family's `Response`, `Stimulus`, or `Option` table, and holds a value that column accepts;
-- a block's wiring of a generator names inputs the generator declares, each reading a name in its scope, and maps values the generator produces onto parameters the block's task specs declare;
+- every condition can be read, and, in a file with `task_specs`, every reference names something in its scope, and the value of a comparison is one of the levels of the parameter, where its declarations list them (see [Conditions](#conditions) and [References](#references));
+- a key of an event that is neither one of its own nor a `custom_` key is a column of the trial family's `Response`, `Stimulus`, or `Option` table, and holds a value that column accepts; a key that YAML reads as a boolean or a number (`on`, `no`) is reported with the advice to quote it;
+- where `expectation` or `evaluation` is keyed by job, the task spec lists its jobs, and each key is the name of one of them;
+- a block's wiring of a generator names inputs the generator declares, each reading a name in its scope, and maps values the generator produces onto parameters the block's task specs declare; in a file with `task_specs`, a block wires every input of each generator it lists;
 - a block's generators fit its task specs, and every value a generator produces is declared (see [A block's generators and its task specs](#a-blocks-generators-and-its-task-specs));
-- a `counterbalanced` value lists two values or more; the parameter of a `counterbalanced` or `levels` value, or of a contrast, is declared; and the values a `counterbalanced` value lists, the `levels` presented, and the levels of a contrast are levels the parameter's declarations list, where they list them; `reference` is one of the levels presented, and `coding` has one number for each;
+- a `counterbalanced` value lists two values or more; the parameter of a `counterbalanced` or `levels` value, or of a contrast, is declared; and the values a `counterbalanced` value lists, the `levels` presented, and the levels of a contrast are levels the parameter's declarations list, where they list them; `reference` is one of the levels presented, and `coding` has one number for each; a `counterbalanced` value has no other key, and a `levels` value none besides `measurement`, `reference`, and `coding`, `custom_` keys aside; `levels` is a list, and `measurement` a text;
 - every tag of `fallback` is one of `languages`, when the file lists its languages;
 - a parameter named as a `Response` column holds a value that column accepts;
 - a key written twice in one mapping is reported, since YAML keeps only the last of the two;
@@ -415,7 +416,7 @@ Run from this repository, it prints one line per finding, `<file>: <location>: <
 |------|---------|
 | [`schema.linkml.yaml`](schema.linkml.yaml) | Source of truth (LinkML). |
 | [`schema.json`](schema.json) | JSON Schema validation contract for an instrument file, generated from the source. |
-| [`examples/`](examples/) | Six instrument files: [`XCIT_MOT_02.yaml`](examples/XCIT_MOT_02.yaml) (two forms, one task spec, and a staircase), [`XCIT_BCS_03.yaml`](examples/XCIT_BCS_03.yaml) (blocks presented only alone), [`welcome.yaml`](examples/welcome.yaml) (a study-level instruction, with an image and a lost text), [`logical_reasoning_jansen2021.yaml`](examples/logical_reasoning_jansen2021.yaml) (two task specs in four blocks), [`two_step_kool2016.yaml`](examples/two_step_kool2016.yaml) (a generator that reads the previous trial, and random outcomes), and [`shepard_category_learning_badham2017.yaml`](examples/shepard_category_learning_badham2017.yaml) (blocks that end on a learning criterion). |
+| [`examples/`](examples/) | Six instrument files: [`XCIT_MOT_02.yaml`](examples/XCIT_MOT_02.yaml) (two forms, one task spec, and a staircase), [`XCIT_BCS_03.yaml`](examples/XCIT_BCS_03.yaml) (blocks presented only alone), [`welcome.yaml`](examples/welcome.yaml) (a study-level instruction, with an image and a lost text), [`logical_reasoning_jansen2021.yaml`](examples/logical_reasoning_jansen2021.yaml) (two task specs in three blocks of trials), [`two_step_kool2016.yaml`](examples/two_step_kool2016.yaml) (a generator that reads the previous trial, and random outcomes), and [`shepard_category_learning_badham2017.yaml`](examples/shepard_category_learning_badham2017.yaml) (blocks that end on a learning criterion). |
 | [`conformance/`](conformance/) | Files the schema must accept or refuse, and files the checker must report. |
 
 ## Versioning

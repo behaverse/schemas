@@ -11,18 +11,23 @@ Each file is validated against instrument/schema.json first; then:
   - a parameter named as a column of the trial family's Response table holds a value that
     column accepts (trial/schema.json);
   - every condition (`if`, `repeat: {until: ...}`, an `exit` item's `when`) can be read:
-    names and `<name> is <value>`, joined by `not`, `and`, `or`, and parentheses;
+    names and `<name> is <value>`, joined by `not`, `and`, `or`, and parentheses; the value
+    compared with a parameter is one of its levels, where its declarations list them;
   - every name a reference uses (`depends_on`, `discloses`, `veridical`, a condition, a
     wiring's inputs) refers to something in its scope, and `previous.`, `history.`,
     `trial_index` and `repeat_index` stand only where they may;
   - a key of an event that is neither its own nor `custom_` is a column of the trial family's
-    Response, Stimulus or Option table, and holds a value that column accepts;
+    Response, Stimulus or Option table, and holds a value that column accepts; a key YAML read
+    as a boolean or a number is reported with the advice to quote it;
+  - an `expectation` or `evaluation` keyed by job names the task spec's jobs;
   - `task_spec`, `requires_generator`, `selects_among`, `delegates` and `of` name what exists;
     `task_spec` is given when `task_specs` has two entries or more, and not with a top-level
     `trial`; a wiring's inputs and outputs are the generator's;
-  - a block's generators produce every trial parameter of its task spec, and the inputs of
-    its within-trial generators; every value a generator produces is declared;
-  - `counterbalanced`, `levels` and `contrasts` name declared parameters and levels;
+  - a block's generators produce every trial parameter of its task spec, and what its
+    within-trial generators read, wired inputs included; in a file with `task_specs`, a block
+    wires every input of each generator it lists; every value a generator produces is declared;
+  - `counterbalanced`, `levels` and `contrasts` name declared parameters and levels, and a
+    `counterbalanced` or `levels` value has no key but its own form's, `custom_` keys aside;
   - a key written twice in one mapping, of which YAML keeps only the last, is reported;
   - a language tag that YAML read as a boolean or a number (`no`), or an instrument `version`
     it read as a boolean or a decimal number (`1.10`), is reported with the advice to quote
@@ -117,6 +122,13 @@ _KEYWORDS = {"and", "or", "not", "is"}
 
 def parse_condition(text) -> list[str]:
     """The names a condition refers to, in order: each bare name, and the name before each `is`.
+    Raises ValueError, with the reason, when the text cannot be read (see parse_comparisons)."""
+    return [name for name, _ in parse_comparisons(text)]
+
+
+def parse_comparisons(text) -> list[tuple[str, str | None]]:
+    """The names a condition refers to, in order, each with the value it is compared with
+    (`<name> is <value>`), or None for a bare name.
 
     The grammar: expr := term ("or" term)*; term := factor ("and" factor)*;
     factor := "not" factor | "(" expr ")" | NAME | NAME "is" VALUE. Raises ValueError, with
@@ -132,7 +144,7 @@ def parse_condition(text) -> list[str]:
             break
         tokens.append(m.group(1))
         pos = m.end()
-    names: list[str] = []
+    names: list[list] = []
     i = 0
 
     def peek():
@@ -171,18 +183,18 @@ def parse_condition(text) -> list[str]:
         elif tok in _KEYWORDS or not _NAME.match(tok):
             raise ValueError(f"{tok!r} stands where a name was expected")
         else:
-            names.append(take())
+            names.append([take(), None])
             if peek() == "is":
                 take()
                 value = peek()
                 if value is None or value in _KEYWORDS or value in "()":
-                    raise ValueError(f"no value follows {names[-1]} is")
-                take()
+                    raise ValueError(f"no value follows {names[-1][0]} is")
+                names[-1][1] = take()
 
     expr()
     if i < len(tokens):
         raise ValueError(f"{tokens[i]!r} follows a complete condition")
-    return names
+    return [(name, value) for name, value in names]
 
 
 def _conditions(items, where):
@@ -335,8 +347,8 @@ def check(path: Path) -> list[str]:
 
 # --- References ---------------------------------------------------------------------------
 
-# Names every task spec may use, besides what it declares (design of the version after 26.1217,
-# references): the scoring, and the other agent of a task with several agents.
+# Names every task spec may use, besides what it declares: the scoring, and the other agent of
+# a task with several agents.
 _SPECIAL_NAMES = {"job", "expectation", "evaluation", "other_agent"}
 _HISTORY = ("previous.", "history.")
 # Places a reference stands in, and what each allows: only an across-trials generator, and a
@@ -402,13 +414,40 @@ def names_in_scope(doc, spec):
         return None
     entry = _dict(specs[spec])
     names = set(_dict(entry.get("parameters"))) | _event_names(entry.get("trial")) | _SPECIAL_NAMES
-    names |= {_dict(job).get("name") for job in _list(entry.get("job"))} - {None}
+    names |= {n for job in _list(entry.get("job")) if isinstance(n := _dict(job).get("name"), str)}
     generators = _dict(doc.get("generators"))
     for gname in _generators_of(doc, spec):
         gen = _dict(generators.get(gname))
         for key in ("produces", "parameters", "adds"):
             names |= set(_dict(gen.get(key)))
     return names
+
+
+def _declared_levels(doc, spec_names) -> dict:
+    """For each name declared in the task specs or their generators, the level lists of its
+    declarations, None for a declaration that lists none. A produced value counts only where its
+    entry declares it (`type`, `levels`, `unit`, `description`)."""
+    specs = _dict(doc.get("task_specs"))
+    generators = _dict(doc.get("generators"))
+    groups = []
+    for s in spec_names:
+        groups.append(_dict(_dict(specs.get(s)).get("parameters")))
+        for gname in _generators_of(doc, s):
+            gen = _dict(generators.get(gname))
+            groups += [_dict(gen.get("parameters")), _dict(gen.get("adds"))]
+            groups.append({v: d for v, d in _dict(gen.get("produces")).items()
+                           if any(k in _dict(d) for k in _DECLARATION_KEYS)})
+    declared = {}
+    for group in groups:
+        for name, decl in group.items():
+            levels = _dict(decl).get("levels")
+            declared.setdefault(name, []).append(levels if isinstance(levels, list) else None)
+    return declared
+
+
+def _level_text(level) -> str:
+    """A level as a condition writes it: `true` and `false` for booleans, else its text."""
+    return str(level).lower() if isinstance(level, bool) else str(level)
 
 
 def _generators_of(doc, spec) -> set:
@@ -463,17 +502,26 @@ def _check_references(doc, blocks, report, trial_schema) -> None:
             if message:
                 report((*where, i), message)
 
-    def condition(text, where, scope, place, in_repeat=False):
+    def condition(text, where, scope, place, in_repeat=False, levels=None):
         try:
-            names = parse_condition(text)
+            comparisons = parse_comparisons(text)
         except ValueError:
             return  # reported with the conditions
-        for name in names:
+        for name, value in comparisons:
             message = check_reference(name, scope, place, in_repeat, block_names)
             if message:
                 report(where, message)
+                continue
+            # The value compared with a parameter is one of its levels, where its
+            # declarations list them.
+            base = name.split(".", 1)[1] if name.startswith("previous.") else name
+            lists = (levels or {}).get(base)
+            if value is None or not lists or None in lists:
+                continue
+            if value not in {_level_text(lv) for lst in lists for lv in lst}:
+                report(where, f"{value!r} is not a level of {base}")
 
-    def trial(items, where, scope):
+    def trial(items, where, scope, levels=None):
         for path, item, in_repeat in _trial_items(items, where):
             inside = in_repeat or "repeat" in item
             refs(item.get("depends_on"), (*path, "depends_on"), scope, "event", in_repeat)
@@ -483,10 +531,13 @@ def _check_references(doc, blocks, report, trial_schema) -> None:
                 if message:
                     report((*path, "veridical"), message)
             if "if" in item:
-                condition(item["if"], (*path, "if"), scope, "event", in_repeat)
+                condition(item["if"], (*path, "if"), scope, "event", in_repeat, levels)
             if isinstance(item.get("repeat"), dict):
-                condition(item["repeat"].get("until"), (*path, "repeat", "until"), scope, "event", inside)
+                condition(item["repeat"].get("until"), (*path, "repeat", "until"), scope, "event", inside, levels)
             for key, value in item.items():
+                if not isinstance(key, str):
+                    report((*path, key), f"a key YAML read as {key!r}; quote it")
+                    continue
                 if key in item_keys or key.startswith("custom_"):
                     continue
                 table = next((t for t, cols in tables if key in cols), None)
@@ -503,7 +554,7 @@ def _check_references(doc, blocks, report, trial_schema) -> None:
         for pname, decl in _dict(decls).items():
             decl = _dict(decl)
             refs(decl.get("depends_on"), (*where, pname, "depends_on"), scope, "declaration")
-            if events is not None and "of" in decl and decl["of"] not in events:
+            if events is not None and isinstance(decl.get("of"), str) and decl["of"] not in events:
                 report((*where, pname, "of"), f"{decl['of']!r} is not an event of the trial")
 
     # The top-level trial, replaced: its names are not declared, so only their forms are checked.
@@ -514,16 +565,26 @@ def _check_references(doc, blocks, report, trial_schema) -> None:
         entry = _dict(entry)
         scope = names_in_scope(doc, sname)
         where = ("task_specs", sname)
-        trial(entry.get("trial"), (*where, "trial"), scope)
+        trial(entry.get("trial"), (*where, "trial"), scope, _declared_levels(doc, [sname]))
         declarations(entry.get("parameters"), (*where, "parameters"), scope, _event_names(entry.get("trial")))
+        jobs = entry.get("job")
+        job_names = {n for job in _list(jobs) if isinstance(n := _dict(job).get("name"), str)}
         for key in ("expectation", "evaluation"):
             value = _dict(entry.get(key))
             keyed = value and not ({"depends_on", "via", "accepts"} & set(value))
-            for job, part in (value.items() if keyed else [(None, value)]):
+            parts = value.items() if keyed else [(None, value)]
+            if keyed and not isinstance(jobs, list):
+                report((*where, key), f"{key} is keyed by the names of jobs, and the task spec lists no jobs")
+                parts = []
+            for job, part in parts:
+                named = all(isinstance(_dict(j).get("name"), str) for j in _list(jobs))
+                if keyed and named and job not in job_names:  # an unnamed job: the schema reports it
+                    report((*where, key, job), f"{job!r} is not the name of one of the task spec's jobs")
+                    continue
                 path = (*where, key, job) if keyed else (*where, key)
                 refs(_dict(part).get("depends_on"), (*path, "depends_on"), scope, "event")
         needed = entry.get("requires_generator")
-        if needed is not None and needed not in generators:
+        if isinstance(needed, str) and needed not in generators:
             report((*where, "requires_generator"), f"{needed!r} is not defined under generators")
 
     # Generators: their entries read the names of every task spec whose blocks use them.
@@ -543,12 +604,12 @@ def _check_references(doc, blocks, report, trial_schema) -> None:
         for key in ("parameters", "adds"):
             declarations(gen.get(key), ("generators", gname, key), scope, None)
         for k, name in enumerate(_list(gen.get("selects_among"))):
-            if name not in specs:
+            if isinstance(name, str) and name not in specs:
                 report(("generators", gname, "selects_among", k), f"{name!r} is not a task spec under task_specs")
         for sname, delegate in _dict(gen.get("delegates")).items():
             if sname not in specs:
                 report(("generators", gname, "delegates", sname), f"{sname!r} is not a task spec under task_specs")
-            elif delegate not in generators:
+            elif isinstance(delegate, str) and delegate not in generators:
                 report(("generators", gname, "delegates", sname), f"{delegate!r} is not defined under generators")
 
     # Blocks: the task spec each presents, the wiring of its generators, its exit condition, and
@@ -563,7 +624,7 @@ def _check_references(doc, blocks, report, trial_schema) -> None:
             report((*where, "task_spec"), "a file with a top-level trial names no task_spec")
             continue
         for k, sname in enumerate([named] if isinstance(named, str) else _list(named)):
-            if sname not in specs:
+            if isinstance(sname, str) and sname not in specs:
                 path = (*where, "task_spec") if isinstance(named, str) else (*where, "task_spec", k)
                 report(path, f"{sname!r} is not a task spec under task_specs")
         if named is None and len(specs) > 1:
@@ -574,9 +635,11 @@ def _check_references(doc, blocks, report, trial_schema) -> None:
             scope = None  # an undefined generator is reported above; what it produces is unknown
         for e, item in enumerate(_list(block.get("exit"))):
             if isinstance(item, dict) and "when" in item:
-                condition(item["when"], (*where, "exit", e, "when"), scope, "event")
+                condition(item["when"], (*where, "exit", e, "when"), scope, "event",
+                          levels=_declared_levels(doc, presented))
         for g, used in enumerate(_list(block.get("generators"))):
-            if not isinstance(used, dict) or used.get("name") not in generators:
+            if not isinstance(used, dict) or not isinstance(used.get("name"), str) \
+                    or used["name"] not in generators:
                 continue
             gen = _dict(generators[used["name"]])
             path = (*where, "generators", g)
@@ -591,7 +654,8 @@ def _check_references(doc, blocks, report, trial_schema) -> None:
             for oname, target in _dict(used.get("outputs")).items():
                 if oname not in _dict(gen.get("produces")):
                     report((*path, "outputs", oname), f"{used['name']} does not produce {oname!r}")
-                elif presented and not any(target in _dict(_dict(specs[s]).get("parameters")) for s in presented):
+                elif presented and isinstance(target, str) and \
+                        not any(target in _dict(_dict(specs[s]).get("parameters")) for s in presented):
                     report((*path, "outputs", oname), f"{target!r} is not a parameter the task spec declares")
 
     for b, block in blocks:
@@ -633,8 +697,10 @@ def _produced_by(gen, wirings) -> set:
 def admissible(doc, block) -> list:
     """The findings of one block of trials against its task specs: every `scope: trial`
     parameter is produced by a generator of the block, fixed by the block, or derived from the
-    trial's own values; and every input of a within-trial generator is produced by another
-    generator of the block, fixed by the block, a constant, or the generator's own."""
+    trial's own values; every value a within-trial generator reads, in what it produces or
+    through a wired input, is produced by another generator of the block, fixed by the block, a
+    constant, a block or derived parameter, or one of the generator's own parameters (or, in what
+    it produces, its inputs); and every input of a generator the block lists is wired."""
     specs = _dict(doc.get("task_specs"))
     generators = _dict(doc.get("generators"))
     if not _is_trial_block(block) or "trial" in doc:
@@ -654,11 +720,13 @@ def admissible(doc, block) -> list:
         produced = set(_dict(_dict(generators[gname]).get("produces")))
         for wiring in ws:
             outputs = _dict(wiring.get("outputs"))
-            if set(outputs) - produced or set(outputs.values()) - declared:
+            targets = list(outputs.values())
+            if not all(isinstance(t, str) for t in targets) or set(outputs) - produced or set(targets) - declared:
                 return []  # a wiring that does not fit is reported with the references
     used = set(names)
     for gname in names:
-        used |= {d for d in _dict(_dict(generators[gname]).get("delegates")).values() if d in generators}
+        used |= {d for d in _dict(_dict(generators[gname]).get("delegates")).values()
+                 if isinstance(d, str) and d in generators}
     filled = {}
     for gname in used:
         gen = _dict(generators[gname])
@@ -696,6 +764,23 @@ def admissible(doc, block) -> list:
                     findings.append((("generators",), f"{gname} reads {read!r}, which within a trial "
                                                       f"is produced by no other generator of the block, "
                                                       f"fixed by it, or a constant"))
+        # What a block wires into its inputs comes under the same rule.
+        for wiring in wirings.get(gname, []):
+            for iname, read in _dict(wiring.get("inputs")).items():
+                if isinstance(read, str) and not read.startswith((*_HISTORY, "trial_index")) \
+                        and read not in set(_dict(gen.get("parameters"))) | allowed | others:
+                    findings.append((("generators",), f"{gname} reads {read!r} through its input "
+                                                      f"{iname}, which within a trial is produced by no "
+                                                      f"other generator of the block, fixed by it, or a constant"))
+    # Every input of a generator the block lists is connected by a wiring of the block.
+    for gname in names:
+        wired = set()
+        for wiring in wirings.get(gname, []):
+            wired |= set(_dict(wiring.get("inputs")))
+        for iname in _dict(_dict(generators[gname]).get("inputs")):
+            if iname not in wired:
+                findings.append((("generators",), f"the input {iname!r} of {gname} is connected by no "
+                                                  f"wiring of the block"))
     return findings
 
 
@@ -711,7 +796,7 @@ def _check_produced(doc, report) -> None:
     for block in _list(doc.get("blocks")):
         for used in _list(_dict(block).get("generators")):
             if isinstance(used, dict):
-                if used.get("name") not in generators:
+                if not isinstance(used.get("name"), str) or used["name"] not in generators:
                     return  # an undefined generator is reported with the references
                 outputs = set(_dict(used.get("outputs")))
                 mapped.setdefault(used.get("name"), set()).update(outputs)
@@ -763,7 +848,16 @@ def _check_value_forms(doc, blocks, report) -> None:
                 report(path, f"{pname!r} is a parameter no task spec or generator declares")
                 continue
             levels = levels_of(pname)
-            if "counterbalanced" in value:
+            form = "counterbalanced" if "counterbalanced" in value else "levels"
+            keys = {"counterbalanced"} if form == "counterbalanced" else {"levels", "measurement", "reference", "coding"}
+            for key in value:
+                if key not in keys and not (isinstance(key, str) and key.startswith("custom_")):
+                    report((*path, key), f"{key!r} is not a key of a {form} value")
+            if form == "levels" and not isinstance(value["levels"], list):
+                report((*path, "levels"), "levels lists the levels presented")
+            if form == "levels" and "measurement" in value and not isinstance(value["measurement"], str):
+                report((*path, "measurement"), "measurement is a text")
+            if form == "counterbalanced":
                 versions = _list(value["counterbalanced"])
                 if len(versions) < 2:
                     report((*path, "counterbalanced"), "a counterbalanced constant lists two values or more")

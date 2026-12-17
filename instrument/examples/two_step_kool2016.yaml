@@ -1,7 +1,7 @@
 # The two-step task of Kool, Cushman and Gershman (2016), PLoS Computational Biology, 12(8),
 # e1005090, experiment 2: a generator that reads the previous trial makes the reward
-# probabilities drift, and the two outcomes of a trial are random. The cards it is written
-# from give the blocks no names: the two names below are made up.
+# probabilities drift, and the two outcomes of a trial are random. The names of the two blocks
+# are made up.
 instrument_id: "two_step_kool2016"
 name: "Two-step task, drifting rewards"
 description: "The two-step task with 125 trials, a common transition of probability 0.7, and reward probabilities that drift between 0.25 and 0.75."

@@ -1,7 +1,7 @@
 # The logical reasoning study of Jansen, Rafferty and Griffiths (2021), Nature Human Behaviour,
-# 5, 756-763, as its online survey administered it: two task specs presented in four blocks. The
-# values are the survey's. The cards it is written from give the blocks no names: the four
-# names below are made up.
+# 5, 756-763, as its online survey administered it: two task specs presented in three blocks of
+# trials. The values are the survey's; the names of the four blocks, the instruction block among
+# them, are made up.
 instrument_id: "logical_reasoning_jansen2021"
 name: "Logical reasoning, with a self-assessment before and after the test"
 description: "An instruction, a first self-assessment of five questions, a test of 20 logical reasoning problems with five answer choices each, and a second self-assessment of the same five questions. The agent is never told which of its answers are correct, or how many."

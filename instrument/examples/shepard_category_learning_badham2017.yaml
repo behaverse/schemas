@@ -3,8 +3,7 @@
 # after 96 trials or as soon as the learning criterion is met. The study gave each participant
 # one of 24 orders of the four problems; this file is written for the order and the assignments
 # of one participant, as an example, and a file for every participant would give each the order
-# of its version. The cards it is written from give the blocks no names: the five names below
-# are made up.
+# of its version. The names of the five blocks are made up.
 instrument_id: "shepard_category_learning_badham2017"
 name: "Category learning, four problems"
 description: "An instruction, then four problems of the types I, II, III and IV of Shepard, Hovland and Jenkins, each learned from feedback over at most 96 trials. The blocks are written for one participant's order of the four problems and their assignments; the study gave each participant one of 24 orders."
