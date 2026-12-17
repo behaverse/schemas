@@ -253,6 +253,37 @@ def _trial_item_shapes(item: Dict[str, Any]) -> None:
     item["oneOf"] = [{"required": [k], **event} for k in _EVENT_KINDS] + [control]
 
 
+def _task_spec_shapes(schema: Dict[str, Any]) -> None:
+    """The shapes of a task spec's entry, of the contrasts, and the rule that a file gives the
+    replaced top-level `trial` or `task_specs`, not both."""
+    defs = schema["$defs"]
+    ref = lambda name: {"$ref": f"#/$defs/{name}"}
+
+    def _replace(props: Dict[str, Any], name: str, shape: Dict[str, Any]) -> None:
+        props[name] = {"description": props[name].get("description", ""), **shape}
+
+    named_job = {"allOf": [ref("Job"), {"required": ["name"]}]}
+    for spec in ("TaskSpec", "TaskSpec__identifier_optional"):
+        props = defs[spec]["properties"]
+        _replace(props, "job", {"oneOf": [ref("Job"),
+                                          {"type": "array", "minItems": 1, "items": named_job}]})
+        _replace(props, "parameters", {"type": "object",
+                                       "additionalProperties": ref("ParameterDeclaration")})
+        for key, cls in (("expectation", "Expectation"), ("evaluation", "Evaluation")):
+            _replace(props, key, {"oneOf": [ref(cls), {
+                "type": "object", "minProperties": 1,
+                "propertyNames": {"not": {"enum": list(defs[cls]["properties"])}},
+                "additionalProperties": ref(cls)}]})
+    levels = {"type": "object", "minProperties": 1, "additionalProperties": {"type": "number"}}
+    contrasts = {"type": "object", "additionalProperties": {
+        "type": "object", "minProperties": 1, "additionalProperties": levels}}
+    for props in (schema["properties"], defs["Instrument"]["properties"]):
+        _replace(props, "contrasts", contrasts)
+    both = {"not": {"required": ["trial", "task_specs"]}}
+    schema.setdefault("allOf", []).append(both)
+    defs["Instrument"].setdefault("allOf", []).append(both)
+
+
 def _instrument_shapes(schema: Dict[str, Any]) -> None:
     """Give the instrument family's schema.json the shapes LinkML 1.8 does not emit.
 
@@ -300,6 +331,7 @@ def _instrument_shapes(schema: Dict[str, Any]) -> None:
     window["exclusiveMinimum"] = 0
 
     _trial_item_shapes(defs["TrialItem"])
+    _task_spec_shapes(schema)
 
     # A version: one of four shapes, each refusing the keys of the others.
     version_keys = ["version", "text", "image", "video", "audio", "description",

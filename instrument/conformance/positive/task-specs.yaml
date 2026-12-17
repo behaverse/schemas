@@ -1,0 +1,136 @@
+# Two task specs, with a job, declarations, expectations and evaluations, named by the blocks.
+instrument_id: X
+name: An instrument
+instructions:
+- id: m1
+  roles:
+  - job
+  source_language: en
+  content:
+    en:
+    - version: 1
+      text: Hi.
+blocks:
+- name: intro
+  type: instruction
+  screens:
+  - messages:
+    - id: m1
+      roles:
+      - job
+- name: assessment_before
+  type: test
+  custom_task_spec: self_assessment
+  parameters:
+    assessment_time: before_test
+  exit:
+  - trial_count: 5
+- name: span
+  type: test
+  custom_task_spec: operation_span
+  exit:
+  - trial_count: 12
+task_specs:
+  self_assessment:
+    job:
+      job_type: estimate
+      job_description: estimate-own-performance
+    parameters:
+      question:
+        scope: trial
+        origin: declared
+        configures: content
+        type: string
+        levels: [ability_percentile, score_estimate]
+        of: question
+        description: "which judgment the trial asks for."
+      assessment_time:
+        scope: block
+        configures: content
+        type: string
+        levels: [before_test, after_test]
+      percentile_range:
+        scope: constant
+        configures: content
+        type: range
+        unit: percentile
+      running_total:
+        scope: trial
+        origin: state
+        carries_over: true
+        configures: mechanics
+        type: count
+      is_first:
+        scope: trial
+        origin: derived
+        configures: schedule
+        type: boolean
+        depends_on: [question]
+        via: "true for the first question of the block"
+        stochastic: false
+    trial:
+    - stimulus: question
+      depends_on: [question, assessment_time]
+      discloses: [job, question, assessment_time]
+    - options: scale
+      depends_on: [question, percentile_range]
+    - response: rating
+    requires_generator: question_order
+  operation_span:
+    job:
+    - name: verification
+      job_type: verify
+      job_description: verify-equation
+    - name: recall
+      job_type: recall
+      job_description: recall-letters-forward
+    parameters:
+      set_size:
+        scope: trial
+        configures: condition
+        type: count
+        levels: [3, 4, 5]
+      deadline:
+        scope: constant
+        origin: calibrated
+        configures: timing
+        type: continuous
+        unit: s
+    trial:
+    - repeat: set_size
+      do:
+      - stimulus: equation
+      - options: true_false
+      - response: verification
+      - stimulus: letter
+        visible_at_response: false
+    - options: letter_grid
+    - response: recall
+    expectation:
+      verification:
+        depends_on: [equation]
+        via: "true when the equation holds"
+      recall:
+        depends_on: [letter]
+        via: "the letters in the order presented"
+        accepts: one
+    evaluation:
+      verification:
+        depends_on: [verification, expectation]
+        via: "correct when the response equals the expectation"
+      recall:
+        depends_on: [recall, expectation]
+        via: "the number of letters recalled in their place"
+generators:
+  question_order:
+    applies: across_trials
+    produces:
+      question:
+        chosen_by: exact_frequencies
+parameters:
+  percentile_range: [0, 100]
+contrasts:
+  assessment_change:
+    assessment_time:
+      before_test: -1
+      after_test: 1

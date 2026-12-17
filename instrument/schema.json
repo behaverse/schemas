@@ -138,6 +138,30 @@
         }
       ]
     },
+    "Evaluation": {
+      "additionalProperties": false,
+      "description": "How the response is judged.",
+      "properties": {
+        "depends_on": {
+          "description": "What the evaluation is computed from: the response and the expectation, usually.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Depends On"
+        },
+        "via": {
+          "description": "How, in a few words.",
+          "type": "string",
+          "title": "Via"
+        }
+      },
+      "title": "Evaluation",
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
+    },
     "ExitCondition": {
       "additionalProperties": false,
       "description": "One condition that ends a block. Exactly one of the six keys.",
@@ -216,6 +240,45 @@
           ]
         }
       ]
+    },
+    "Expectation": {
+      "additionalProperties": false,
+      "description": "What the job defines as correct on a trial.",
+      "properties": {
+        "accepts": {
+          "$ref": "#/$defs/ExpectationAcceptsEnum",
+          "description": "Whether one response is correct, any of several, or all of several; `one` when left out.",
+          "title": "Accepts"
+        },
+        "depends_on": {
+          "description": "What the expectation is computed from.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Depends On"
+        },
+        "via": {
+          "description": "How, in a few words.",
+          "type": "string",
+          "title": "Via"
+        }
+      },
+      "title": "Expectation",
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
+    },
+    "ExpectationAcceptsEnum": {
+      "description": "Whether one response is correct on a trial, any of several, or all of several.",
+      "enum": [
+        "one",
+        "any_of",
+        "all_of"
+      ],
+      "title": "ExpectationAcceptsEnum",
+      "type": "string"
     },
     "Face": {
       "additionalProperties": false,
@@ -350,6 +413,22 @@
           "type": "array",
           "title": "Continues"
         },
+        "contrasts": {
+          "description": "Comparisons between the levels of a parameter, each a quantity the instrument measures: a mapping from a contrast's name to a mapping from a parameter's name to the weight of each of its levels (`conflict_cost: {congruency: {congruent: 1, incongruent: -1}}`).",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "type": "number"
+              }
+            }
+          },
+          "title": "Contrasts"
+        },
         "description": {
           "description": "What the instrument is, in words.",
           "type": "string",
@@ -426,8 +505,23 @@
           "type": "string",
           "title": "Task Family"
         },
+        "task_specs": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/TaskSpec__identifier_optional"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": "The tasks whose trials the instrument presents: a mapping from a task spec's name to its entry. A block of trials names the entry it presents under `task_spec`.",
+          "type": "object",
+          "title": "Task Specs"
+        },
         "trial": {
-          "description": "The trial, as a list of events in order, each of one of six kinds: instruction, stimulus, options, response, outcome, feedback. This version checks the outline only: an event's kind and its `depends_on`, `via` and `discloses`. Control items (`repeat`, `parallel`, `if`) and further keys are accepted unchecked; their full form follows in a later version.",
+          "description": "Replaced by `task_specs`, and removed in the next breaking release: the trial of a file that describes one task, as a list of items. A file gives `trial` or `task_specs`, not both.",
           "items": {
             "$ref": "#/$defs/TrialItem"
           },
@@ -452,6 +546,42 @@
         "name"
       ],
       "title": "Instrument",
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      },
+      "allOf": [
+        {
+          "not": {
+            "required": [
+              "trial",
+              "task_specs"
+            ]
+          }
+        }
+      ]
+    },
+    "Job": {
+      "additionalProperties": false,
+      "description": "What the agent should do.",
+      "properties": {
+        "job_description": {
+          "description": "The operation with its objects (`estimate-own-performance`), as the trial family's `job_description` writes it.",
+          "type": "string",
+          "title": "Job Description"
+        },
+        "job_type": {
+          "description": "The operation, as a verb (`estimate`), as the trial family's `job_type` writes it.",
+          "type": "string",
+          "title": "Job Type"
+        },
+        "name": {
+          "description": "The job's name, where the task has several jobs.",
+          "type": "string",
+          "title": "Name"
+        }
+      },
+      "title": "Job",
       "type": "object",
       "patternProperties": {
         "^custom_[a-z][a-z0-9_]*$": {}
@@ -510,6 +640,126 @@
         "^custom_[a-z][a-z0-9_]*$": {}
       }
     },
+    "ParameterConfiguresEnum": {
+      "description": "What a parameter is about.",
+      "enum": [
+        "content",
+        "condition",
+        "mechanics",
+        "timing",
+        "layout",
+        "schedule"
+      ],
+      "title": "ParameterConfiguresEnum",
+      "type": "string"
+    },
+    "ParameterDeclaration": {
+      "additionalProperties": false,
+      "description": "What a parameter is and where its value comes from.",
+      "properties": {
+        "carries_over": {
+          "description": "True when a parameter with `origin: state` continues from the last trial of the previous block rather than starting anew.",
+          "type": "boolean",
+          "title": "Carries Over"
+        },
+        "configures": {
+          "$ref": "#/$defs/ParameterConfiguresEnum",
+          "description": "What it is about.",
+          "title": "Configures"
+        },
+        "depends_on": {
+          "description": "For a derived parameter, what it is computed from.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Depends On"
+        },
+        "description": {
+          "description": "What it is, in words.",
+          "type": "string",
+          "title": "Description"
+        },
+        "distribution": {
+          "description": "The form of the random component, when `stochastic` is true.",
+          "type": "string",
+          "title": "Distribution"
+        },
+        "levels": {
+          "description": "The values it can take.",
+          "items": {
+            "$ref": "#/$defs/Anything"
+          },
+          "type": "array",
+          "title": "Levels"
+        },
+        "of": {
+          "description": "The name of the event of the trial that the parameter configures.",
+          "type": "string",
+          "title": "Of"
+        },
+        "origin": {
+          "$ref": "#/$defs/ParameterOriginEnum",
+          "description": "Where its value comes from; `declared` when left out.",
+          "title": "Origin"
+        },
+        "scope": {
+          "$ref": "#/$defs/ParameterScopeEnum",
+          "description": "What the parameter belongs to.",
+          "title": "Scope"
+        },
+        "stochastic": {
+          "description": "True when a random component remains.",
+          "type": "boolean",
+          "title": "Stochastic"
+        },
+        "type": {
+          "description": "Its type (`string`, `count`, `continuous`, `boolean`, `range`, `list`); the list is not closed.",
+          "type": "string",
+          "title": "Type"
+        },
+        "unit": {
+          "description": "The unit of its values.",
+          "type": "string",
+          "title": "Unit"
+        },
+        "via": {
+          "description": "How, in a few words.",
+          "type": "string",
+          "title": "Via"
+        }
+      },
+      "required": [
+        "scope"
+      ],
+      "title": "ParameterDeclaration",
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
+    },
+    "ParameterOriginEnum": {
+      "description": "Where a parameter's value comes from.",
+      "enum": [
+        "declared",
+        "derived",
+        "state",
+        "calibrated"
+      ],
+      "title": "ParameterOriginEnum",
+      "type": "string"
+    },
+    "ParameterScopeEnum": {
+      "description": "What a parameter belongs to, and the grain at which its value is fixed.",
+      "enum": [
+        "trial",
+        "block",
+        "constant",
+        "generator"
+      ],
+      "title": "ParameterScopeEnum",
+      "type": "string"
+    },
     "Screen": {
       "additionalProperties": false,
       "description": "One instruction screen: a page the agent sees and leaves.",
@@ -557,6 +807,232 @@
         "roles"
       ],
       "title": "ScreenMessage",
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
+    },
+    "TaskSpec": {
+      "additionalProperties": false,
+      "description": "One task whose trials the instrument presents: what the agent should do, the task's parameters, its trial, and what makes a response correct.",
+      "properties": {
+        "evaluation": {
+          "description": "How the response is judged: a mapping with `depends_on` and `via`; where `job` is a list, a mapping from a job's name to such a mapping. Left out where the task has none.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Evaluation"
+            },
+            {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": {
+                "not": {
+                  "enum": [
+                    "depends_on",
+                    "via"
+                  ]
+                }
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/Evaluation"
+              }
+            }
+          ],
+          "title": "Evaluation"
+        },
+        "expectation": {
+          "description": "What the job defines as correct on a trial: a mapping with `depends_on`, `via`, and `accepts`; where `job` is a list, a mapping from a job's name to such a mapping. Left out where the task has none.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Expectation"
+            },
+            {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": {
+                "not": {
+                  "enum": [
+                    "accepts",
+                    "depends_on",
+                    "via"
+                  ]
+                }
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/Expectation"
+              }
+            }
+          ],
+          "title": "Expectation"
+        },
+        "job": {
+          "description": "What the agent should do: a mapping with `job_type` and `job_description`; or, where the task has several jobs, a list of such mappings, each with a `name`.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Job"
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/Job"
+                  },
+                  {
+                    "required": [
+                      "name"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "title": "Job"
+        },
+        "name": {
+          "description": "The task spec's name, as a block's `task_spec` names it.",
+          "type": "string",
+          "title": "Name"
+        },
+        "parameters": {
+          "description": "The declarations of the task spec's parameters: a mapping from a parameter's name to its declaration. The values are given by the instrument's or a block's `parameters`.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/ParameterDeclaration"
+          },
+          "title": "Parameters"
+        },
+        "requires_generator": {
+          "description": "The name of an entry of `generators` that the task's identity includes (the drift of the two-step task's reward probabilities).",
+          "type": "string",
+          "title": "Requires Generator"
+        },
+        "trial": {
+          "description": "The trial, as a list of items in order.",
+          "items": {
+            "$ref": "#/$defs/TrialItem"
+          },
+          "type": "array",
+          "title": "Trial"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "TaskSpec",
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
+    },
+    "TaskSpec__identifier_optional": {
+      "additionalProperties": false,
+      "description": "One task whose trials the instrument presents: what the agent should do, the task's parameters, its trial, and what makes a response correct.",
+      "properties": {
+        "evaluation": {
+          "description": "How the response is judged: a mapping with `depends_on` and `via`; where `job` is a list, a mapping from a job's name to such a mapping. Left out where the task has none.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Evaluation"
+            },
+            {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": {
+                "not": {
+                  "enum": [
+                    "depends_on",
+                    "via"
+                  ]
+                }
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/Evaluation"
+              }
+            }
+          ],
+          "title": "Evaluation"
+        },
+        "expectation": {
+          "description": "What the job defines as correct on a trial: a mapping with `depends_on`, `via`, and `accepts`; where `job` is a list, a mapping from a job's name to such a mapping. Left out where the task has none.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Expectation"
+            },
+            {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": {
+                "not": {
+                  "enum": [
+                    "accepts",
+                    "depends_on",
+                    "via"
+                  ]
+                }
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/Expectation"
+              }
+            }
+          ],
+          "title": "Expectation"
+        },
+        "job": {
+          "description": "What the agent should do: a mapping with `job_type` and `job_description`; or, where the task has several jobs, a list of such mappings, each with a `name`.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Job"
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/Job"
+                  },
+                  {
+                    "required": [
+                      "name"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "title": "Job"
+        },
+        "name": {
+          "description": "The task spec's name, as a block's `task_spec` names it.",
+          "type": "string",
+          "title": "Name"
+        },
+        "parameters": {
+          "description": "The declarations of the task spec's parameters: a mapping from a parameter's name to its declaration. The values are given by the instrument's or a block's `parameters`.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/ParameterDeclaration"
+          },
+          "title": "Parameters"
+        },
+        "requires_generator": {
+          "description": "The name of an entry of `generators` that the task's identity includes (the drift of the two-step task's reward probabilities).",
+          "type": "string",
+          "title": "Requires Generator"
+        },
+        "trial": {
+          "description": "The trial, as a list of items in order.",
+          "items": {
+            "$ref": "#/$defs/TrialItem"
+          },
+          "type": "array",
+          "title": "Trial"
+        }
+      },
+      "required": [],
+      "title": "TaskSpec",
       "type": "object",
       "patternProperties": {
         "^custom_[a-z][a-z0-9_]*$": {}
@@ -2200,6 +2676,22 @@
       "type": "array",
       "title": "Continues"
     },
+    "contrasts": {
+      "description": "Comparisons between the levels of a parameter, each a quantity the instrument measures: a mapping from a contrast's name to a mapping from a parameter's name to the weight of each of its levels (`conflict_cost: {congruency: {congruent: 1, incongruent: -1}}`).",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "minProperties": 1,
+        "additionalProperties": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "number"
+          }
+        }
+      },
+      "title": "Contrasts"
+    },
     "description": {
       "description": "What the instrument is, in words.",
       "type": "string",
@@ -2276,8 +2768,23 @@
       "type": "string",
       "title": "Task Family"
     },
+    "task_specs": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/TaskSpec__identifier_optional"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "description": "The tasks whose trials the instrument presents: a mapping from a task spec's name to its entry. A block of trials names the entry it presents under `task_spec`.",
+      "type": "object",
+      "title": "Task Specs"
+    },
     "trial": {
-      "description": "The trial, as a list of events in order, each of one of six kinds: instruction, stimulus, options, response, outcome, feedback. This version checks the outline only: an event's kind and its `depends_on`, `via` and `discloses`. Control items (`repeat`, `parallel`, `if`) and further keys are accepted unchecked; their full form follows in a later version.",
+      "description": "Replaced by `task_specs`, and removed in the next breaking release: the trial of a file that describes one task, as a list of items. A file gives `trial` or `task_specs`, not both.",
       "items": {
         "$ref": "#/$defs/TrialItem"
       },
@@ -2306,5 +2813,15 @@
   "version": "26.1217",
   "patternProperties": {
     "^custom_[a-z][a-z0-9_]*$": {}
-  }
+  },
+  "allOf": [
+    {
+      "not": {
+        "required": [
+          "trial",
+          "task_specs"
+        ]
+      }
+    }
+  ]
 }
