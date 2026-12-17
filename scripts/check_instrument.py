@@ -314,6 +314,11 @@ def check(path: Path) -> list[str]:
                     report((*where, name), f"the Response column {name} refuses this value: {err.message}")
 
     _check_references(doc, blocks, report, trial)
+    for b, block in blocks:
+        for where, message in admissible(doc, block):
+            report(("blocks", b, *where), message)
+    _check_produced(doc, report)
+    _check_value_forms(doc, blocks, report)
     return findings
 
 
@@ -587,6 +592,169 @@ def _check_references(doc, blocks, report, trial_schema) -> None:
         if not presented:
             continue
         refs(block.get("discloses"), ("blocks", b, "discloses"), names_in_scope(doc, presented[0]), "event")
+
+
+# --- Generators against task specs, and the forms of value -------------------------------
+
+_DECLARATION_KEYS = ("type", "levels", "unit", "description")
+
+
+def _produced_by(gen, wirings) -> set:
+    """What a generator fills: the names it produces, and the parameters its outputs map to."""
+    names = set(_dict(gen.get("produces")))
+    for wiring in wirings:
+        names |= {t for t in _dict(wiring.get("outputs")).values() if isinstance(t, str)}
+    return names
+
+
+def admissible(doc, block) -> list:
+    """The findings of one block of trials against its task specs: every `scope: trial`
+    parameter is produced by a generator of the block, fixed by the block, or derived from the
+    trial's own values; and every input of a within-trial generator is produced by another
+    generator of the block, fixed by the block, a constant, or the generator's own."""
+    specs = _dict(doc.get("task_specs"))
+    generators = _dict(doc.get("generators"))
+    if not _is_trial_block(block) or "trial" in doc:
+        return []
+    presented = _block_specs(block, specs)
+    names = _block_generator_names(block)
+    if not presented or any(s not in specs for s in presented) or any(g not in generators for g in names):
+        return []
+    wirings = {}
+    for used in _list(block.get("generators")):
+        if isinstance(used, dict) and isinstance(used.get("name"), str):
+            wirings.setdefault(used["name"], []).append(used)
+    declared = set()
+    for sname in presented:
+        declared |= set(_dict(_dict(specs[sname]).get("parameters")))
+    for gname, ws in wirings.items():
+        produced = set(_dict(_dict(generators[gname]).get("produces")))
+        for wiring in ws:
+            outputs = _dict(wiring.get("outputs"))
+            if set(outputs) - produced or set(outputs.values()) - declared:
+                return []  # a wiring that does not fit is reported with the references
+    used = set(names)
+    for gname in names:
+        used |= {d for d in _dict(_dict(generators[gname]).get("delegates")).values() if d in generators}
+    filled = {}
+    for gname in used:
+        gen = _dict(generators[gname])
+        for name in _produced_by(gen, wirings.get(gname, [])) | set(_dict(gen.get("adds"))):
+            filled.setdefault(name, set()).add(gname)
+    fixed = set(_dict(block.get("parameters")))
+    findings = []
+    for sname in presented:
+        for pname, decl in _dict(_dict(specs[sname]).get("parameters")).items():
+            decl = _dict(decl)
+            if decl.get("scope") != "trial" or pname in fixed or pname in filled:
+                continue
+            own = not any(isinstance(d, str) and d.startswith(_HISTORY) for d in _list(decl.get("depends_on")))
+            if decl.get("origin") == "derived" and own:
+                continue
+            findings.append((("generators",), f"{pname!r}, a trial parameter of {sname}, is produced by "
+                                              f"no generator of the block and not fixed by it"))
+    allowed = set(fixed)
+    for sname in presented:
+        for pname, decl in _dict(_dict(specs[sname]).get("parameters")).items():
+            decl = _dict(decl)
+            if decl.get("scope") in ("constant", "block") or decl.get("origin") == "derived":
+                allowed.add(pname)
+    for gname in sorted(used):
+        gen = _dict(generators[gname])
+        if gen.get("applies") != "within_trial":
+            continue
+        own = set(_dict(gen.get("parameters"))) | set(_dict(gen.get("inputs")))
+        others = {n for n, by in filled.items() if by - {gname}}
+        for vname, value in _dict(gen.get("produces")).items():
+            for read in _list(_dict(value).get("depends_on")):
+                if isinstance(read, str) and read.startswith((*_HISTORY, "trial_index")):
+                    continue  # reported with the references
+                if isinstance(read, str) and read not in own | allowed | others:
+                    findings.append((("generators",), f"{gname} reads {read!r}, which within a trial "
+                                                      f"is produced by no other generator of the block, "
+                                                      f"fixed by it, or a constant"))
+    return findings
+
+
+def _check_produced(doc, report) -> None:
+    """Every value a generator produces is declared: by a task spec whose blocks use it, by a
+    selector's `adds`, in its own entry, or as a wired output that a block maps to a parameter."""
+    specs = _dict(doc.get("task_specs"))
+    generators = _dict(doc.get("generators"))
+    if not specs:
+        return
+    mapped = {}
+    unfit = set()
+    for block in _list(doc.get("blocks")):
+        for used in _list(_dict(block).get("generators")):
+            if isinstance(used, dict):
+                if used.get("name") not in generators:
+                    return  # an undefined generator is reported with the references
+                outputs = set(_dict(used.get("outputs")))
+                mapped.setdefault(used.get("name"), set()).update(outputs)
+                if outputs - set(_dict(_dict(generators[used["name"]]).get("produces"))):
+                    unfit.add(used["name"])  # reported with the references
+    added = set()
+    for gen in generators.values():
+        added |= set(_dict(_dict(gen).get("adds")))
+    for gname, gen in generators.items():
+        gen = _dict(gen)
+        if gname in unfit:
+            continue
+        users = [s for s in specs if gname in _generators_of(doc, s)] or list(specs)
+        declared = added | mapped.get(gname, set())
+        for s in users:
+            declared |= set(_dict(_dict(specs[s]).get("parameters")))
+        for vname, value in _dict(gen.get("produces")).items():
+            if vname in declared or any(k in _dict(value) for k in _DECLARATION_KEYS):
+                continue
+            report(("generators", gname, "produces", vname),
+                   f"{vname!r} is declared by no task spec that uses {gname}, and its entry declares it not")
+
+
+def _check_value_forms(doc, blocks, report) -> None:
+    """The two forms of value (`counterbalanced`, `levels`) and the contrasts, against the
+    declarations of the task specs."""
+    declared = {}
+    for entry in _dict(doc.get("task_specs")).values():
+        for pname, decl in _dict(_dict(entry).get("parameters")).items():
+            declared.setdefault(pname, _dict(decl))
+    places = [(("parameters",), doc.get("parameters"))]
+    places += [(("blocks", b, "parameters"), blk.get("parameters")) for b, blk in blocks]
+    for where, params in places:
+        for pname, value in _dict(params).items():
+            if not isinstance(value, dict):
+                continue
+            levels = declared.get(pname, {}).get("levels")
+            path = (*where, pname)
+            if "counterbalanced" in value:
+                versions = _list(value["counterbalanced"])
+                if len(versions) < 2:
+                    report((*path, "counterbalanced"), "a counterbalanced constant lists two versions or more")
+                for k, version in enumerate(versions):
+                    if isinstance(levels, list) and version not in levels:
+                        report((*path, "counterbalanced", k), f"{version!r} is not a level of {pname}")
+            elif "levels" in value:
+                presented = _list(value["levels"])
+                for k, level in enumerate(presented):
+                    if isinstance(levels, list) and level not in levels:
+                        report((*path, "levels", k), f"{level!r} is not a level the task spec declares for {pname}")
+                if "reference" in value and value["reference"] not in presented:
+                    report((*path, "reference"), f"{value['reference']!r} is not one of the levels presented")
+                if "coding" in value:
+                    coding = value["coding"]
+                    if not isinstance(coding, list) or len(coding) != len(presented) or not all(
+                            isinstance(c, (int, float)) and not isinstance(c, bool) for c in coding):
+                        report((*path, "coding"), "coding lists one number for each level presented")
+    for cname, contrast in _dict(doc.get("contrasts")).items():
+        for pname, weights in _dict(contrast).items():
+            if pname not in declared:
+                report(("contrasts", cname, pname), f"{pname!r} is a parameter no task spec declares")
+                continue
+            levels = declared[pname].get("levels")
+            for level in _dict(weights):
+                if isinstance(levels, list) and level not in levels:
+                    report(("contrasts", cname, pname, level), f"{level!r} is not a level of {pname}")
 
 
 def main(argv: list[str]) -> int:

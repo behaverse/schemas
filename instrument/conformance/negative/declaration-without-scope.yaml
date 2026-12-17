@@ -18,18 +18,33 @@ blocks:
     - id: m1
       roles:
       - job
+- name: rules
+  type: instruction
+  discloses: [job, assessment_time]
 - name: assessment_before
   type: test
-  custom_task_spec: self_assessment
+  task_spec: self_assessment
+  generators: [question_order]
   parameters:
     assessment_time: before_test
+    scale_origin:
+      x: 1
+      y: 2
   exit:
   - trial_count: 5
 - name: span
   type: test
-  custom_task_spec: operation_span
+  task_spec: operation_span
+  generators:
+  - name: staircase
+    inputs:
+      correct: previous.evaluation
+    outputs:
+      level: set_size
+  - letters
   exit:
   - trial_count: 12
+  - when: "criterion_reached"
 task_specs:
   self_assessment:
     job:
@@ -49,6 +64,11 @@ task_specs:
         configures: content
         type: string
         levels: [before_test, after_test]
+      scale_direction:
+        scope: constant
+        configures: layout
+        type: string
+        levels: [left_low, right_low]
       percentile_range:
         configures: content
         type: range
@@ -95,6 +115,13 @@ task_specs:
         configures: timing
         type: continuous
         unit: s
+        depends_on: [assessment_before.rating]
+        via: "twice the median response time of the first block"
+      letter_list:
+        scope: trial
+        configures: content
+        type: list
+        of: letter
     trial:
     - repeat: set_size
       do:
@@ -126,8 +153,67 @@ generators:
     produces:
       question:
         chosen_by: exact_frequencies
+        depends_on: [assessment_time]
+        via: "each question once per block, in an order shuffled anew"
+        in_blocks: [test]
+      running_total:
+        depends_on: [previous.running_total, previous.rating]
+        via: "the sum of the ratings so far"
+  staircase:
+    applies: across_trials
+    inputs:
+      correct:
+        type: boolean
+        description: "whether the previous response was judged correct."
+    produces:
+      level:
+        depends_on: [correct, previous.level, step]
+        via: "one up after two correct, one down after an error"
+      criterion_reached:
+        type: boolean
+        description: "whether the last two passes were correct."
+        depends_on: [history.evaluation]
+        via: "true when the last two passes were all correct"
+        stochastic: false
+    parameters:
+      step:
+        scope: generator
+        configures: schedule
+        type: count
+    code: "level = level + 1 if correct else level - 1"
+  letters:
+    applies: within_trial
+    produces:
+      letter_list:
+        chosen_by: independent_draws
+        depends_on: [set_size]
+        via: "set_size letters drawn without repetition"
+        stochastic: true
+        distribution: uniform
+  mixer:
+    applies: across_trials
+    selects_among: [self_assessment, operation_span]
+    delegates:
+      self_assessment: question_order
+      operation_span: staircase
+    adds:
+      selected_task:
+        scope: trial
+        type: string
+    produces:
+      selected_task:
+        chosen_by: independent_draws
+        stochastic: true
+        distribution: uniform
 parameters:
   percentile_range: [0, 100]
+  scale_direction:
+    counterbalanced: [left_low, right_low]
+  question:
+    levels: [ability_percentile, score_estimate]
+    measurement: nominal
+    reference: ability_percentile
+    coding: [1, 2]
 contrasts:
   assessment_change:
     assessment_time:

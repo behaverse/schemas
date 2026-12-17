@@ -26,6 +26,9 @@ blocks:
   generators: [question_order]
   parameters:
     assessment_time: before_test
+    scale_origin:
+      x: 1
+      y: 2
   exit:
   - trial_count: 5
 - name: span
@@ -60,6 +63,11 @@ task_specs:
         configures: content
         type: string
         levels: [before_test, after_test]
+      scale_direction:
+        scope: constant
+        configures: layout
+        type: string
+        levels: [left_low, right_low]
       percentile_range:
         scope: constant
         configures: content
@@ -199,6 +207,13 @@ generators:
         distribution: uniform
 parameters:
   percentile_range: [0, 100]
+  scale_direction:
+    counterbalanced: [left_low, right_low]
+  question:
+    levels: [ability_percentile, score_estimate]
+    measurement: nominal
+    reference: ability_percentile
+    coding: [1, 2]
 contrasts:
   assessment_change:
     assessment_time:

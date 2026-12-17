@@ -27,6 +27,9 @@ blocks:
   generators: [question_order]
   parameters:
     assessment_time: before_test
+    scale_origin:
+      x: 1
+      y: 2
   exit:
   - trial_count: 5
 - name: span
@@ -37,6 +40,7 @@ blocks:
       correct: previous.evaluation
     outputs:
       level: set_size
+  - letters
   exit:
   - trial_count: 12
   - when: "criterion_reached"
@@ -59,6 +63,11 @@ task_specs:
         configures: content
         type: string
         levels: [before_test, after_test]
+      scale_direction:
+        scope: constant
+        configures: layout
+        type: string
+        levels: [left_low, right_low]
       percentile_range:
         scope: constant
         configures: content
@@ -106,6 +115,13 @@ task_specs:
         configures: timing
         type: continuous
         unit: s
+        depends_on: [assessment_before.rating]
+        via: "twice the median response time of the first block"
+      letter_list:
+        scope: trial
+        configures: content
+        type: list
+        of: letter
     trial:
     - repeat: set_size
       do:
@@ -140,6 +156,9 @@ generators:
         depends_on: [assessment_time]
         via: "each question once per block, in an order shuffled anew"
         in_blocks: [test]
+      running_total:
+        depends_on: [previous.running_total, previous.rating]
+        via: "the sum of the ratings so far"
   staircase:
     applies: across_trials
     inputs:
@@ -162,6 +181,15 @@ generators:
         configures: schedule
         type: count
     code: "level = level + 1 if correct else level - 1"
+  letters:
+    applies: within_trial
+    produces:
+      letter_list:
+        chosen_by: independent_draws
+        depends_on: [set_size]
+        via: "set_size letters drawn without repetition"
+        stochastic: true
+        distribution: uniform
   mixer:
     applies: across_trials
     selects_among: [self_assessment, operation_span]
@@ -179,6 +207,13 @@ generators:
         distribution: uniform
 parameters:
   percentile_range: [0, 100]
+  scale_direction:
+    counterbalanced: [left_low, right_low]
+  question:
+    levels: [ability_percentile, score_estimate]
+    measurement: nominal
+    reference: ability_percentile
+    coding: [1, 2]
 contrasts:
   assessment_change:
     assessment_time:
