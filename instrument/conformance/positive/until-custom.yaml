@@ -1,0 +1,12 @@
+# The mapping of `repeat: {until: ...}` accepts a custom_ key, as every mapping the schema defines does.
+instrument_id: X
+name: An instrument
+task_specs:
+  balloon:
+    trial:
+    - repeat:
+        until: "choice is collect"
+        custom_note: "the agent pumps until it collects"
+      do:
+      - options: pump_or_collect
+      - response: choice

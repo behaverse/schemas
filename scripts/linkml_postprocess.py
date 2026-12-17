@@ -222,7 +222,7 @@ def _trial_item_shapes(item: Dict[str, Any]) -> None:
         {"type": "integer", "minimum": 1},
         nonempty,
         {"type": "object", "required": ["until"], "additionalProperties": False,
-         "properties": {"until": nonempty}},
+         "properties": {"until": nonempty}, "patternProperties": {CUSTOM_COLUMN_PATTERN: {}}},
     ]}
     props["parallel"] = {"description": props["parallel"].get("description", ""),
                          "type": "array", "minItems": 2,

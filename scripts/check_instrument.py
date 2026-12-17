@@ -12,6 +12,17 @@ Each file is validated against instrument/schema.json first; then:
     column accepts (trial/schema.json);
   - every condition (`if`, `repeat: {until: ...}`, an `exit` item's `when`) can be read:
     names and `<name> is <value>`, joined by `not`, `and`, `or`, and parentheses;
+  - every name a reference uses (`depends_on`, `discloses`, `veridical`, a condition, a
+    wiring's inputs) refers to something in its scope, and `previous.`, `history.`,
+    `trial_index` and `repeat_index` stand only where they may;
+  - a key of an event that is neither its own nor `custom_` is a column of the trial family's
+    Response, Stimulus or Option table, and holds a value that column accepts;
+  - `task_spec`, `requires_generator`, `selects_among`, `delegates` and `of` name what exists;
+    `task_spec` is given when `task_specs` has two entries or more, and not with a top-level
+    `trial`; a wiring's inputs and outputs are the generator's;
+  - a block's generators produce every trial parameter of its task spec, and the inputs of
+    its within-trial generators; every value a generator produces is declared;
+  - `counterbalanced`, `levels` and `contrasts` name declared parameters and levels;
   - a key written twice in one mapping, of which YAML keeps only the last, is reported;
   - a language tag that YAML read as a boolean or a number (`no`), or an instrument `version`
     it read as a boolean or a decimal number (`1.10`), is reported with the advice to quote
@@ -573,7 +584,8 @@ def _check_references(doc, blocks, report, trial_schema) -> None:
                 if iname not in _dict(gen.get("inputs")):
                     report((*path, "inputs", iname), f"{iname!r} is not an input of {used['name']}")
                 else:
-                    message = check_reference(read, scope, "wiring", False, block_names)
+                    place = "wiring" if gen.get("applies") == "across_trials" else "within_trial"
+                    message = check_reference(read, scope, place, False, block_names)
                     if message:
                         report((*path, "inputs", iname), message)
             for oname, target in _dict(used.get("outputs")).items():
@@ -591,7 +603,8 @@ def _check_references(doc, blocks, report, trial_schema) -> None:
         presented = [s for s in (_block_specs(neighbor[0], specs) if neighbor else []) if s in specs]
         if not presented:
             continue
-        refs(block.get("discloses"), ("blocks", b, "discloses"), names_in_scope(doc, presented[0]), "event")
+        scope = set().union(*(names_in_scope(doc, s) for s in presented))
+        refs(block.get("discloses"), ("blocks", b, "discloses"), scope, "event")
 
 
 # --- Generators against task specs, and the forms of value -------------------------------
