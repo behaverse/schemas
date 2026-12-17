@@ -1,0 +1,64 @@
+# Refused: a key with capitals three levels down.
+instrument_id: X
+name: An instrument
+instructions:
+- id: m1
+  roles:
+  - job
+  source_language: en
+  content:
+    en:
+    - version: 1
+      text: Hi.
+blocks:
+- name: intro
+  type: instruction
+  screens:
+  - messages:
+    - id: m1
+      roles:
+      - job
+- name: test
+  type: test
+  exit:
+  - trial_count: 3
+trial:
+- instruction: cue
+  discloses: [job]
+- stimulus: arrow
+  depends_on: [target_side, cue_valid]
+  via: "the arrow points to the target's side on a valid trial"
+  stochastic: true
+  distribution: bernoulli
+  veridical: cue_valid
+  visible_at_response: false
+  in_blocks: [practice, test]
+  stimulus_role: [target]
+- options: gambles
+  components: [amount, probability]
+  option_count: 2
+- response: keypress
+- outcome: points
+  depends_on: [keypress]
+  veridical: true
+- feedback: mark
+  discloses: [evaluation]
+  custom_color: green
+- repeat: 3
+  do:
+  - stimulus: digit
+- repeat: set_size
+  do:
+  - stimulus: letter
+- repeat:
+    until: "choice is collect"
+  do:
+  - response: choice
+- if: "trial_type is stop and not cued"
+  do:
+  - parallel:
+    - - response: keypress2
+    - - repeat: 2
+        do:
+        - stimulus: signal
+          Depends_On: [trial_type]

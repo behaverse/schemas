@@ -199,6 +199,60 @@ def _none_of(keys):
     return {"not": {"anyOf": _required_one(keys)}}
 
 
+# The event keys that only some kinds of event take (the released `depends_on`, `via`, and
+# `discloses` stay allowed on every kind).
+_EVENT_KEY_KINDS = {
+    "stochastic": ["instruction", "stimulus", "options", "outcome", "feedback"],
+    "distribution": ["instruction", "stimulus", "options", "outcome", "feedback"],
+    "veridical": ["stimulus", "feedback", "outcome"],
+    "visible_at_response": ["stimulus"],
+    "components": ["options"],
+}
+# A key an event may carry beyond the schema's own: a `custom_` key, or a column of the trial
+# family, which scripts/check_instrument.py checks by name and value.
+_EVENT_EXTRA_KEY_PATTERN = "^[a-z][a-z0-9_]*$"
+
+
+def _trial_item_shapes(item: Dict[str, Any]) -> None:
+    """An event of exactly one kind, or a control item with exactly one control key."""
+    props = item["properties"]
+    nonempty = {"type": "string", "minLength": 1}
+    items = {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/TrialItem"}}
+    props["repeat"] = {"description": props["repeat"].get("description", ""), "oneOf": [
+        {"type": "integer", "minimum": 1},
+        nonempty,
+        {"type": "object", "required": ["until"], "additionalProperties": False,
+         "properties": {"until": nonempty}},
+    ]}
+    props["parallel"] = {"description": props["parallel"].get("description", ""),
+                         "type": "array", "minItems": 2,
+                         "items": {"type": "array", "minItems": 1,
+                                   "items": {"$ref": "#/$defs/TrialItem"}}}
+    props["if"] = {"description": props["if"].get("description", ""), **nonempty}
+    props["do"] = {"description": props["do"].get("description", ""), **items}
+    # Open to the columns of the trial family, which the schema cannot list; every key is
+    # lowercase, and the checker refuses one that is neither a column nor `custom_`.
+    item["additionalProperties"] = True
+    item.pop("patternProperties", None)
+    item["propertyNames"] = {"pattern": _EVENT_EXTRA_KEY_PATTERN}
+    control_names = _CONTROL_KEYS + ["do"]
+    event = {**_none_of(control_names), "allOf": [
+        {"if": {"required": [key]}, "then": {"anyOf": _required_one(kinds)}}
+        for key, kinds in _EVENT_KEY_KINDS.items()] + [
+        {"if": {"required": ["distribution"]},
+         "then": {"required": ["stochastic"], "properties": {"stochastic": {"const": True}}}}]}
+    control = {
+        **_none_of(_EVENT_KINDS),
+        "oneOf": _required_one(_CONTROL_KEYS),
+        "propertyNames": {"anyOf": [{"enum": control_names}, {"pattern": CUSTOM_COLUMN_PATTERN}]},
+        "allOf": [
+            {"if": {"anyOf": _required_one(["repeat", "if"])}, "then": {"required": ["do"]}},
+            {"if": {"required": ["parallel"]}, "then": _none_of(["do"])},
+        ],
+    }
+    item["oneOf"] = [{"required": [k], **event} for k in _EVENT_KINDS] + [control]
+
+
 def _instrument_shapes(schema: Dict[str, Any]) -> None:
     """Give the instrument family's schema.json the shapes LinkML 1.8 does not emit.
 
@@ -234,8 +288,8 @@ def _instrument_shapes(schema: Dict[str, Any]) -> None:
     defs.pop("LanguageContent", None)
     defs.pop("LanguageContent__identifier_optional", None)
 
-    # The outline parts accept any further key in this version.
-    for name in ("TrialItem", "Generator", "Generator__identifier_optional"):
+    # The generators accept any further key in this version.
+    for name in ("Generator", "Generator__identifier_optional"):
         defs[name]["additionalProperties"] = True
         defs[name].pop("patternProperties", None)
 
@@ -245,9 +299,7 @@ def _instrument_shapes(schema: Dict[str, Any]) -> None:
     window.pop("minimum", None)
     window["exclusiveMinimum"] = 0
 
-    # A trial item: an event of exactly one kind, or a control item.
-    defs["TrialItem"]["oneOf"] = _required_one(_EVENT_KINDS) + [
-        {**_none_of(_EVENT_KINDS), "anyOf": _required_one(_CONTROL_KEYS)}]
+    _trial_item_shapes(defs["TrialItem"])
 
     # A version: one of four shapes, each refusing the keys of the others.
     version_keys = ["version", "text", "image", "video", "audio", "description",

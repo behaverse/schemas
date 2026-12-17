@@ -292,7 +292,7 @@ classes:
         description: "The time allowed for the block, in seconds, counted from its start."
 
   TrialItem:
-    description: "An event of the trial, of one of six kinds, or a control item (`repeat`, `parallel`, `if`). Keys beyond the outline are accepted unchecked in this version."
+    description: "An item of a trial: an event, which has exactly one of the six kind keys and the event's own keys, or a control item, which has exactly one of `repeat`, `parallel`, and `if`. An event may also carry a column of the trial family's `Response`, `Stimulus`, or `Option` table, by its name."
     attributes:
       instruction:
         description: "An instruction event, by its name: it tells the agent what responses are wanted."
@@ -308,12 +308,45 @@ classes:
         description: "A feedback event, by its name: how the response was judged, told to the agent."
       depends_on:
         multivalued: true
-        description: "What the event's content is computed from: earlier events of the trial, or parameters."
+        description: "What the event's content is computed from: parameters, earlier events of the trial, or the other references the instrument file defines."
       via:
-        description: "How, in a few words."
+        description: "How the content is computed from what `depends_on` lists, in a few words."
       discloses:
         multivalued: true
-        description: "Which hidden facts the event makes known to the agent."
+        description: "The hidden facts the event makes known to the agent: `job`, `expectation`, `evaluation`, or parameters."
+      stochastic:
+        range: boolean
+        description: "True when a random component remains in how the event's content is computed. Not on a response."
+      distribution:
+        description: "The form of the random component (`bernoulli`, `gaussian`, `uniform`, `random_walk`), when `stochastic` is true."
+      veridical:
+        any_of:
+          - range: boolean
+          - range: string
+        description: "False when what the event presents differs from the true value; or the name of a boolean trial parameter that says so on each trial (`cue_valid`). On a stimulus, a feedback, or an outcome; true when left out."
+      visible_at_response:
+        range: boolean
+        description: "False when the stimulus is gone before the agent can respond. On a stimulus; true when left out."
+      in_blocks:
+        multivalued: true
+        description: "The types of the blocks in which the event occurs, when not all (`practice`)."
+      components:
+        multivalued: true
+        description: "What is displayed about each option, by name (`amount`, `probability`). On an options event."
+      repeat:
+        range: Anything
+        description: "A control item that repeats the items of `do`: a whole number of times, the number a parameter gives (`set_size`), or until a condition holds (`{until: \"choice is collect\"}`)."
+      parallel:
+        range: Anything
+        description: "A control item whose groups of items run at the same time: a list of two or more groups, each a list of items."
+      if:
+        description: "A control item whose items of `do` occur only when the condition holds (`trial_type is stop`)."
+      do:
+        range: TrialItem
+        multivalued: true
+        inlined_as_list: true
+        minimum_cardinality: 1
+        description: "The items a `repeat` or an `if` controls, in order."
 
   Generator:
     description: "How the values of a trial, or of a sequence of trials, are generated. Keys beyond the outline are accepted unchecked in this version."

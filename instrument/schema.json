@@ -564,10 +564,18 @@
     },
     "TrialItem": {
       "additionalProperties": true,
-      "description": "An event of the trial, of one of six kinds, or a control item (`repeat`, `parallel`, `if`). Keys beyond the outline are accepted unchecked in this version.",
+      "description": "An item of a trial: an event, which has exactly one of the six kind keys and the event's own keys, or a control item, which has exactly one of `repeat`, `parallel`, and `if`. An event may also carry a column of the trial family's `Response`, `Stimulus`, or `Option` table, by its name.",
       "properties": {
+        "components": {
+          "description": "What is displayed about each option, by name (`amount`, `probability`). On an options event.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Components"
+        },
         "depends_on": {
-          "description": "What the event's content is computed from: earlier events of the trial, or parameters.",
+          "description": "What the event's content is computed from: parameters, earlier events of the trial, or the other references the instrument file defines.",
           "items": {
             "type": "string"
           },
@@ -575,17 +583,45 @@
           "title": "Depends On"
         },
         "discloses": {
-          "description": "Which hidden facts the event makes known to the agent.",
+          "description": "The hidden facts the event makes known to the agent: `job`, `expectation`, `evaluation`, or parameters.",
           "items": {
             "type": "string"
           },
           "type": "array",
           "title": "Discloses"
         },
+        "distribution": {
+          "description": "The form of the random component (`bernoulli`, `gaussian`, `uniform`, `random_walk`), when `stochastic` is true.",
+          "type": "string",
+          "title": "Distribution"
+        },
+        "do": {
+          "description": "The items a `repeat` or an `if` controls, in order.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/TrialItem"
+          },
+          "title": "Do"
+        },
         "feedback": {
           "description": "A feedback event, by its name: how the response was judged, told to the agent.",
           "type": "string",
           "title": "Feedback"
+        },
+        "if": {
+          "description": "A control item whose items of `do` occur only when the condition holds (`trial_type is stop`).",
+          "type": "string",
+          "minLength": 1,
+          "title": "If"
+        },
+        "in_blocks": {
+          "description": "The types of the blocks in which the event occurs, when not all (`practice`).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "In Blocks"
         },
         "instruction": {
           "description": "An instruction event, by its name: it tells the agent what responses are wanted.",
@@ -602,6 +638,46 @@
           "type": "string",
           "title": "Outcome"
         },
+        "parallel": {
+          "description": "A control item whose groups of items run at the same time: a list of two or more groups, each a list of items.",
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/TrialItem"
+            }
+          },
+          "title": "Parallel"
+        },
+        "repeat": {
+          "description": "A control item that repeats the items of `do`: a whole number of times, the number a parameter gives (`set_size`), or until a condition holds (`{until: \"choice is collect\"}`).",
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "object",
+              "required": [
+                "until"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "until": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          ],
+          "title": "Repeat"
+        },
         "response": {
           "description": "A response event, by its name: the agent's action.",
           "type": "string",
@@ -612,43 +688,1106 @@
           "type": "string",
           "title": "Stimulus"
         },
+        "stochastic": {
+          "description": "True when a random component remains in how the event's content is computed. Not on a response.",
+          "type": "boolean",
+          "title": "Stochastic"
+        },
+        "veridical": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "False when what the event presents differs from the true value; or the name of a boolean trial parameter that says so on each trial (`cue_valid`). On a stimulus, a feedback, or an outcome; true when left out.",
+          "title": "Veridical"
+        },
         "via": {
-          "description": "How, in a few words.",
+          "description": "How the content is computed from what `depends_on` lists, in a few words.",
           "type": "string",
           "title": "Via"
+        },
+        "visible_at_response": {
+          "description": "False when the stimulus is gone before the agent can respond. On a stimulus; true when left out.",
+          "type": "boolean",
+          "title": "Visible At Response"
         }
       },
       "title": "TrialItem",
       "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
       "oneOf": [
         {
           "required": [
             "instruction"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "repeat"
+                ]
+              },
+              {
+                "required": [
+                  "parallel"
+                ]
+              },
+              {
+                "required": [
+                  "if"
+                ]
+              },
+              {
+                "required": [
+                  "do"
+                ]
+              }
+            ]
+          },
+          "allOf": [
+            {
+              "if": {
+                "required": [
+                  "stochastic"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "instruction"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "options"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "outcome"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "feedback"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "distribution"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "instruction"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "options"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "outcome"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "feedback"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "veridical"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "feedback"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "outcome"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "visible_at_response"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "components"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "options"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "distribution"
+                ]
+              },
+              "then": {
+                "required": [
+                  "stochastic"
+                ],
+                "properties": {
+                  "stochastic": {
+                    "const": true
+                  }
+                }
+              }
+            }
           ]
         },
         {
           "required": [
             "stimulus"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "repeat"
+                ]
+              },
+              {
+                "required": [
+                  "parallel"
+                ]
+              },
+              {
+                "required": [
+                  "if"
+                ]
+              },
+              {
+                "required": [
+                  "do"
+                ]
+              }
+            ]
+          },
+          "allOf": [
+            {
+              "if": {
+                "required": [
+                  "stochastic"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "instruction"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "options"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "outcome"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "feedback"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "distribution"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "instruction"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "options"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "outcome"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "feedback"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "veridical"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "feedback"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "outcome"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "visible_at_response"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "components"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "options"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "distribution"
+                ]
+              },
+              "then": {
+                "required": [
+                  "stochastic"
+                ],
+                "properties": {
+                  "stochastic": {
+                    "const": true
+                  }
+                }
+              }
+            }
           ]
         },
         {
           "required": [
             "options"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "repeat"
+                ]
+              },
+              {
+                "required": [
+                  "parallel"
+                ]
+              },
+              {
+                "required": [
+                  "if"
+                ]
+              },
+              {
+                "required": [
+                  "do"
+                ]
+              }
+            ]
+          },
+          "allOf": [
+            {
+              "if": {
+                "required": [
+                  "stochastic"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "instruction"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "options"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "outcome"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "feedback"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "distribution"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "instruction"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "options"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "outcome"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "feedback"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "veridical"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "feedback"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "outcome"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "visible_at_response"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "components"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "options"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "distribution"
+                ]
+              },
+              "then": {
+                "required": [
+                  "stochastic"
+                ],
+                "properties": {
+                  "stochastic": {
+                    "const": true
+                  }
+                }
+              }
+            }
           ]
         },
         {
           "required": [
             "response"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "repeat"
+                ]
+              },
+              {
+                "required": [
+                  "parallel"
+                ]
+              },
+              {
+                "required": [
+                  "if"
+                ]
+              },
+              {
+                "required": [
+                  "do"
+                ]
+              }
+            ]
+          },
+          "allOf": [
+            {
+              "if": {
+                "required": [
+                  "stochastic"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "instruction"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "options"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "outcome"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "feedback"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "distribution"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "instruction"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "options"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "outcome"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "feedback"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "veridical"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "feedback"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "outcome"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "visible_at_response"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "components"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "options"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "distribution"
+                ]
+              },
+              "then": {
+                "required": [
+                  "stochastic"
+                ],
+                "properties": {
+                  "stochastic": {
+                    "const": true
+                  }
+                }
+              }
+            }
           ]
         },
         {
           "required": [
             "outcome"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "repeat"
+                ]
+              },
+              {
+                "required": [
+                  "parallel"
+                ]
+              },
+              {
+                "required": [
+                  "if"
+                ]
+              },
+              {
+                "required": [
+                  "do"
+                ]
+              }
+            ]
+          },
+          "allOf": [
+            {
+              "if": {
+                "required": [
+                  "stochastic"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "instruction"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "options"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "outcome"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "feedback"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "distribution"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "instruction"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "options"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "outcome"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "feedback"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "veridical"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "feedback"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "outcome"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "visible_at_response"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "components"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "options"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "distribution"
+                ]
+              },
+              "then": {
+                "required": [
+                  "stochastic"
+                ],
+                "properties": {
+                  "stochastic": {
+                    "const": true
+                  }
+                }
+              }
+            }
           ]
         },
         {
           "required": [
             "feedback"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "repeat"
+                ]
+              },
+              {
+                "required": [
+                  "parallel"
+                ]
+              },
+              {
+                "required": [
+                  "if"
+                ]
+              },
+              {
+                "required": [
+                  "do"
+                ]
+              }
+            ]
+          },
+          "allOf": [
+            {
+              "if": {
+                "required": [
+                  "stochastic"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "instruction"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "options"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "outcome"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "feedback"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "distribution"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "instruction"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "options"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "outcome"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "feedback"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "veridical"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "feedback"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "outcome"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "visible_at_response"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "components"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "options"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "distribution"
+                ]
+              },
+              "then": {
+                "required": [
+                  "stochastic"
+                ],
+                "properties": {
+                  "stochastic": {
+                    "const": true
+                  }
+                }
+              }
+            }
           ]
         },
         {
@@ -686,7 +1825,7 @@
               }
             ]
           },
-          "anyOf": [
+          "oneOf": [
             {
               "required": [
                 "repeat"
@@ -701,6 +1840,62 @@
               "required": [
                 "if"
               ]
+            }
+          ],
+          "propertyNames": {
+            "anyOf": [
+              {
+                "enum": [
+                  "repeat",
+                  "parallel",
+                  "if",
+                  "do"
+                ]
+              },
+              {
+                "pattern": "^custom_[a-z][a-z0-9_]*$"
+              }
+            ]
+          },
+          "allOf": [
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "repeat"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "if"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "required": [
+                  "do"
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "parallel"
+                ]
+              },
+              "then": {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "do"
+                      ]
+                    }
+                  ]
+                }
+              }
             }
           ]
         }
