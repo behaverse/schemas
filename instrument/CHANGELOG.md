@@ -2,7 +2,15 @@
 
 All notable changes to the instrument schema are documented here. CalVer `vYY.MMDD`.
 
-## [Unreleased]
+## [26.1218] - 2026-12-18
+
+### Breaking
+
+- The items of `trial` and the entries of `generators` no longer accept other keys unchecked. A key that the schema does not define, that is not `custom_`, and that is not a column of the trial family on an event is refused or reported, so a file that wrote one, valid in 26.1215 and 26.1217, now fails. Other kinds of content, accepted unchecked in 26.1215 and 26.1217, now fail as well:
+  - a value that does not fit the form of a key the schema now defines, such as a `produces` entry written as a text or `repeat: 0`;
+  - a new key on a kind of event that does not take it, such as `stochastic` on a response;
+  - an item whose keys do not go together, such as two control keys, an event with a control key, `parallel` with `do`, or `distribution` without `stochastic: true`;
+  - what the checker now reads: a condition it cannot read, a reference out of place or to an unknown block, a column on an event with a value the column refuses, a `counterbalanced` or `levels` value whose parameter is not declared, whose levels its declarations do not list, or that holds a key of another form, a value a condition compares with a parameter that is not one of its levels, a key of a job-keyed `expectation` or `evaluation` that names no job, and an input of a generator that a block leaves unwired or wires to a value the trial does not provide.
 
 ### Added
 
@@ -20,11 +28,6 @@ All notable changes to the instrument schema are documented here. CalVer `vYY.MM
 
 - The top-level `trial` is replaced by `task_specs`. It is still accepted until the next breaking release removes it, and its items are checked as an entry's are. No task spec declares the names it uses, so the checker tests only where `previous.`, `history.`, `trial_index`, and `repeat_index` stand, and that each `<block>.` prefix is a block of the file. A file gives `trial` or `task_specs`, not both.
 - `sampling`, on an entry of `produces`, is replaced by `chosen_by`, and is removed in the next breaking release. An entry gives `sampling` or `chosen_by`, not both.
-- The items of `trial` and the entries of `generators` no longer accept other keys unchecked. A key that the schema does not define, that is not `custom_`, and that is not a column of the trial family on an event is refused or reported, so a file that wrote one, valid in 26.1215 and 26.1217, now fails. Other kinds of content, accepted unchecked in 26.1215 and 26.1217, now fail as well:
-  - a value that does not fit the form of a key the schema now defines, such as a `produces` entry written as a text or `repeat: 0`;
-  - a new key on a kind of event that does not take it, such as `stochastic` on a response;
-  - an item whose keys do not go together, such as two control keys, an event with a control key, `parallel` with `do`, or `distribution` without `stochastic: true`;
-  - what the checker now reads: a condition it cannot read, a reference out of place or to an unknown block, a column on an event with a value the column refuses, and a `counterbalanced` or `levels` value whose parameter is not declared, or whose levels its declarations do not list.
 - `examples/XCIT_MOT_02.yaml` describes its task under `task_specs`, with declarations of the four parameters its trial names, and its staircase no longer writes `sampling`.
 
 ## [26.1217] - 2026-12-17
