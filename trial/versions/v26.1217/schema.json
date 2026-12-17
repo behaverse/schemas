@@ -1,0 +1,3076 @@
+{
+  "$defs": {
+    "AbandonReasonEnum": {
+      "description": "Why a run ended without completion, as the program observed it. The list is not exhaustive.",
+      "title": "AbandonReasonEnum",
+      "type": "string"
+    },
+    "AdditionalMeasureEnum": {
+      "description": "Kinds of additional measures that may accompany trial data. The list is not exhaustive.",
+      "title": "AdditionalMeasureEnum",
+      "type": "string"
+    },
+    "BlockTypeEnum": {
+      "description": "The experimental role a block plays within an instrument.",
+      "title": "BlockTypeEnum",
+      "type": "string"
+    },
+    "EnginePlatformEnum": {
+      "description": "The platform a program ran on, as the game engines Unity and Godot name it: the web counts as a platform. The list is not exhaustive.",
+      "title": "EnginePlatformEnum",
+      "type": "string"
+    },
+    "EvaluationLabelEnum": {
+      "description": "Commonly used evaluation labels. The list is not exhaustive; prefer the most specific applicable label.",
+      "title": "EvaluationLabelEnum",
+      "type": "string"
+    },
+    "FeedbackTypeEnum": {
+      "description": "Kinds of feedback a trial can show. The list is not exhaustive.",
+      "title": "FeedbackTypeEnum",
+      "type": "string"
+    },
+    "Input": {
+      "additionalProperties": false,
+      "description": "A detailed log of the clicks and key presses recorded during the trial: each click and each key press is one row.",
+      "properties": {
+        "duration": {
+          "description": "Describes for how long the mouse button or the key was pressed, in seconds.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Duration"
+        },
+        "input_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "description": "Primary key; each input (a click or a key press) has its own identifier value that is unique within the table.",
+          "title": "Input Id"
+        },
+        "is_object_enabled": {
+          "description": "Indicates whether the object that was clicked on was enabled (clickable) or not.",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "title": "Is Object Enabled"
+        },
+        "key_name": {
+          "description": "The key pressed, named by its position on the keyboard as the W3C UI Events `KeyboardEvent.code` values name it (e.g., `KeyJ`, `Space`, `ArrowLeft`), whatever the keyboard's layout. Empty for a click.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Key Name"
+        },
+        "object_name": {
+          "description": "The human-readable name of the object on the screen that was clicked on (e.g., \"sos_box_1_3\"). Empty for a key press, whose key is in `key_name`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Object Name"
+        },
+        "object_state": {
+          "description": "Describes the state the object was in *before* it was clicked on. The meaning of \"state\" depends on the particular task (e.g., \"new empty\").",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Object State"
+        },
+        "object_type": {
+          "description": "Describes the type of object on the screen that was clicked on (e.g., \"button\"). Empty for a key press.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Object Type"
+        },
+        "onset": {
+          "description": "Duration between the start of the trial and the moment the press occurred (of a mouse button or a key), in seconds.",
+          "type": "number",
+          "title": "Onset"
+        },
+        "option_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "If the input chose an option (a click on the option, or a key that answers with it), this variable indicates which option it was.",
+          "title": "Option Id"
+        },
+        "response_element_index": {
+          "description": "Indicates which of the inputs (clicks or key presses) is used and in what order to form the actual response in the response table when `response_structure` is \"sequence\" or \"set\".",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Response Element Index"
+        },
+        "response_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "description": "Refers to the `response_id` in the `Response` table and indicates for which response this input was recorded.",
+          "title": "Response Id"
+        },
+        "run_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "description": "Identifies the run (one specific execution of an activity by one agent, distinguishing restarts) this input belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with `input_id` it forms this table's dataset-wide key.",
+          "title": "Run Id"
+        },
+        "stimulus_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "If the click is on a stimulus, this variable indicates which stimulus it was.",
+          "title": "Stimulus Id"
+        },
+        "x_screen": {
+          "description": "X position of the input event on the physical display the window occupied, in device pixels (the display's native raster, not OS-scaled logical pixels) from the display's left edge. Derived, not measured: equals `x_viewport` plus the window's x origin, using the window placement in force at the time; under fullscreen it equals `x_viewport`. When the window spans two displays, values are expressed against the declared display and are not clamped. Omitted, never approximated, where the platform cannot supply window placement (e.g., a browser tab).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "X Screen"
+        },
+        "x_stage": {
+          "description": "X position of the input event in the stage frame — the analysis frame: origin at the center of the content area, x increasing rightward, in percent of content height. Both axes use the same unit, so the pair is isotropic and Euclidean quantities (distances, radii, saccade amplitudes) are valid. Identical units, origin, and axis direction as task configuration. Derivable from the viewport pair and the run's geometry, so it can be backfilled.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "X Stage"
+        },
+        "x_viewport": {
+          "description": "X position of the input event in the viewport frame: device pixels from the left edge of the window's drawable area — the measured frame, what the input API reported. Axis directions follow the run's `screen_origin`/`y_sign` declaration in the `StudyflowLog` table (top-left origin with y increasing downward by default); under fullscreen the viewport equals the screen.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "X Viewport"
+        },
+        "y_screen": {
+          "description": "Y position of the input event on the physical display the window occupied, in device pixels from the display's top edge. Derived, not measured: equals `y_viewport` plus the window's y origin, using the window placement in force at the time; under fullscreen it equals `y_viewport`. When the window spans two displays, values are expressed against the declared display and are not clamped. Omitted, never approximated, where the platform cannot supply window placement (e.g., a browser tab).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Y Screen"
+        },
+        "y_stage": {
+          "description": "Y position of the input event in the stage frame — the analysis frame: origin at the center of the content area, y increasing upward (the vision-science convention: upper-visual-field positions are positive), in percent of content height. Both axes use the same unit, so the pair is isotropic and Euclidean quantities are valid. Identical units, origin, and axis direction as task configuration. Derivable from the viewport pair and the run's geometry, so it can be backfilled.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Y Stage"
+        },
+        "y_viewport": {
+          "description": "Y position of the input event in the viewport frame: device pixels from the top edge of the window's drawable area — the measured frame, what the input API reported. Axis directions follow the run's `screen_origin`/`y_sign` declaration in the `StudyflowLog` table (top-left origin with y increasing downward by default); under fullscreen the viewport equals the screen.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Y Viewport"
+        }
+      },
+      "required": [
+        "run_id",
+        "input_id",
+        "response_id",
+        "onset"
+      ],
+      "title": "Input",
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
+    },
+    "InputActionTypeEnum": {
+      "description": "Actions an agent can perform to give a response. The list is not exhaustive.",
+      "title": "InputActionTypeEnum",
+      "type": "string"
+    },
+    "InputInterfaceTypeEnum": {
+      "description": "Interfaces agents use to input actions. The list is not exhaustive.",
+      "title": "InputInterfaceTypeEnum",
+      "type": "string"
+    },
+    "JobRepeatEnum": {
+      "description": "Whether the trial's job is new, repeated, or switched-to, relative to the agent's history in this instrument.",
+      "enum": [
+        "new",
+        "repeat",
+        "switch"
+      ],
+      "title": "JobRepeatEnum",
+      "type": "string"
+    },
+    "MeasurementLevelEnum": {
+      "description": "Level of measurement of a value, which has implications for how the data should be processed during analysis.",
+      "enum": [
+        "nominal",
+        "ordinal",
+        "interval",
+        "ratio"
+      ],
+      "title": "MeasurementLevelEnum",
+      "type": "string"
+    },
+    "MultitaskTypeEnum": {
+      "description": "The type of multitasking a trial requires. The field is left blank for plain single-tasking.",
+      "title": "MultitaskTypeEnum",
+      "type": "string"
+    },
+    "Option": {
+      "additionalProperties": false,
+      "description": "Describes each option that an agent could choose from in a trial.",
+      "properties": {
+        "animation": {
+          "description": "Describes the animation used to display a specific option in a human-readable format. For example, \"fadeIn 3s ease-in-out\" indicates a 3-second fade-in animation.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Animation"
+        },
+        "description": {
+          "description": "A human readable, compact description of the main aspects of the option. The description for a given option depends on the task but follows a specific template for a given task. Because of this, it looks like the option description could be parsed---however, this is not the intention; structured, parsed data will be available in other fields; description is for human readability and facilitates the understanding of the data.",
+          "type": "string",
+          "title": "Description"
+        },
+        "duration": {
+          "description": "How long the option was displayed or active in seconds, starting from the `onset`, in seconds.",
+          "type": "number",
+          "title": "Duration"
+        },
+        "index_in_source": {
+          "description": "When an option is picked from a particular set (e.g., `digits1to9`), this index refers to the index within that set: the option's `index` in the listing of the set, `instruments/<instrument_id>/options/<source>.csv` (see \"Source tables\" in the trial schema's README). Empty for an option generated on the trial.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Index In Source"
+        },
+        "index_in_trial": {
+          "description": "Indexing each of the options within the set of options that were available to agents on a given trial.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Index In Trial"
+        },
+        "object_id": {
+          "description": "An option is defined by a set of features. This variable is used to identify each time the same features were used. For example, if the same white digit \"3\" is used as an option in the Digit Span task, all those instances would have the same `object_id` although they would have different `id`s (as they appeared at different times).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Object Id"
+        },
+        "onset": {
+          "description": "Duration between the start of the trial and the moment the option was displayed or activated, in seconds.",
+          "type": "number",
+          "title": "Onset"
+        },
+        "option_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "description": "Primary key of the `Option` table. References to this identifier in other tables are thus named `option_id`. In the `Response` table, `option_id` is not this key: it names the options offered.",
+          "title": "Option Id"
+        },
+        "panel_id": {
+          "description": "Identifier of the pane this option was displayed over.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Panel Id"
+        },
+        "response_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Refers to the `response_id` in the `Response` table and indicates for which response this option was shown.",
+          "title": "Response Id"
+        },
+        "run_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "description": "Identifies the run (one specific execution of an activity by one agent, distinguishing restarts) this option belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with `option_id` it forms this table's dataset-wide key.",
+          "title": "Run Id"
+        },
+        "source": {
+          "description": "Refers to the specific generator or set from which the option originates (e.g., \"digit1to9\"). Options sharing the same source have the same data structure, and their features are in the source table `options/<source>.csv` (see \"Source tables\" in the trial schema's README).",
+          "type": "string",
+          "title": "Source"
+        },
+        "source_type": {
+          "$ref": "#/$defs/SourceTypeEnum",
+          "description": "An option is typically created using a particular procedure/algorithm or is sampled from a particular set. This variable indicates which of these two applies for the current option.",
+          "title": "Source Type"
+        },
+        "subtrial_index": {
+          "description": "When the option was offered at a specific stage of a staged trial, the 1-based `subtrial_index` of that stage (see the `Subtrial` table). Empty for a trial with a single stage.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Subtrial Index"
+        },
+        "task_index": {
+          "description": "When `multitask_type` is not empty, the individual task of the trial in which this option was shown. It is 0 when the option was shown on a row of the `Response` table in which the agent reads messages; see `task_index` in the `Response` table. With `trial_index`, it says which of the run's `trial_index` counters the row belongs to.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Task Index"
+        },
+        "trial_index": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "description": "Refers to the `trial_index` in the `Response` table and indicates in which trial this option was shown.",
+          "title": "Trial Index"
+        },
+        "value": {
+          "description": "A numeric value associated with a particular response option; typically indicating the \"worth\" of a response (e.g., `value=1` for the correct response).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Value"
+        },
+        "x_screen": {
+          "description": "X position of the option on the physical display the window occupied, in device pixels (the display's native raster, not OS-scaled logical pixels) from the display's left edge. Derived, not measured: equals `x_viewport` plus the window's x origin, using the window placement in force at the time; under fullscreen it equals `x_viewport`. When the window spans two displays, values are expressed against the declared display and are not clamped. Omitted, never approximated, where the platform cannot supply window placement (e.g., a browser tab).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "X Screen"
+        },
+        "x_stage": {
+          "description": "X position of the option in the stage frame — the analysis frame: origin at the center of the content area, x increasing rightward, in percent of content height. Both axes use the same unit, so the pair is isotropic and Euclidean quantities (distances, radii, saccade amplitudes) are valid. Identical units, origin, and axis direction as task configuration. Derivable from the viewport pair and the run's geometry, so it can be backfilled.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "X Stage"
+        },
+        "x_viewport": {
+          "description": "X position of the option in the viewport frame: device pixels from the left edge of the window's drawable area — the measured frame, where the option was presented. Axis directions follow the run's `screen_origin`/`y_sign` declaration in the `StudyflowLog` table (top-left origin with y increasing downward by default); under fullscreen the viewport equals the screen.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "X Viewport"
+        },
+        "y_screen": {
+          "description": "Y position of the option on the physical display the window occupied, in device pixels from the display's top edge. Derived, not measured: equals `y_viewport` plus the window's y origin, using the window placement in force at the time; under fullscreen it equals `y_viewport`. When the window spans two displays, values are expressed against the declared display and are not clamped. Omitted, never approximated, where the platform cannot supply window placement (e.g., a browser tab).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Y Screen"
+        },
+        "y_stage": {
+          "description": "Y position of the option in the stage frame — the analysis frame: origin at the center of the content area, y increasing upward (the vision-science convention: upper-visual-field positions are positive), in percent of content height. Both axes use the same unit, so the pair is isotropic and Euclidean quantities are valid. Identical units, origin, and axis direction as task configuration. Derivable from the viewport pair and the run's geometry, so it can be backfilled.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Y Stage"
+        },
+        "y_viewport": {
+          "description": "Y position of the option in the viewport frame: device pixels from the top edge of the window's drawable area — the measured frame, where the option was presented. Axis directions follow the run's `screen_origin`/`y_sign` declaration in the `StudyflowLog` table (top-left origin with y increasing downward by default); under fullscreen the viewport equals the screen.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Y Viewport"
+        }
+      },
+      "required": [
+        "run_id",
+        "option_id",
+        "trial_index",
+        "onset",
+        "duration",
+        "description",
+        "source"
+      ],
+      "title": "Option",
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
+    },
+    "OptionComponent": {
+      "additionalProperties": false,
+      "description": "Options can comprise multiple components. This table describes each component of an option.",
+      "properties": {
+        "color_hex": {
+          "description": "The hexadecimal RGB color code of the component (e.g., #FF0000 for red) with optional alpha channel for transparency.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Color Hex"
+        },
+        "color_name": {
+          "description": "The human-readable name of the component color, e.g., `red`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Color Name"
+        },
+        "description": {
+          "description": "A human readable, compact description of the component.",
+          "type": "string",
+          "title": "Description"
+        },
+        "index": {
+          "description": "A 1-based index differentiating each part and indicating the stacking order of them. An option component with a higher `index` is displayed on top of those with lower values, similar to CSS z-index property.",
+          "type": "integer",
+          "title": "Index"
+        },
+        "option_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "description": "A reference to the key `option_id` in the `Option` table.",
+          "title": "Option Id"
+        },
+        "orientation": {
+          "$ref": "#/$defs/OrientationEnum",
+          "description": "Indicates the symbol orientation.",
+          "title": "Orientation"
+        },
+        "outcome_numeric": {
+          "description": "The amount that one possible outcome of the option would give, as stated to the agent (e.g., 4 points). Each possible outcome of an option is one row: \"80% chance of 4 points, otherwise 0\" is two rows, and \"3 points for sure\" is one row with `outcome_probability` = 1.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Outcome Numeric"
+        },
+        "outcome_probability": {
+          "description": "The chance of the outcome in `outcome_numeric`, as stated to the agent, from 0 to 1. Empty when the chance is not stated (e.g., an ambiguous gamble).",
+          "maximum": 1,
+          "minimum": 0,
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Outcome Probability"
+        },
+        "panel_id": {
+          "description": "Identifier of the panel this option is displayed over.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Panel Id"
+        },
+        "run_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "description": "Identifies the run (one specific execution of an activity by one agent, distinguishing restarts) this option component belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with (`option_id`, `index`) it forms this table's dataset-wide key.",
+          "title": "Run Id"
+        },
+        "symbol_count": {
+          "description": "The number of symbols represented in this component.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Symbol Count"
+        },
+        "symbol_layout": {
+          "$ref": "#/$defs/SymbolLayoutEnum",
+          "description": "How the symbols are laid out.",
+          "title": "Symbol Layout"
+        },
+        "symbol_name": {
+          "description": "The name of the displayed symbol.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Symbol Name"
+        },
+        "x_screen": {
+          "description": "X position of the option component on the physical display the window occupied, in device pixels (the display's native raster, not OS-scaled logical pixels) from the display's left edge. Derived, not measured: equals `x_viewport` plus the window's x origin, using the window placement in force at the time; under fullscreen it equals `x_viewport`. When the window spans two displays, values are expressed against the declared display and are not clamped. Omitted, never approximated, where the platform cannot supply window placement (e.g., a browser tab).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "X Screen"
+        },
+        "x_stage": {
+          "description": "X position of the option component in the stage frame — the analysis frame: origin at the center of the content area, x increasing rightward, in percent of content height. Both axes use the same unit, so the pair is isotropic and Euclidean quantities (distances, radii, saccade amplitudes) are valid. Identical units, origin, and axis direction as task configuration. Derivable from the viewport pair and the run's geometry, so it can be backfilled.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "X Stage"
+        },
+        "x_viewport": {
+          "description": "X position of the option component in the viewport frame: device pixels from the left edge of the window's drawable area — the measured frame, where the component was presented. Axis directions follow the run's `screen_origin`/`y_sign` declaration in the `StudyflowLog` table (top-left origin with y increasing downward by default); under fullscreen the viewport equals the screen.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "X Viewport"
+        },
+        "y_screen": {
+          "description": "Y position of the option component on the physical display the window occupied, in device pixels from the display's top edge. Derived, not measured: equals `y_viewport` plus the window's y origin, using the window placement in force at the time; under fullscreen it equals `y_viewport`. When the window spans two displays, values are expressed against the declared display and are not clamped. Omitted, never approximated, where the platform cannot supply window placement (e.g., a browser tab).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Y Screen"
+        },
+        "y_stage": {
+          "description": "Y position of the option component in the stage frame — the analysis frame: origin at the center of the content area, y increasing upward (the vision-science convention: upper-visual-field positions are positive), in percent of content height. Both axes use the same unit, so the pair is isotropic and Euclidean quantities are valid. Identical units, origin, and axis direction as task configuration. Derivable from the viewport pair and the run's geometry, so it can be backfilled.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Y Stage"
+        },
+        "y_viewport": {
+          "description": "Y position of the option component in the viewport frame: device pixels from the top edge of the window's drawable area — the measured frame, where the component was presented. Axis directions follow the run's `screen_origin`/`y_sign` declaration in the `StudyflowLog` table (top-left origin with y increasing downward by default); under fullscreen the viewport equals the screen.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Y Viewport"
+        }
+      },
+      "required": [
+        "run_id",
+        "index",
+        "option_id",
+        "description"
+      ],
+      "title": "OptionComponent",
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
+    },
+    "OrientationEnum": {
+      "description": "Predefined symbol orientations. If none applies, the field is left empty or carries a custom, clearly documented label.",
+      "title": "OrientationEnum",
+      "type": "string"
+    },
+    "Response": {
+      "additionalProperties": false,
+      "description": "Main table where each row describes a response in a trial.",
+      "properties": {
+        "accuracy": {
+          "description": "A task-dependent accuracy measure ranging from 0 to 1 (inclusive).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Accuracy"
+        },
+        "activity_index": {
+          "description": "The 1-based order of this activity within the session. When agents complete multiple activities in a session (e.g., a cognitive test followed by a questionnaire), the first activity of the session has `activity_index` = 1 and the second has `activity_index` = 2, even if the second activity is an exact repetition of the first one.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Activity Index"
+        },
+        "adaptive_method_config": {
+          "description": "More detailed configuration for the adaptive method, including initial values, step sizes, and termination criteria.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Adaptive Method Config"
+        },
+        "adaptive_method_name": {
+          "description": "Specifies the adaptive procedure used to modify instrument parameters in response to agent performance (e.g., `staircase`).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Adaptive Method Name"
+        },
+        "adaptive_parameter_name": {
+          "description": "Specific instrument parameter that is dynamically modified based on the agent's performance.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Adaptive Parameter Name"
+        },
+        "adaptive_parameter_value": {
+          "description": "The specific value of the instrument parameter that was used for this trial. This value is updated as the adaptive algorithm adjusts the parameter based on the agent's responses.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Adaptive Parameter Value"
+        },
+        "adaptive_parameter_value_next": {
+          "description": "The next value of the adaptive parameter that will be used in the subsequent trial, as determined by the adaptive algorithm.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Adaptive Parameter Value Next"
+        },
+        "additional_measures": {
+          "$ref": "#/$defs/AdditionalMeasureEnum",
+          "description": "Indicates whether additional measures have been recorded during this trial and, if so, what kind of measures they are.",
+          "title": "Additional Measures"
+        },
+        "agent_id": {
+          "description": "A unique identifier assigned to the agent (typically person) generating the responses. This ID tracks their participation and responses throughout the study. Resolves in the `Agent` table of the `agents` family, shipped as `agents.csv` at the dataset root.",
+          "type": "string",
+          "title": "Agent Id"
+        },
+        "attempt": {
+          "description": "The 1-based ordinal of this run within the session: the first run of the activity has `attempt` = 1, a restart after an interruption has `attempt` = 2, and so on. This is what distinguishes several runs of the same activity that now live in one file together.",
+          "type": "integer",
+          "title": "Attempt"
+        },
+        "block_index": {
+          "description": "Refers to the order in which this block started within the run. Every block that starts in the run is counted from 1, of any `block_type`, in the order the blocks start (i.e., the first block that starts has `block_index=1`, the second has `block_index=2`). A replayed block is a new block: it takes the next number and keeps its `block_name`.",
+          "type": "integer",
+          "title": "Block Index"
+        },
+        "block_name": {
+          "description": "The name of a particular block of an instrument. If the same block is completed twice in a row, they would have different `block_index` values (1 and 2, respectively) but they would have the same `block_name` (e.g., “NB_block1”). The block is described under its name in the `blocks` of the instrument's file, `instruments/<instrument_id>.yaml`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Block Name"
+        },
+        "block_type": {
+          "$ref": "#/$defs/BlockTypeEnum",
+          "description": "Specifies the experimental role of the block (e.g., tutorial, practice, test, instruction).",
+          "title": "Block Type"
+        },
+        "correct": {
+          "description": "Indicates whether the response matches an expected response (i.e., correct = TRUE) or not (i.e., correct = FALSE).",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "title": "Correct"
+        },
+        "current_state_index": {
+          "description": "The state of the task in which the trial starts, as a number the dataset gives each state the agent can observe. The dataset numbers the states of the task from 1 and lists them in its codebook; one number is one state throughout the dataset. Empty for a task whose states cannot be listed.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Current State Index"
+        },
+        "decided_by": {
+          "description": "Who chose this response's action: `self` (the row's own agent—the default), `task` (an instructed/forced trial: the task dictated the action), or the `agent_id` of another agent whose earlier or concurrent choice this row replays/observes (`other_agent` when that agent's identity is unknown). When another agent answers the trial in this agent's place (e.g., a language model), the row stays this agent's and `decided_by` holds the `agent_id` of the agent that answered.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Decided By"
+        },
+        "evaluation_label": {
+          "$ref": "#/$defs/EvaluationLabelEnum",
+          "description": "There are several labels that can be assigned to a given response to specify what that response means in terms of evaluation within a task. The most general terms are \"correct” and \"error\" (which are already given by the correct variable). There are however more specific sets of terms that may apply in different contexts. For example, in a signal detection task, it is common to use labels from the signal detection theory framework (i.e., “hit”, “miss”, “false alarm”, “correct rejection”). In other contexts, researchers might use terms like “omission” or “commission” errors or even things like “perseveration” error (e.g., in the Wisconsin Card Sorting Test). Note that these terms are not always well defined or exclusive. For example, a “hit” is also a “correct” response and a “false alarm” may be synonymous to “commission error”. Whenever possible use the more specific terms (i.e., always use “hit” rather than “correct” when applicable).",
+          "title": "Evaluation Label"
+        },
+        "executed_by": {
+          "description": "Who physically performed the action: `self` (the row's own agent pressed/clicked—the default), `task` (the task executed it while the agent observed), or the `agent_id` of another agent who executed it on the deciding agent's behalf (`other_agent` when unknown). When another agent answers the trial in this agent's place, `executed_by` holds that agent's `agent_id`, as `decided_by` does.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Executed By"
+        },
+        "expected_response_description": {
+          "description": "A description of the expected response using the same convention as response_description or, when a trial has several correct responses, a description of each of them, separated by `;` in a CSV file.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "title": "Expected Response Description"
+        },
+        "expected_response_option_index": {
+          "description": "The index of the option the agent is expected to choose from the set of options or, when a trial has several correct responses, the index of each of them, separated by `;` in a CSV file.",
+          "items": {
+            "type": "integer"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "title": "Expected Response Option Index"
+        },
+        "feedback_description": {
+          "description": "Lists the different kinds of feedback that were shown on a given trial. When multiple types of feedback were used, feedback will list them using `;` as a separator. If a given type of feedback was shown multiple times during a trial, that feedback type is listed only once (i.e., feedback_description does *not* represent the sequence of feedbacks).",
+          "items": {
+            "$ref": "#/$defs/FeedbackTypeEnum"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "title": "Feedback Description"
+        },
+        "feedback_presented_description": {
+          "description": "The answer the feedback presented as the correct one, as text, when that answer is not an option (e.g., a category name).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Feedback Presented Description"
+        },
+        "feedback_presented_option_index": {
+          "description": "The option the feedback presented as the correct one, on the same scale as `response_option_index` and `expected_response_option_index`. `0` means the feedback said no response should have been made. Empty means the feedback presented no option.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Feedback Presented Option Index"
+        },
+        "group_name": {
+          "description": "Agents may be assigned to different groups. Typically, different groups will have different experiences within a study.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Group Name"
+        },
+        "input_action_type": {
+          "$ref": "#/$defs/InputActionTypeEnum",
+          "description": "Refers to the type of action the agent performs to give a response.",
+          "title": "Input Action Type"
+        },
+        "input_count": {
+          "description": "The number of inputs (i.e., actions) the user made during the trial.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Input Count"
+        },
+        "input_interface_type": {
+          "$ref": "#/$defs/InputInterfaceTypeEnum",
+          "description": "Refers to the type of interface agents used to input actions.",
+          "title": "Input Interface Type"
+        },
+        "instrument_id": {
+          "description": "The configured instrument the agent did (e.g., `XCIT_MOT_02`), described by the instrument's file, `instruments/<instrument_id>.yaml`.",
+          "type": "string",
+          "title": "Instrument Id"
+        },
+        "instrument_repetition": {
+          "description": "The number of times this particular instrument has already been completed **by this agent** anywhere earlier in this study. It counts one agent's own history across sessions — never how many times the instrument was completed across participants. This variable has a value 0 the first time an instrument is used.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Instrument Repetition"
+        },
+        "job_description": {
+          "description": "The more specific description of a job, which gives more information about what the participant sees and has to do. Whereas the `job_type` typically uses only verbs and adjectives, the `job_description` also contains nouns (e.g., “recall-digits-forward”, “recall-letters-backward”).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Job Description"
+        },
+        "job_repeat": {
+          "$ref": "#/$defs/JobRepeatEnum",
+          "description": "Whether this trial's job has not been seen before in this instrument.",
+          "title": "Job Repeat"
+        },
+        "job_type": {
+          "description": "The general type of operation the agent needs to perform. The job typically is expressed as a verb (e.g., \"recall\", \"sort\") and can be the same for different instruments (e.g., Digit Span test and Spatial Span test both have a job of type \"recall-forward\").",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Job Type"
+        },
+        "language": {
+          "description": "The language the row's stimuli were presented in, as a BCP 47 language tag, of which the two-letter code is the common case (e.g., `en`, `pt-BR`, `fr-x-informal`): the tag its stimuli that have a language have in common, or the requested tag (the language the run was started in, or the language that a part of the run, such as a question of a questionnaire, names for itself) when they differ only by variant. A stimulus with no language (e.g., a dot) is left out. A row whose stimuli are in different languages by design, or none of whose stimuli has a language, has the language the run was started in.",
+          "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Language"
+        },
+        "measurement_type": {
+          "$ref": "#/$defs/MeasurementLevelEnum",
+          "description": "Describes the type of measurement implied by `Option`, which in turn has implications on how that data should be processed during analysis.",
+          "title": "Measurement Type"
+        },
+        "multitask_type": {
+          "$ref": "#/$defs/MultitaskTypeEnum",
+          "description": "Agents may be required to perform multiple tasks at the same time. This variable indicates the type of multitasking required.",
+          "title": "Multitask Type"
+        },
+        "next_state_index": {
+          "description": "The state of the task the trial's last response leads to, numbered as in `current_state_index`. Empty when that response leads to no further state.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Next State Index"
+        },
+        "option_count": {
+          "description": "The number of options the participant can choose from on a given trial.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Option Count"
+        },
+        "option_data_type": {
+          "$ref": "#/$defs/MeasurementLevelEnum",
+          "description": "Describes the type of data this option entails.",
+          "title": "Option Data Type"
+        },
+        "option_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Names the options (set or generator) offered on a given trial: the same value whenever the same options are offered again (e.g., `agreement_5`).",
+          "title": "Option Id"
+        },
+        "option_source": {
+          "description": "Refers to the specific generator or set that determined the options on a given trial. Options that stem from the same source have the same data scheme, and their features are in the source table `options/<option_source>.csv`, one row per distinct option of the run (see \"Source tables\" in the trial schema's README).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Option Source"
+        },
+        "option_source_type": {
+          "$ref": "#/$defs/SourceTypeEnum",
+          "description": "A set of options is typically created using a particular procedure/algorithm (“generator”) or is sampled from a particular set (“set”). This variable indicates which of these two applies for the current options.",
+          "title": "Option Source Type"
+        },
+        "outcome_description": {
+          "description": "Describes the observable consequences of the agent's response (e.g., \"the opened box is empty\"). A consequence the agent could not observe is not recorded here; the value counted, shown or not, goes in `score`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Outcome Description"
+        },
+        "outcome_numeric": {
+          "description": "A numeric value describing the observable consequences of the agent's response (e.g., +3 points). A consequence the agent could not observe is not recorded here; the value counted, shown or not, goes in `score`.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Outcome Numeric"
+        },
+        "response_count": {
+          "description": "Each trial contains by definition only one response. However, when response_structure is other than unitary, a response comprises multiple pieces of information (e.g., “3-5-7” could be one response in the digit span task and this response contains three components, namely “3”, “5” and “7”). response_count refers to the number of components that make up a response (not the number of responses within a trial).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Response Count"
+        },
+        "response_datetime": {
+          "description": "The datetime corresponding to the completion of the response.",
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Response Datetime"
+        },
+        "response_description": {
+          "description": "A description of participant’s response; typically the description of the option that was chosen.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Response Description"
+        },
+        "response_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "description": "A unique identifier of the row, assigned when the row begins, so that the rows of a run are numbered in the order in which the rows begin: a trial that begins before a panel opens has the smaller `response_id`, even if its response comes after the panel closes. This ID is unique within one run; the dataset-wide key is the pair (`run_id`, `response_id`).",
+          "title": "Response Id"
+        },
+        "response_index": {
+          "description": "The 1-based ordinal position of this response within the agent's participation in the study. response_index is nested within agents — not within any lower-level construct (session, activity, block, or trial) — so the counter starts at the agent's first response and increments to their last without ever resetting. Its maximum value for a given agent equals the number of responses recorded from that agent in the study.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Response Index"
+        },
+        "response_initiation_time": {
+          "description": "In some cases (e.g., a reaching movement) it might be useful to encode when a response was initiated.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Response Initiation Time"
+        },
+        "response_numeric": {
+          "description": "A numeric value associated with a particular response; this could be a numeric value entered directly by the agent or the numeric meaning of a selected option (for example, the choice of option \"Never\" may be associated with the numeric value of 0). Note that this variable describes the agent's response; it does not describe the value (e.g., correctness or goodness) that is associated with that response.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Response Numeric"
+        },
+        "response_option_index": {
+          "description": "The index of the option the participant chose, starting from 1.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Response Option Index"
+        },
+        "response_skipped": {
+          "description": "In some cases (e.g., in some questionnaires), agents have the option to skip a question.",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "title": "Response Skipped"
+        },
+        "response_structure": {
+          "$ref": "#/$defs/ResponseStructureEnum",
+          "description": "The structure of the response required by the agent.",
+          "title": "Response Structure"
+        },
+        "response_time": {
+          "description": "The duration, in seconds, between the earliest possible time a response could have been completed and the moment that response was actually completed (not when it was initiated).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Response Time"
+        },
+        "response_type": {
+          "$ref": "#/$defs/ResponseTypeEnum",
+          "description": "The form of the response act — what kind of answer is collected: `choice`, `rating`, `ranking` (selected from what is presented) or `production`, `motor` (generated by the agent). Declared per response even where derivable from other fields, because the derivations then serve as validation checks rather than the source of truth.",
+          "title": "Response Type"
+        },
+        "response_validation_time": {
+          "description": "In some cases, agents may need to press an extra key to validate previous responses. When relevant, this variable may encode this duration.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Response Validation Time"
+        },
+        "response_window_duration": {
+          "description": "The time the agent had to complete the response on this trial, in seconds, counted from the moment `response_time` counts from. Empty when the trial had no limit.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Response Window Duration"
+        },
+        "run_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "description": "Identifies the run (one specific execution of an activity by one agent, distinguishing restarts) this response belongs to. Unique dataset-wide, so rows from different agents, sessions, or attempts stay distinguishable when files are concatenated. Resolves in the `StudyflowLog` table, and equals the event layer's `bdm:run_id` for the same run.",
+          "title": "Run Id"
+        },
+        "score": {
+          "description": "A numeric value associated with a particular response in a given context. This variable may be used to compute a performance metric or a questionnaire level index (e.g., a well-being score).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Score"
+        },
+        "session_index": {
+          "description": "When there are multiple sessions, this variable indicates the order of each session (i.e., the first session completed by the agent has `session_index` = 1, the second session has `session_index` = 2; even if the second session is an exact repetition of the first one).",
+          "type": "integer",
+          "title": "Session Index"
+        },
+        "session_uuid": {
+          "description": "A globally unique identifier (UUID) for the session, assigned once by whatever starts the session: the study runner when there is one, otherwise the recording program. Every program that records during the session writes it unchanged. Unlike `session_index` (a per-agent ordinal), `session_uuid` identifies the session across datasets and systems; it is the value event streams refer to when scoping events to a session.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Session Uuid"
+        },
+        "status": {
+          "$ref": "#/$defs/RunStatusEnum",
+          "description": "How far this response's run got — copied from the run's row in the `StudyflowLog` table so that trials from abandoned runs can be filtered without a join. The `StudyflowLog` table is authoritative; a disagreement between the two is a dataset error.",
+          "title": "Status"
+        },
+        "stimulus_count": {
+          "description": "The number of stimuli shown to the participant during the trial.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Stimulus Count"
+        },
+        "stimulus_description": {
+          "description": "A human readable, compact description of the main aspects of the stimulus. The description for a given stimulus depends on the task but follows a specific template for a given task. Because of this, it looks like the stimulus_description could be \"parsed\" and \"tidied\"---however, this is not the intention; parsed/tidied data will be available in other tables; description is for human readability and facilitates the understanding of the data.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Stimulus Description"
+        },
+        "stimulus_duration": {
+          "description": "Duration between the appearance and the disappearance of the trial's stimulus, in seconds. It starts at `stimulus_onset`. When the trial has several stimuli, it runs from the appearance of the first of them to the disappearance of the last.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Stimulus Duration"
+        },
+        "stimulus_id": {
+          "description": "The names of the stimuli presented during a trial, one entry for each stimulus, in the order shown; if those exact same stimuli are repeated in a different trial, that trial would have the same value for stimulus_id. stimulus_id may also be used to refer to a specific message or question in a questionnaire.",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ]
+          },
+          "type": "array",
+          "title": "Stimulus Id"
+        },
+        "stimulus_index": {
+          "description": "Indexes in chronological (or spatial) order the stimuli shown within an instrument (counting one stimulus per response). `stimulus_index` may for instance be used to refer to the nth question asked within a questionnaire.",
+          "items": {
+            "type": "integer"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "title": "Stimulus Index"
+        },
+        "stimulus_index_in_source": {
+          "description": "Index of the stimulus within the set named by stimulus_source: its `index` in the listing of the set, `instruments/<instrument_id>/stimuli/<stimulus_source>.csv` (see \"Source tables\" in the trial schema's README); empty for a stimulus generated on the trial. For example, if stimulus_source == \"digit1to9\", stimulus_index_in_source = 1 refers to \"1\" while for stimulus_source == \"LettersAtoD\", stimulus_index_in_source = 1 refers to \"A\".",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Stimulus Index In Source"
+        },
+        "stimulus_onset": {
+          "description": "Duration between the start of the trial and the appearance of the stimulus, in seconds. When the trial has several stimuli, it runs to the appearance of the first of them; each stimulus keeps its own `onset` and `duration` in the `Stimulus` table.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Stimulus Onset"
+        },
+        "stimulus_panel_count": {
+          "description": "The number of panels or screen areas stimuli may appear on during the trial. For example, in a task where stimuli to be compared are presented on the left and right side of the screen, stimulus_panel_count = 2.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Stimulus Panel Count"
+        },
+        "stimulus_position_index": {
+          "description": "Refers to discrete positions on the screen the stimulus may appear on. The set and ordering of possible positions depends on the test. Whenever possible, it follows a natural order (left to right, top to bottom), but in free-form layouts, indices are arbitrary.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Stimulus Position Index"
+        },
+        "stimulus_role": {
+          "description": "The roles the stimuli of the trial play within the trial.",
+          "items": {
+            "$ref": "#/$defs/StimulusRoleEnum"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "title": "Stimulus Role"
+        },
+        "stimulus_set_size": {
+          "description": "The number of different values each presented stimulus could have taken. This value gives an indication of the complexity of the stimulus space. When this number is large we set this variable to infinity, when for any reason it was not computed, it has a value of NA.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Stimulus Set Size"
+        },
+        "stimulus_source": {
+          "description": "Refers to the specific generator or set the stimulus belongs to (e.g., \"digit1to9\"). Stimuli that stem from the same source have the same data scheme, and their features are in the source table `stimuli/<stimulus_source>.csv`, one row per distinct stimulus of the run (see \"Source tables\" in the trial schema's README).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Stimulus Source"
+        },
+        "stimulus_source_type": {
+          "$ref": "#/$defs/SourceTypeEnum",
+          "description": "A stimulus is typically created using a particular procedure/algorithm (\"generator\") or is sampled from a particular set (\"set\"). This variable indicates which of these two applies for the current stimulus.",
+          "title": "Stimulus Source Type"
+        },
+        "stimulus_structure": {
+          "$ref": "#/$defs/StimulusStructureEnum",
+          "description": "The structure of the stimuli shown during the trial.",
+          "title": "Stimulus Structure"
+        },
+        "stimulus_structure_source": {
+          "description": "Refers to the specific generator used to produce the stimulus_structure (e.g., sequence of digits in a digit span test). When no generator was used, this variable has a value of none.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Stimulus Structure Source"
+        },
+        "stimulus_structure_source_type": {
+          "$ref": "#/$defs/StimulusStructureSourceEnum",
+          "description": "Indicates the type of method used to generate the `stimulus_structure` (relevant when a trial displays a set or sequence of stimuli).",
+          "title": "Stimulus Structure Source Type"
+        },
+        "stimulus_type": {
+          "$ref": "#/$defs/StimulusTypeEnum",
+          "description": "The kind of stimulus shown: a message, the game rules re-opened during a run, a hint, or a question.",
+          "title": "Stimulus Type"
+        },
+        "study_id": {
+          "description": "The identifier the study's design gives it: the `id` of the study in its studyflow file, written unchanged.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Study Id"
+        },
+        "study_name": {
+          "description": "The name of the study or experiment.",
+          "type": "string",
+          "title": "Study Name"
+        },
+        "subtrial_count": {
+          "description": "The number of subtrials (successive dependent stages, each with its own cycle of stimulus → options → response → outcome → feedback, of which a stage uses a part) that make up this trial; equals the largest `subtrial_index` among this trial's rows in the `Subtrial` table. Derived; 1 for simple single-stage trials.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Subtrial Count"
+        },
+        "task_index": {
+          "description": "When `multitask_type` is not empty, `task_index` refers to each of the individual tasks. For example, for auditory-visual dual N-back, `task_index=1` is the auditory task and `task_index=2` is the visual task. On a row in which the agent reads messages (an instruction screen, a re-opening of the game rules, a hint), `task_index` is 0: the row belongs to none of the tasks. Such rows have a `trial_index` counter of their own, from 1 in each run, and an empty `multitask_type`.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Task Index"
+        },
+        "timebin_index": {
+          "description": "Time bins are temporally distinct bins of time (no overlap and discrete). The binning of the time into successive time bins depends on the task; it is mostly used and necessary to group data in cases where two distinct trials occurred at the same time (e.g., dual N-back).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Timebin Index"
+        },
+        "timed_out": {
+          "description": "Some tasks require agents to give a response within a certain time limit. When agents fail to respond before that time runs out, timed_out is set to TRUE. It is TRUE exactly when no response was completed within `response_window_duration`.",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "title": "Timed Out"
+        },
+        "transformation_name": {
+          "description": "Refers to the specific events-to-trials function used to construct rows of this table from raw events. The transformation (or projection in DDD terminology) embodies the definition of a trial for a particular task. The transformer name refers to a code in the format of a function `f(trial_state, event) => trial_state`, where `event` is the event occurred during the performance of the task, and `trial_state` is the data stored for the trial. The final state of a trial is thus the result of applying a sequence of projections such that `trial = f(f(f(initial()), e), e), e)`.",
+          "type": "string",
+          "title": "Transformation Name"
+        },
+        "trial_index": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "description": "The 1-based number of the trial within its run, and within its task when several tasks are done at once (see `task_index`). The count runs through the whole run and does not start again with a new block. Rows in which the agent reads messages (`task_index` 0) are counted separately, from 1.",
+          "title": "Trial Index"
+        },
+        "trial_seed": {
+          "description": "Random seed used in the trial (if any).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Trial Seed"
+        },
+        "trial_start_datetime": {
+          "description": "The datetime at which the first event of the trial occurred.",
+          "format": "date-time",
+          "type": "string",
+          "title": "Trial Start Datetime"
+        }
+      },
+      "required": [
+        "run_id",
+        "response_id",
+        "study_name",
+        "agent_id",
+        "session_index",
+        "instrument_id",
+        "attempt",
+        "multitask_type",
+        "block_index",
+        "block_type",
+        "transformation_name",
+        "trial_index",
+        "trial_start_datetime",
+        "stimulus_id",
+        "stimulus_type"
+      ],
+      "title": "Response",
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
+    },
+    "ResponseStructureEnum": {
+      "description": "The structure of the response required from the agent.",
+      "enum": [
+        "unitary",
+        "set",
+        "sequence"
+      ],
+      "title": "ResponseStructureEnum",
+      "type": "string"
+    },
+    "ResponseTypeEnum": {
+      "description": "The *form* of the response act — how the answer is expressed and recorded (\"what kind of answer is collected?\"). Orthogonal to `job_type` (the cognitive operation asked of the agent) and to `response_structure` (unitary/set/sequence). Values group into two modes: *select* (the answer is chosen from presented options/scale/ordering) and *generate* (the agent produces the answer's content); the mode is derivable from the value and is not a separate column.",
+      "enum": [
+        "choice",
+        "rating",
+        "ranking",
+        "production",
+        "motor"
+      ],
+      "title": "ResponseTypeEnum",
+      "type": "string"
+    },
+    "RunSeedSourceEnum": {
+      "description": "Who chose the value of a run's seed.",
+      "enum": [
+        "study",
+        "instrument",
+        "random"
+      ],
+      "title": "RunSeedSourceEnum",
+      "type": "string"
+    },
+    "RunStatusEnum": {
+      "description": "How far a run got. Derived from the lifecycle events (`bdm:started`, `bdm:completed`, `bdm:abandoned`) where an event stream exists, and authored directly otherwise. In a published dataset every run has reached a terminal state; `initialized`/`in_progress` describe runs recorded while still in flight.",
+      "enum": [
+        "initialized",
+        "in_progress",
+        "completed",
+        "abandoned"
+      ],
+      "title": "RunStatusEnum",
+      "type": "string"
+    },
+    "Score": {
+      "additionalProperties": false,
+      "description": "Scores summarizing a whole run — a questionnaire subscale total, a span threshold, a d-prime, a staircase estimate. Long format: one row per score, so a single scoring method that produces several scores writes several rows. These are *derived* values, computed from the trial tables (or, for fitted estimates, by the instrument itself); they are not raw measurements.",
+      "properties": {
+        "agent_id": {
+          "description": "The agent whose run this score summarizes. Carried directly so the file can be read without resolving `run_id`.",
+          "type": "string",
+          "title": "Agent Id"
+        },
+        "classification": {
+          "description": "The band this score falls into when compared against a stated reference (e.g. `below_average`, `clinical`, `underweight`). Distinct from the score itself: the value is what was measured, the classification is where it falls.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Classification"
+        },
+        "classification_reference": {
+          "description": "The norms, cutoffs, or published criteria the `classification` came from (e.g. `Carver & White (1994)`). Required in practice whenever `classification` is set: without it the band cannot be reproduced or compared across datasets.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Classification Reference"
+        },
+        "instrument_id": {
+          "description": "The configured instrument the agent did, which was scored. It is described by the instrument's file, `instruments/<instrument_id>.yaml`.",
+          "type": "string",
+          "title": "Instrument Id"
+        },
+        "method": {
+          "description": "How the score was produced: a summary operation (`sum`, `mean`, `proportion_correct`), a derived measure (`d_prime`), or a named estimator (`staircase_threshold`). Without it a number is uninterpretable — a raw total and a fitted estimate look identical.",
+          "type": "string",
+          "title": "Method"
+        },
+        "method_version": {
+          "description": "Version or parameterization of the scoring method, where the recipe can vary (e.g. `1up-2down` for a staircase, or a version tag for a revised scoring key).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Method Version"
+        },
+        "run_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "description": "Identifies the run this score summarizes. Unique dataset-wide, so rows stay distinguishable when files are concatenated.",
+          "title": "Run Id"
+        },
+        "score_description": {
+          "description": "The score, when it is textual or categorical (e.g. a screening outcome of `positive`), or a human-readable rendering of a numeric score.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Score Description"
+        },
+        "score_dimensions": {
+          "description": "Names of the score's coordinate axes, in order — e.g. `block` for a per-block score. Empty for a single score over the whole run.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "title": "Score Dimensions"
+        },
+        "score_index": {
+          "description": "This row's coordinates, in the same order as `score_dimensions` — e.g. `2` for the second block. Lets a score be reported per block or per condition without mangling the name (`accuracy_block2`).",
+          "items": {
+            "type": "integer"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "title": "Score Index"
+        },
+        "score_name": {
+          "description": "Which score this row holds (e.g. `bis`, `bas_drive`, `span`, `accuracy`). One scoring method may emit several named scores; each gets its own row.",
+          "type": "string",
+          "title": "Score Name"
+        },
+        "score_numeric": {
+          "description": "The score, when it is numeric.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Score Numeric"
+        },
+        "session_index": {
+          "description": "The 1-based session, within the agent, that this run belongs to.",
+          "type": "integer",
+          "title": "Session Index"
+        },
+        "unit": {
+          "description": "Unit of the numeric score where one applies (e.g. `items`, `ms`, `proportion`). Omit for unitless scores.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Unit"
+        }
+      },
+      "required": [
+        "run_id",
+        "agent_id",
+        "session_index",
+        "instrument_id",
+        "score_name",
+        "method"
+      ],
+      "title": "Score",
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
+    },
+    "ScreenDistanceMethodEnum": {
+      "description": "How a viewing-distance value was obtained. The list is not exhaustive.",
+      "title": "ScreenDistanceMethodEnum",
+      "type": "string"
+    },
+    "ScreenOriginKeywordEnum": {
+      "description": "Keywords describing the origin of a recorded pixel frame (used pairwise in `screen_origin`).",
+      "enum": [
+        "top",
+        "bottom",
+        "left",
+        "right",
+        "center"
+      ],
+      "title": "ScreenOriginKeywordEnum",
+      "type": "string"
+    },
+    "SourceTypeEnum": {
+      "description": "How a stimulus or option was produced: sampled from a fixed set, or created by a procedure.",
+      "enum": [
+        "set",
+        "generator"
+      ],
+      "title": "SourceTypeEnum",
+      "type": "string"
+    },
+    "Stimulus": {
+      "additionalProperties": false,
+      "description": "Describes each of the stimuli that were shown during a trial.",
+      "properties": {
+        "animation": {
+          "description": "Describes the animation used to display a specific stimulus in a human-readable format. For example, \"fadeIn 3s\" indicates a 3-second fade-in animation.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Animation"
+        },
+        "description": {
+          "description": "A human readable, compact description of the main aspects of the stimulus. The description for a given stimulus depends on the task but follows a specific template for a given task. Because of this, it looks like the `description` could be parsed and converted into a more structured format---however, this is not the intention; structured data will be available in other tables; here, description is for human readability and facilitates the understanding of the data.",
+          "type": "string",
+          "title": "Description"
+        },
+        "duration": {
+          "description": "Describes for how long this stimulus was displayed after its onset, in seconds.",
+          "type": "number",
+          "title": "Duration"
+        },
+        "index_in_source": {
+          "description": "When a stimulus is picked from a particular set (e.g., \"digits1to9\"), this index refers to the index within that set: the stimulus's `index` in the listing of the set, `instruments/<instrument_id>/stimuli/<source>.csv` (see \"Source tables\" in the trial schema's README). Empty for a stimulus generated on the trial.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Index In Source"
+        },
+        "index_in_trial": {
+          "description": "Refers to individual stimuli within the sequence or set of stimuli shown during a trial. Stimuli that appear at the same moment share a value, and a stimulus that appears later takes the next one.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Index In Trial"
+        },
+        "language": {
+          "description": "The language the stimulus was presented in, as a BCP 47 language tag, in the form of `language` in the `Response` table. Empty when the stimulus has no language (e.g., a dot, a tone).",
+          "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Language"
+        },
+        "object_id": {
+          "description": "A stimulus is defined by a set of features. This variable is used to identify each time the same stimulus features were used. It is the name of the stimulus that the trial's `Response` row carries in `stimulus_id`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Object Id"
+        },
+        "object_version": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The version of the stimulus that was shown, beside `object_id`, which names it. For a text shown in a given language, it is the version of the text in that language. Empty when the program's stimuli have no versions.",
+          "title": "Object Version"
+        },
+        "onset": {
+          "description": "Duration between the start of the trial and the appearance of the stimulus, in seconds.",
+          "type": "number",
+          "title": "Onset"
+        },
+        "panel_id": {
+          "description": "Identifier of the panel this stimulus is displayed over.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Panel Id"
+        },
+        "presentation_id": {
+          "description": "In a multitasking setting, a particular instance of a stimulus (e.g., the current letter \"A\") may be used by multiple tasks at the same time (e.g, in the dual N-back task). Because these are different trials, they will have different `trial_index` values and hence will have different rows in the `Stimulus` table. We use `presentation_id` to indicate that a given stimulus is in fact the same instance across those trials.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Presentation Id"
+        },
+        "response_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "description": "Refers to the `response_id` in the `Response` table and indicates for which response this stimulus was shown.",
+          "title": "Response Id"
+        },
+        "role": {
+          "description": "Describes the role or roles the stimulus plays in the trial.",
+          "items": {
+            "$ref": "#/$defs/StimulusRoleEnum"
+          },
+          "type": "array",
+          "title": "Role"
+        },
+        "run_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "description": "Identifies the run (one specific execution of an activity by one agent, distinguishing restarts) this stimulus belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with `stimulus_id` it forms this table's dataset-wide key.",
+          "title": "Run Id"
+        },
+        "source": {
+          "description": "Refers to the specific generator or set the stimulus belongs to.",
+          "type": "string",
+          "title": "Source"
+        },
+        "source_type": {
+          "$ref": "#/$defs/SourceTypeEnum",
+          "description": "A stimulus is typically created using a particular procedure/algorithm (\"generator\") or is sampled from a particular set (\"set\"). This variable indicates which of these two applies for the current stimulus.",
+          "title": "Source Type"
+        },
+        "stimulus_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "description": "Primary key of the `Stimulus` table: one row is one time a stimulus was shown in a trial. The `StimulusComponent` and `Input` tables refer to this identifier as `stimulus_id`. In the `Response` and `Subtrial` tables, `stimulus_id` is not this key: it names the stimulus presented, which is this table's `object_id`.",
+          "title": "Stimulus Id"
+        },
+        "trial_index": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Refers to the `trial_index` in the `Response` table and indicates in which trial this stimulus was shown.",
+          "title": "Trial Index"
+        },
+        "x_screen": {
+          "description": "X position of the stimulus on the physical display the window occupied, in device pixels (the display's native raster, not OS-scaled logical pixels) from the display's left edge. Derived, not measured: equals `x_viewport` plus the window's x origin, using the window placement in force at the time; under fullscreen it equals `x_viewport`. When the window spans two displays, values are expressed against the declared display and are not clamped. Omitted, never approximated, where the platform cannot supply window placement (e.g., a browser tab).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "X Screen"
+        },
+        "x_stage": {
+          "description": "X position of the stimulus in the stage frame — the analysis frame: origin at the center of the content area, x increasing rightward, in percent of content height. Both axes use the same unit, so the pair is isotropic and Euclidean quantities (distances, radii, saccade amplitudes) are valid. Identical units, origin, and axis direction as task configuration. Derivable from the viewport pair and the run's geometry, so it can be backfilled.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "X Stage"
+        },
+        "x_viewport": {
+          "description": "X position of the stimulus in the viewport frame: device pixels from the left edge of the window's drawable area — the measured frame, where the stimulus was presented. Axis directions follow the run's `screen_origin`/`y_sign` declaration in the `StudyflowLog` table (top-left origin with y increasing downward by default); under fullscreen the viewport equals the screen.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "X Viewport"
+        },
+        "y_screen": {
+          "description": "Y position of the stimulus on the physical display the window occupied, in device pixels from the display's top edge. Derived, not measured: equals `y_viewport` plus the window's y origin, using the window placement in force at the time; under fullscreen it equals `y_viewport`. When the window spans two displays, values are expressed against the declared display and are not clamped. Omitted, never approximated, where the platform cannot supply window placement (e.g., a browser tab).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Y Screen"
+        },
+        "y_stage": {
+          "description": "Y position of the stimulus in the stage frame — the analysis frame: origin at the center of the content area, y increasing upward (the vision-science convention: upper-visual-field positions are positive), in percent of content height. Both axes use the same unit, so the pair is isotropic and Euclidean quantities are valid. Identical units, origin, and axis direction as task configuration. Derivable from the viewport pair and the run's geometry, so it can be backfilled.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Y Stage"
+        },
+        "y_viewport": {
+          "description": "Y position of the stimulus in the viewport frame: device pixels from the top edge of the window's drawable area — the measured frame, where the stimulus was presented. Axis directions follow the run's `screen_origin`/`y_sign` declaration in the `StudyflowLog` table (top-left origin with y increasing downward by default); under fullscreen the viewport equals the screen.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Y Viewport"
+        }
+      },
+      "required": [
+        "run_id",
+        "stimulus_id",
+        "response_id",
+        "onset",
+        "duration",
+        "description",
+        "source",
+        "role"
+      ],
+      "title": "Stimulus",
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
+    },
+    "StimulusComponent": {
+      "additionalProperties": false,
+      "description": "Stimuli can comprise multiple components. This table describes each component of a stimulus.",
+      "properties": {
+        "color_hex": {
+          "description": "The hexadecimal RGB color code of the component (e.g., #FF0000 for red) with optional alpha channel for transparency.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Color Hex"
+        },
+        "color_name": {
+          "description": "The human-readable name of the component color, e.g., `red`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Color Name"
+        },
+        "description": {
+          "description": "A human readable, compact description of the component.",
+          "type": "string",
+          "title": "Description"
+        },
+        "index": {
+          "description": "A 1-based index indicating the stacking order of stimulus components. A stimulus component with a higher `index` is displayed on top of those with lower values, similar to CSS z-index property.",
+          "type": "integer",
+          "title": "Index"
+        },
+        "orientation": {
+          "$ref": "#/$defs/OrientationEnum",
+          "description": "Indicates the symbol orientation.",
+          "title": "Orientation"
+        },
+        "run_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "description": "Identifies the run (one specific execution of an activity by one agent, distinguishing restarts) this stimulus component belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with (`stimulus_id`, `index`) it forms this table's dataset-wide key.",
+          "title": "Run Id"
+        },
+        "stimulus_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "description": "A reference to the primary key `stimulus_id` of the `Stimulus` table.",
+          "title": "Stimulus Id"
+        },
+        "symbol_count": {
+          "description": "The number of symbols represented in this component.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Symbol Count"
+        },
+        "symbol_layout": {
+          "$ref": "#/$defs/SymbolLayoutEnum",
+          "description": "How the symbols are laid out.",
+          "title": "Symbol Layout"
+        },
+        "symbol_name": {
+          "description": "The human-readable name of the displayed symbol.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Symbol Name"
+        },
+        "x_screen": {
+          "description": "X position of the stimulus component on the physical display the window occupied, in device pixels (the display's native raster, not OS-scaled logical pixels) from the display's left edge. Derived, not measured: equals `x_viewport` plus the window's x origin, using the window placement in force at the time; under fullscreen it equals `x_viewport`. When the window spans two displays, values are expressed against the declared display and are not clamped. Omitted, never approximated, where the platform cannot supply window placement (e.g., a browser tab).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "X Screen"
+        },
+        "x_stage": {
+          "description": "X position of the stimulus component in the stage frame — the analysis frame: origin at the center of the content area, x increasing rightward, in percent of content height. Both axes use the same unit, so the pair is isotropic and Euclidean quantities (distances, radii, saccade amplitudes) are valid. Identical units, origin, and axis direction as task configuration. Derivable from the viewport pair and the run's geometry, so it can be backfilled.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "X Stage"
+        },
+        "x_viewport": {
+          "description": "X position of the stimulus component in the viewport frame: device pixels from the left edge of the window's drawable area — the measured frame, where the component was presented. Axis directions follow the run's `screen_origin`/`y_sign` declaration in the `StudyflowLog` table (top-left origin with y increasing downward by default); under fullscreen the viewport equals the screen.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "X Viewport"
+        },
+        "y_screen": {
+          "description": "Y position of the stimulus component on the physical display the window occupied, in device pixels from the display's top edge. Derived, not measured: equals `y_viewport` plus the window's y origin, using the window placement in force at the time; under fullscreen it equals `y_viewport`. When the window spans two displays, values are expressed against the declared display and are not clamped. Omitted, never approximated, where the platform cannot supply window placement (e.g., a browser tab).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Y Screen"
+        },
+        "y_stage": {
+          "description": "Y position of the stimulus component in the stage frame — the analysis frame: origin at the center of the content area, y increasing upward (the vision-science convention: upper-visual-field positions are positive), in percent of content height. Both axes use the same unit, so the pair is isotropic and Euclidean quantities are valid. Identical units, origin, and axis direction as task configuration. Derivable from the viewport pair and the run's geometry, so it can be backfilled.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Y Stage"
+        },
+        "y_viewport": {
+          "description": "Y position of the stimulus component in the viewport frame: device pixels from the top edge of the window's drawable area — the measured frame, where the component was presented. Axis directions follow the run's `screen_origin`/`y_sign` declaration in the `StudyflowLog` table (top-left origin with y increasing downward by default); under fullscreen the viewport equals the screen.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Y Viewport"
+        }
+      },
+      "required": [
+        "run_id",
+        "stimulus_id",
+        "index",
+        "description"
+      ],
+      "title": "StimulusComponent",
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
+    },
+    "StimulusRoleEnum": {
+      "description": "Roles a stimulus can play. The values are of two kinds: the roles of a stimulus in a trial of a task (`target` to `probe`) and the roles of a message (`progression` to `thank_you`), which state what the message is for. A row uses one kind or the other, except `response`, which is also a role of a stimulus in a trial of a task. The list is not exhaustive; use a custom label when none applies.",
+      "title": "StimulusRoleEnum",
+      "type": "string"
+    },
+    "StimulusStructureEnum": {
+      "description": "The three stimulus structures BDM distinguishes.",
+      "enum": [
+        "unitary",
+        "set",
+        "sequence"
+      ],
+      "title": "StimulusStructureEnum",
+      "type": "string"
+    },
+    "StimulusStructureSourceEnum": {
+      "description": "How a trial's stimulus structure was produced.",
+      "enum": [
+        "none",
+        "preset",
+        "generator"
+      ],
+      "title": "StimulusStructureSourceEnum",
+      "type": "string"
+    },
+    "StimulusTypeEnum": {
+      "description": "The four stimulus types BDM distinguishes.",
+      "enum": [
+        "message",
+        "game_rules",
+        "hint",
+        "question"
+      ],
+      "title": "StimulusTypeEnum",
+      "type": "string"
+    },
+    "StudyflowLog": {
+      "additionalProperties": false,
+      "description": "The run log: one row per run — a single execution of one activity by one agent, with restarts counted as separate runs. Shipped as `studyflow_log.csv` in the agent's folder. This is the *realized* record of what an agent actually did; it is not the study-level plan (the BPMN studyflow diagram authored in the `studyflow` schema family), which describes what was designed to happen.",
+      "properties": {
+        "abandon_description": {
+          "description": "The specific cause of the abandonment, in the program's own words (e.g., `audio: required, but the sound is muted`). Empty unless `status` is `abandoned`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Abandon Description"
+        },
+        "abandon_reason": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AbandonReasonEnum"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Why the run ended without completion, when known. Mirrors the event layer's `bdm:abandon_reason`. Empty unless `status` is `abandoned`.",
+          "title": "Abandon Reason"
+        },
+        "activity_index": {
+          "description": "The 1-based order of this activity within the session.",
+          "type": "integer",
+          "title": "Activity Index"
+        },
+        "agent_id": {
+          "description": "The agent who performed this run. Resolves in the `Agent` table of the `agents` family, shipped as `agents.csv` at the dataset root.",
+          "type": "string",
+          "title": "Agent Id"
+        },
+        "anchor_datetime": {
+          "description": "The datetime (RFC 9557, with timezone offset) corresponding to zero on this run's monotonic clock — the bridge from engine seconds to wall-clock time. It belongs to the run rather than the session because a restart starts a new engine clock. Datetime columns in the trial tables are derived through it.",
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Anchor Datetime"
+        },
+        "attempt": {
+          "description": "The 1-based ordinal of this run of the activity within the session: the first run has `attempt` = 1, a restart after an interruption has `attempt` = 2, and so on. This is what identifies sessions that were interrupted and possibly restarted several times.",
+          "type": "integer",
+          "title": "Attempt"
+        },
+        "device_id": {
+          "description": "Identifies the device that recorded this run. Resolves in the `Device` table of the `devices` family, shipped as `devices.csv` at the dataset root.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Device Id"
+        },
+        "end_datetime": {
+          "description": "When the run reached its terminal state, whether completed or abandoned.",
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "End Datetime"
+        },
+        "engine_name": {
+          "description": "The name the engine, the program that produced this run, is published under (e.g., `assessment-unity`). Provenance of the recording process itself, distinct from the instrument: `instrument_id` states which test was run, `engine_name`/`engine_version` state which software recorded it.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Engine Name"
+        },
+        "engine_platform": {
+          "$ref": "#/$defs/EnginePlatformEnum",
+          "description": "The platform the engine, the program that produced this run, was running on (e.g., `web`, `windows`). With `engine_name` and `engine_version`, it names exactly what was installed or loaded. It is not the device's operating system, which the `Device` table records in `os_name`: a run played in a browser on a Windows laptop is `web` here and `windows` there.",
+          "title": "Engine Platform"
+        },
+        "engine_version": {
+          "description": "The release of the engine, the program that produced this run, written exactly as the program publishes it (e.g., `26.10.1`), and nothing else. No format is set for the version. A build that is not a published release writes the version it gives itself.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Engine Version"
+        },
+        "instrument_id": {
+          "description": "The configured instrument the agent did (e.g., `XCIT_MOT_02`), described by the instrument's file, `instruments/<instrument_id>.yaml`.",
+          "type": "string",
+          "title": "Instrument Id"
+        },
+        "instrument_repetition": {
+          "description": "The number of times this instrument had already been completed by this agent earlier in the study (0 the first time). Counts one agent's own history across sessions — not completions across participants, and not restarts within a session (that is `attempt`).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Instrument Repetition"
+        },
+        "run_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "description": "Primary key: a dataset-wide unique identifier for this run. A UUID is recommended so that runs stay distinguishable when datasets are pooled. Equals the event layer's `bdm:run_id` for the same run.",
+          "title": "Run Id"
+        },
+        "run_seed": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The seed the run used. Empty when the run used no seed.",
+          "title": "Run Seed"
+        },
+        "run_seed_source": {
+          "$ref": "#/$defs/RunSeedSourceEnum",
+          "description": "Who chose the value of `run_seed`. A seed derived from another one (e.g., one seed for the session, from which each run's seed is computed) is labeled by where the first one came from. Empty when `run_seed` is empty.",
+          "title": "Run Seed Source"
+        },
+        "screen_distance": {
+          "description": "Distance from the participant's eyes to the screen during this run, in centimetres. It lives on the run rather than the device because posture is a property of the sitting, not the hardware. BIDS `ScreenDistance` uses metres; divide by 100 to map.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Screen Distance"
+        },
+        "screen_distance_method": {
+          "$ref": "#/$defs/ScreenDistanceMethodEnum",
+          "description": "How the `screen_distance` value was obtained.",
+          "title": "Screen Distance Method"
+        },
+        "screen_distance_run_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The run in which this row's `screen_distance` was obtained, such as a run of device questions or a blind-spot procedure; the row's own `run_id` when the distance was measured during the run itself. Empty when the distance was not obtained in a run of the dataset (e.g., it is assumed, or fixed by a chinrest).",
+          "title": "Screen Distance Run Id"
+        },
+        "screen_distance_uncertainty": {
+          "description": "Uncertainty of `screen_distance`, in centimetres (e.g., the method's mean absolute error).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Screen Distance Uncertainty"
+        },
+        "screen_origin": {
+          "description": "Origin of the recorded pixel frames (`x_viewport`/`y_viewport` and `x_screen`/`y_screen`), as two keywords. Existing datasets are `top` and `left`.",
+          "items": {
+            "$ref": "#/$defs/ScreenOriginKeywordEnum"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": [
+            "array",
+            "null"
+          ],
+          "title": "Screen Origin"
+        },
+        "session_index": {
+          "description": "The 1-based session, within this agent, that the run belongs to.",
+          "type": "integer",
+          "title": "Session Index"
+        },
+        "session_uuid": {
+          "description": "Globally unique identifier (UUID, RFC 9562) of the session, when one was assigned. Matches `session_uuid` in the `Response` table.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Session Uuid"
+        },
+        "start_datetime": {
+          "description": "When the run started — the moment the first content was shown to the agent (the event layer's `bdm:started`).",
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Start Datetime"
+        },
+        "status": {
+          "$ref": "#/$defs/RunStatusEnum",
+          "description": "How far this run got: `initialized`, `in_progress`, `completed`, or `abandoned`. Derived from the lifecycle events where an event stream exists, and authored directly otherwise. This is the authoritative record of completion; `Response.status` is a copy of it.",
+          "title": "Status"
+        },
+        "study_id": {
+          "description": "The identifier the study's design gives it: the `id` of the study in its studyflow file, written unchanged.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Study Id"
+        },
+        "y_sign": {
+          "description": "Direction of the y axis in the recorded pixel frames: `-1` when y increases downward (the default, and the value for existing datasets), `1` when upward. Together with `screen_origin` this completes the frame declaration — an origin of `center`, `center` alone cannot express axis direction.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Y Sign"
+        }
+      },
+      "required": [
+        "run_id",
+        "agent_id",
+        "session_index",
+        "activity_index",
+        "instrument_id",
+        "attempt",
+        "status"
+      ],
+      "title": "StudyflowLog",
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
+    },
+    "Subtrial": {
+      "additionalProperties": false,
+      "description": "Per-stage detail for trials composed of successive, dependent stages, each with its own cycle of stimulus → options → response → outcome → feedback, of which a stage uses a part (e.g., the two-step task). The trial row in `Response` remains *the* unit and carries the trial-level (aggregate or final) response and evaluation; each `Subtrial` row is a miniature trial anatomy for one stage.",
+      "properties": {
+        "accuracy": {
+          "description": "A task-dependent accuracy measure for this stage, ranging from 0 to 1 (inclusive).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Accuracy"
+        },
+        "correct": {
+          "description": "Whether this stage's response matches an expected response.",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "title": "Correct"
+        },
+        "current_state_index": {
+          "description": "The state of the task in which the agent responds in this stage, numbered as `current_state_index` in the `Response` table.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Current State Index"
+        },
+        "decided_by": {
+          "description": "Who chose this stage's action: `self` (the row's own agent—the default), `task` (an instructed/forced stage: the task dictated the action), or the `agent_id` of another agent whose earlier or concurrent choice this stage replays/observes (`other_agent` when that agent's identity is unknown).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Decided By"
+        },
+        "duration": {
+          "description": "How long this stage lasted, from its onset, in seconds.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Duration"
+        },
+        "evaluation_label": {
+          "$ref": "#/$defs/EvaluationLabelEnum",
+          "description": "Evaluation label for this stage's response (e.g., `correct`, `error`, `hit`, `miss`). Same conventions as the `Response` table's field of the same name.",
+          "title": "Evaluation Label"
+        },
+        "executed_by": {
+          "description": "Who physically performed this stage's action: `self` (the row's own agent pressed/clicked—the default), `task` (the task executed it while the agent observed), or the `agent_id` of another agent who executed it on the deciding agent's behalf (`other_agent` when unknown).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Executed By"
+        },
+        "expected_response_option_index": {
+          "description": "The index of the option the agent is expected to choose in this stage. Same conventions as the `Response` table's field of the same name.",
+          "items": {
+            "type": "integer"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "title": "Expected Response Option Index"
+        },
+        "feedback_description": {
+          "description": "Lists the kinds of feedback given within this stage, written as `feedback_description` in the `Response` table is. Feedback given within a stage belongs to that subtrial; feedback on the whole trial belongs to the trial's row in `Response`.",
+          "items": {
+            "$ref": "#/$defs/FeedbackTypeEnum"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "title": "Feedback Description"
+        },
+        "feedback_presented_description": {
+          "description": "The answer this stage's feedback presented as the correct one, as text, when that answer is not an option.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Feedback Presented Description"
+        },
+        "feedback_presented_option_index": {
+          "description": "The option this stage's feedback presented as the correct one, as `feedback_presented_option_index` in the `Response` table.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Feedback Presented Option Index"
+        },
+        "next_state_index": {
+          "description": "The state of the task this stage's response leads to. Empty where the trial ends.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Next State Index"
+        },
+        "onset": {
+          "description": "Duration between the start of the trial and the start of this stage, in seconds.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Onset"
+        },
+        "outcome_description": {
+          "description": "The observable consequence of this stage's response (e.g., the two-step's stage-1 transition, or stage-2 reward).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Outcome Description"
+        },
+        "outcome_numeric": {
+          "description": "A numeric value describing the observable consequence of this stage's response (e.g., +3 points).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Outcome Numeric"
+        },
+        "response_description": {
+          "description": "A description of the agent's response in this stage; typically the description of the chosen option.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Response Description"
+        },
+        "response_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Refers to the `response_id` in the `Response` table for the parent trial's response row.",
+          "title": "Response Id"
+        },
+        "response_numeric": {
+          "description": "A numeric value associated with this stage's response (e.g., a typed number or the numeric meaning of the selected option).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Response Numeric"
+        },
+        "response_option_index": {
+          "description": "The index of the option the agent chose in this stage, starting from 1; 0 means none of the options was chosen. Same conventions as the `Response` table's field of the same name.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Response Option Index"
+        },
+        "response_time": {
+          "description": "The duration, in seconds, between the earliest possible time this stage's response could have been completed and the moment it was actually completed.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Response Time"
+        },
+        "run_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "description": "Identifies the run (one specific execution of an activity by one agent, distinguishing restarts) this subtrial belongs to. Unique dataset-wide, so rows stay distinguishable when files from different agents, sessions, or attempts are concatenated. Together with `subtrial_id` it forms this table's dataset-wide key.",
+          "title": "Run Id"
+        },
+        "score": {
+          "description": "A numeric value associated with this stage's response in a given context.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Score"
+        },
+        "stimulus_id": {
+          "description": "The names of the stimuli presented in this stage, one entry for each stimulus.",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ]
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "title": "Stimulus Id"
+        },
+        "subtrial_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "description": "Primary key; each subtrial row has its own identifier, unique within the table.",
+          "title": "Subtrial Id"
+        },
+        "subtrial_index": {
+          "description": "The 1-based order of this stage within its trial (i.e., the first stage of a trial has `subtrial_index` = 1).",
+          "type": "integer",
+          "title": "Subtrial Index"
+        },
+        "task_index": {
+          "description": "When `multitask_type` is not empty, refers to the individual task this stage belongs to, so the same mechanism serves compound and concurrent multitasking. It is 0 when the stage belongs to a row of the `Response` table in which the agent reads messages. See `task_index` in the `Response` table.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Task Index"
+        },
+        "trial_index": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "description": "Refers to the `trial_index` in the `Response` table and indicates which trial this stage belongs to.",
+          "title": "Trial Index"
+        }
+      },
+      "required": [
+        "run_id",
+        "subtrial_id",
+        "trial_index",
+        "subtrial_index"
+      ],
+      "title": "Subtrial",
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
+    },
+    "SymbolLayoutEnum": {
+      "description": "Predefined symbol layouts. If none applies, the field is left empty or carries a custom, clearly documented label.",
+      "title": "SymbolLayoutEnum",
+      "type": "string"
+    },
+    "TaskParameter": {
+      "additionalProperties": false,
+      "description": "Per-activity-run ground-truth *generative* task parameters — latent task state, not behavior — in long format: one row per parameter and grid cell per run. These are the values that stay constant across one run of an activity, or across one block of it, but vary between runs and agents, such as a per-agent fixed reward mapping or a per-group volatility level.",
+      "properties": {
+        "agent_id": {
+          "description": "The agent whose run these parameters describe. Carried directly so the file can be read without resolving `run_id`.",
+          "type": "string",
+          "title": "Agent Id"
+        },
+        "instrument_id": {
+          "description": "The configured instrument the agent did, which these parameters belong to — this is what names the activity the row is about. It is described by the instrument's file, `instruments/<instrument_id>.yaml`.",
+          "type": "string",
+          "title": "Instrument Id"
+        },
+        "parameter": {
+          "description": "Name of the generative parameter (e.g., `p_reward`, `slot_mean`, `drift_rate`). What the parameter means, its unit, and the meaning of its dimensions belong in the dataset's codebook.",
+          "type": "string",
+          "title": "Parameter"
+        },
+        "parameter_dimensions": {
+          "description": "Names of the parameter's coordinate axes, in order — e.g. `state;action` for a per-(state, action) reward probability. Empty for scalar parameters. Repeating the names on every row keeps the file readable without a codebook lookup.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "title": "Parameter Dimensions"
+        },
+        "parameter_index": {
+          "description": "This row's coordinates within the parameter's index space, in the same order as `parameter_dimensions` — e.g. `1;2` means state 1, action 2. Empty for scalar parameters. There is no fixed limit on the number of dimensions, so grids of any arity (including a transition tensor indexed by state, action, and next state) are expressible.",
+          "items": {
+            "type": "integer"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "title": "Parameter Index"
+        },
+        "run_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "description": "Identifies the run these parameters describe. Unique dataset-wide, so rows stay distinguishable when files are concatenated.",
+          "title": "Run Id"
+        },
+        "session_index": {
+          "description": "The 1-based session, within the agent, that this run belongs to.",
+          "type": "integer",
+          "title": "Session Index"
+        },
+        "task_index": {
+          "description": "When `multitask_type` is not empty, the individual task this parameter belongs to. It is 0 when the parameter governs the rows of the `Response` table in which the agent reads messages; see `task_index` in the `Response` table.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Task Index"
+        },
+        "value_description": {
+          "description": "The parameter's value when it is textual or categorical (e.g. a named reward schedule), or a human-readable rendering of a numeric value.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Value Description"
+        },
+        "value_numeric": {
+          "description": "The parameter's value when it is numeric. Mirrors the `*_numeric` / `*_description` pairing used for responses and outcomes, so each column keeps a usable type instead of collapsing to a mixed-type column.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Value Numeric"
+        }
+      },
+      "required": [
+        "run_id",
+        "agent_id",
+        "session_index",
+        "instrument_id",
+        "parameter"
+      ],
+      "title": "TaskParameter",
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
+    },
+    "TrialData": {
+      "additionalProperties": false,
+      "description": "Root container mapping each trial table to an array of its rows.",
+      "properties": {
+        "Input": {
+          "description": "Rows of the Input table.",
+          "items": {
+            "$ref": "#/$defs/Input"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "title": "Input"
+        },
+        "Option": {
+          "description": "Rows of the Option table.",
+          "items": {
+            "$ref": "#/$defs/Option"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "title": "Option"
+        },
+        "OptionComponent": {
+          "description": "Rows of the OptionComponent table.",
+          "items": {
+            "$ref": "#/$defs/OptionComponent"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "title": "Optioncomponent"
+        },
+        "Response": {
+          "description": "Rows of the Response table.",
+          "items": {
+            "$ref": "#/$defs/Response"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "title": "Response"
+        },
+        "Score": {
+          "description": "Rows of the Score table.",
+          "items": {
+            "$ref": "#/$defs/Score"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "title": "Score"
+        },
+        "Stimulus": {
+          "description": "Rows of the Stimulus table.",
+          "items": {
+            "$ref": "#/$defs/Stimulus"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "title": "Stimulus"
+        },
+        "StimulusComponent": {
+          "description": "Rows of the StimulusComponent table.",
+          "items": {
+            "$ref": "#/$defs/StimulusComponent"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "title": "Stimuluscomponent"
+        },
+        "StudyflowLog": {
+          "description": "Rows of the StudyflowLog table (the run log).",
+          "items": {
+            "$ref": "#/$defs/StudyflowLog"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "title": "Studyflowlog"
+        },
+        "Subtrial": {
+          "description": "Rows of the Subtrial table.",
+          "items": {
+            "$ref": "#/$defs/Subtrial"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "title": "Subtrial"
+        },
+        "TaskParameter": {
+          "description": "Rows of the TaskParameter table.",
+          "items": {
+            "$ref": "#/$defs/TaskParameter"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "title": "Taskparameter"
+        },
+        "TrialMeasure": {
+          "description": "Rows of the TrialMeasure table.",
+          "items": {
+            "$ref": "#/$defs/TrialMeasure"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "title": "Trialmeasure"
+        },
+        "TrialParameter": {
+          "description": "Rows of the TrialParameter table.",
+          "items": {
+            "$ref": "#/$defs/TrialParameter"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "title": "Trialparameter"
+        }
+      },
+      "title": "TrialData",
+      "type": "object"
+    },
+    "TrialMeasure": {
+      "additionalProperties": false,
+      "description": "Task-specific per-trial *measures* — named quantities a paradigm derives per response that have no shared `Response` column: a realized SOA, an endpoint error in stage units, an attributed error type, a per-trial partial-credit score. Long format: one row per measure value. These are derived *outputs* of the trial — the mirror image of `TrialParameter`, which holds the generative inputs; summaries of a whole run belong in the `Score` table.",
+      "properties": {
+        "measure": {
+          "description": "Name of the measure (e.g., `endpoint_error`, `soa_realized`, `error_type`). What the measure means and how it is computed belong in the dataset's codebook.",
+          "type": "string",
+          "title": "Measure"
+        },
+        "measure_dimensions": {
+          "description": "Names of the measure's coordinate axes, in order, for vector-valued measures. Empty for scalar measures. Repeating the names on every row keeps the file readable without a codebook lookup.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "title": "Measure Dimensions"
+        },
+        "measure_index": {
+          "description": "This row's coordinates within the measure's index space, in the same order as `measure_dimensions`. Empty for scalar measures. A vector-valued measure is represented as one row per element — the tidy form.",
+          "items": {
+            "type": "integer"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "title": "Measure Index"
+        },
+        "response_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "description": "Refers to the `response_id` in the `Response` table: the trial this measure was derived from.",
+          "title": "Response Id"
+        },
+        "run_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "description": "Identifies the run this row's trial belongs to. Unique dataset-wide, so rows stay distinguishable when files are concatenated.",
+          "title": "Run Id"
+        },
+        "subtrial_index": {
+          "description": "When the measure is attributed to a specific stage of a staged trial, the 1-based `subtrial_index` of that stage (see the `Subtrial` table). Empty for trial-level measures.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Subtrial Index"
+        },
+        "task_index": {
+          "description": "When `multitask_type` is not empty, the individual task this measure belongs to. It is 0 when the measure belongs to a row of the `Response` table in which the agent reads messages; see `task_index` in the `Response` table.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Task Index"
+        },
+        "trial_index": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Refers to the `trial_index` in the `Response` table for the same trial. Redundant with `response_id`; kept because the sibling detail tables carry both.",
+          "title": "Trial Index"
+        },
+        "unit": {
+          "description": "Unit of `value_numeric` where one applies (e.g., `seconds`, `percent of content height`, `count`). Empty for unitless or categorical measures.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Unit"
+        },
+        "value_description": {
+          "description": "The measure's value when it is textual or categorical (e.g. `perseverative`), or a human-readable rendering of a numeric value.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Value Description"
+        },
+        "value_numeric": {
+          "description": "The measure's value when it is numeric. Mirrors the `*_numeric` / `*_description` pairing used for responses and outcomes, so each column keeps a usable type instead of collapsing to a mixed-type column.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Value Numeric"
+        }
+      },
+      "required": [
+        "run_id",
+        "response_id",
+        "measure"
+      ],
+      "title": "TrialMeasure",
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
+    },
+    "TrialParameter": {
+      "additionalProperties": false,
+      "description": "Per-trial (and per-subtrial) ground-truth *generative* task parameters — latent task state, not behavior — in long format: one row per parameter, per grid cell, per trial. These are the values that vary from trial to trial within a run, such as a two-step task's drifting reward probabilities. Serves simulation, parameter recovery, and engine calibration.",
+      "properties": {
+        "parameter": {
+          "description": "Name of the generative parameter (e.g., `p_reward`, `slot_mean`, `drift_rate`). What the parameter means, its unit, and the meaning of its dimensions belong in the dataset's codebook.",
+          "type": "string",
+          "title": "Parameter"
+        },
+        "parameter_dimensions": {
+          "description": "Names of the parameter's coordinate axes, in order — e.g. `state;action` for a per-(state, action) reward probability. Empty for scalar parameters. Repeating the names on every row keeps the file readable without a codebook lookup.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "title": "Parameter Dimensions"
+        },
+        "parameter_index": {
+          "description": "This row's coordinates within the parameter's index space, in the same order as `parameter_dimensions` — e.g. `1;2` means state 1, action 2. Empty for scalar parameters. There is no fixed limit on the number of dimensions, so grids of any arity (including a transition tensor indexed by state, action, and next state) are expressible.",
+          "items": {
+            "type": "integer"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "title": "Parameter Index"
+        },
+        "response_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "description": "Refers to the `response_id` in the `Response` table: the trial whose generative state this row records.",
+          "title": "Response Id"
+        },
+        "run_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "description": "Identifies the run this row's trial belongs to. Unique dataset-wide, so rows stay distinguishable when files are concatenated.",
+          "title": "Run Id"
+        },
+        "subtrial_index": {
+          "description": "When the parameter is realized at a specific stage of a staged trial, the 1-based `subtrial_index` of that stage (see the `Subtrial` table). Empty for trial-level parameters.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Subtrial Index"
+        },
+        "task_index": {
+          "description": "When `multitask_type` is not empty, the individual task this parameter belongs to. It is 0 when the parameter belongs to a row of the `Response` table in which the agent reads messages; see `task_index` in the `Response` table.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Task Index"
+        },
+        "trial_index": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Refers to the `trial_index` in the `Response` table for the same trial. Redundant with `response_id`; kept because the sibling detail tables carry both.",
+          "title": "Trial Index"
+        },
+        "value_description": {
+          "description": "The parameter's value when it is textual or categorical (e.g. a named reward schedule), or a human-readable rendering of a numeric value.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Value Description"
+        },
+        "value_numeric": {
+          "description": "The parameter's value when it is numeric. Mirrors the `*_numeric` / `*_description` pairing used for responses and outcomes, so each column keeps a usable type instead of collapsing to a mixed-type column.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Value Numeric"
+        }
+      },
+      "required": [
+        "run_id",
+        "response_id",
+        "parameter"
+      ],
+      "title": "TrialParameter",
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
+    }
+  },
+  "$id": "https://behaverse.org/schemas/trial/v26.1217/schema.json",
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "additionalProperties": true,
+  "description": "Root container mapping each trial table to an array of its rows.",
+  "metamodel_version": "1.7.0",
+  "properties": {
+    "@type": {
+      "const": "trial:TrialData",
+      "title": "Type",
+      "description": "JSON-LD node type (rdf:type) for schema.org / Google Dataset Search discoverability."
+    },
+    "Input": {
+      "description": "Rows of the Input table.",
+      "items": {
+        "$ref": "#/$defs/Input"
+      },
+      "type": [
+        "array",
+        "null"
+      ],
+      "title": "Input"
+    },
+    "Option": {
+      "description": "Rows of the Option table.",
+      "items": {
+        "$ref": "#/$defs/Option"
+      },
+      "type": [
+        "array",
+        "null"
+      ],
+      "title": "Option"
+    },
+    "OptionComponent": {
+      "description": "Rows of the OptionComponent table.",
+      "items": {
+        "$ref": "#/$defs/OptionComponent"
+      },
+      "type": [
+        "array",
+        "null"
+      ],
+      "title": "Optioncomponent"
+    },
+    "Response": {
+      "description": "Rows of the Response table.",
+      "items": {
+        "$ref": "#/$defs/Response"
+      },
+      "type": [
+        "array",
+        "null"
+      ],
+      "title": "Response"
+    },
+    "Score": {
+      "description": "Rows of the Score table.",
+      "items": {
+        "$ref": "#/$defs/Score"
+      },
+      "type": [
+        "array",
+        "null"
+      ],
+      "title": "Score"
+    },
+    "Stimulus": {
+      "description": "Rows of the Stimulus table.",
+      "items": {
+        "$ref": "#/$defs/Stimulus"
+      },
+      "type": [
+        "array",
+        "null"
+      ],
+      "title": "Stimulus"
+    },
+    "StimulusComponent": {
+      "description": "Rows of the StimulusComponent table.",
+      "items": {
+        "$ref": "#/$defs/StimulusComponent"
+      },
+      "type": [
+        "array",
+        "null"
+      ],
+      "title": "Stimuluscomponent"
+    },
+    "StudyflowLog": {
+      "description": "Rows of the StudyflowLog table (the run log).",
+      "items": {
+        "$ref": "#/$defs/StudyflowLog"
+      },
+      "type": [
+        "array",
+        "null"
+      ],
+      "title": "Studyflowlog"
+    },
+    "Subtrial": {
+      "description": "Rows of the Subtrial table.",
+      "items": {
+        "$ref": "#/$defs/Subtrial"
+      },
+      "type": [
+        "array",
+        "null"
+      ],
+      "title": "Subtrial"
+    },
+    "TaskParameter": {
+      "description": "Rows of the TaskParameter table.",
+      "items": {
+        "$ref": "#/$defs/TaskParameter"
+      },
+      "type": [
+        "array",
+        "null"
+      ],
+      "title": "Taskparameter"
+    },
+    "TrialMeasure": {
+      "description": "Rows of the TrialMeasure table.",
+      "items": {
+        "$ref": "#/$defs/TrialMeasure"
+      },
+      "type": [
+        "array",
+        "null"
+      ],
+      "title": "Trialmeasure"
+    },
+    "TrialParameter": {
+      "description": "Rows of the TrialParameter table.",
+      "items": {
+        "$ref": "#/$defs/TrialParameter"
+      },
+      "type": [
+        "array",
+        "null"
+      ],
+      "title": "Trialparameter"
+    }
+  },
+  "title": "trial",
+  "type": "object",
+  "version": "26.1217"
+}
