@@ -1314,7 +1314,7 @@ def generate_event_pages(schema_name: str, data: Dict[str, Any],
     idx.append(f"- **[Object types](object-types.md)** — {len(vocab.get('object_types', []))} kinds of thing an event is about.")
     keys = data.get('keys', [])
     idx.append(f"- **[Actor types](actor-types.md)** — {len(vocab.get('actor_types', []))} kinds of actor.")
-    idx.append(f"- **[Keys](keys.md)** — {len(keys)} `bdm:` keys, each in the map of `context`, `result` or `object` where it goes.\n")
+    idx.append(f"- **[Keys](keys.md)** — {len({k['name'] for k in keys})} `bdm:` keys, each in the map of `context`, `result` or `object` where it goes.\n")
 
     vocab_items: List[Dict[str, Any]] = []
     if vocab.get('verbs'):
