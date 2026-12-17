@@ -434,11 +434,11 @@ def check_reference(name, scope, place, in_repeat=False, blocks=()):
         return None
     if name.startswith(_HISTORY):
         if place not in _READS_HISTORY:
-            return f"{name}: an earlier trial is read only by an across-trials generator"
+            return f"{name}: an earlier trial is read only in what an across-trials generator produces, and in a block's wiring of one"
         name = name.split(".", 1)[1]
     elif name == "trial_index":
         if place not in _READS_HISTORY:
-            return "trial_index is read only by an across-trials generator"
+            return "trial_index is read only in what an across-trials generator produces, and in a block's wiring of one"
         return None
     elif name == "repeat_index":
         return None if in_repeat else "repeat_index is read only inside a repeat"
@@ -603,8 +603,18 @@ def _check_references(doc, blocks, report, trial_schema) -> None:
         presented = [s for s in (_block_specs(neighbor[0], specs) if neighbor else []) if s in specs]
         if not presented:
             continue
-        scope = set().union(*(names_in_scope(doc, s) for s in presented))
-        refs(block.get("discloses"), ("blocks", b, "discloses"), scope, "event")
+        # An instruction block discloses `job` or parameters: those the task specs declare, and
+        # those their generators declare or add.
+        scope = {"job"}
+        for s in presented:
+            scope |= set(_dict(_dict(specs[s]).get("parameters")))
+            for gname in _generators_of(doc, s):
+                gen = _dict(generators.get(gname))
+                scope |= set(_dict(gen.get("parameters"))) | set(_dict(gen.get("adds")))
+        for i, name in enumerate(_list(block.get("discloses"))):
+            if isinstance(name, str) and name not in scope:
+                report(("blocks", b, "discloses", i), f"{name!r} is neither job nor a parameter the "
+                                                      f"task spec or its generators declare")
 
 
 # --- Generators against task specs, and the forms of value -------------------------------
@@ -726,31 +736,44 @@ def _check_produced(doc, report) -> None:
 
 
 def _check_value_forms(doc, blocks, report) -> None:
-    """The two forms of value (`counterbalanced`, `levels`) and the contrasts, against the
-    declarations of the task specs."""
-    declared = {}
-    for entry in _dict(doc.get("task_specs")).values():
-        for pname, decl in _dict(_dict(entry).get("parameters")).items():
-            declared.setdefault(pname, _dict(decl))
+    """The two forms of value (`counterbalanced`, `levels`) and the contrasts, against every
+    declaration of the parameter: in a task spec, in a generator's `parameters` or `adds`."""
+    declared = {}  # a parameter's name -> the level lists of its declarations (None: no levels)
+    decls = [_dict(_dict(e).get("parameters")) for e in _dict(doc.get("task_specs")).values()]
+    for gen in _dict(doc.get("generators")).values():
+        decls += [_dict(_dict(gen).get("parameters")), _dict(_dict(gen).get("adds"))]
+    for group in decls:
+        for pname, decl in group.items():
+            levels = _dict(decl).get("levels")
+            declared.setdefault(pname, []).append(levels if isinstance(levels, list) else None)
+
+    def levels_of(pname):
+        """The levels the declarations list, or None where one of them lists none."""
+        lists = declared.get(pname, [None])
+        return None if None in lists else [lv for lst in lists for lv in lst]
+
     places = [(("parameters",), doc.get("parameters"))]
     places += [(("blocks", b, "parameters"), blk.get("parameters")) for b, blk in blocks]
     for where, params in places:
         for pname, value in _dict(params).items():
-            if not isinstance(value, dict):
+            if not isinstance(value, dict) or not ({"counterbalanced", "levels"} & set(value)):
                 continue
-            levels = declared.get(pname, {}).get("levels")
             path = (*where, pname)
+            if pname not in declared:
+                report(path, f"{pname!r} is a parameter no task spec or generator declares")
+                continue
+            levels = levels_of(pname)
             if "counterbalanced" in value:
                 versions = _list(value["counterbalanced"])
                 if len(versions) < 2:
                     report((*path, "counterbalanced"), "a counterbalanced constant lists two versions or more")
                 for k, version in enumerate(versions):
-                    if isinstance(levels, list) and version not in levels:
+                    if levels is not None and version not in levels:
                         report((*path, "counterbalanced", k), f"{version!r} is not a level of {pname}")
-            elif "levels" in value:
+            else:
                 presented = _list(value["levels"])
                 for k, level in enumerate(presented):
-                    if isinstance(levels, list) and level not in levels:
+                    if levels is not None and level not in levels:
                         report((*path, "levels", k), f"{level!r} is not a level the task spec declares for {pname}")
                 if "reference" in value and value["reference"] not in presented:
                     report((*path, "reference"), f"{value['reference']!r} is not one of the levels presented")
@@ -764,9 +787,9 @@ def _check_value_forms(doc, blocks, report) -> None:
             if pname not in declared:
                 report(("contrasts", cname, pname), f"{pname!r} is a parameter no task spec declares")
                 continue
-            levels = declared[pname].get("levels")
+            levels = levels_of(pname)
             for level in _dict(weights):
-                if isinstance(levels, list) and level not in levels:
+                if levels is not None and level not in levels:
                     report(("contrasts", cname, pname, level), f"{level!r} is not a level of {pname}")
 
 
