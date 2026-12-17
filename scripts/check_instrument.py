@@ -766,7 +766,7 @@ def _check_value_forms(doc, blocks, report) -> None:
             if "counterbalanced" in value:
                 versions = _list(value["counterbalanced"])
                 if len(versions) < 2:
-                    report((*path, "counterbalanced"), "a counterbalanced constant lists two versions or more")
+                    report((*path, "counterbalanced"), "a counterbalanced constant lists two values or more")
                 for k, version in enumerate(versions):
                     if levels is not None and version not in levels:
                         report((*path, "counterbalanced", k), f"{version!r} is not a level of {pname}")
@@ -785,7 +785,7 @@ def _check_value_forms(doc, blocks, report) -> None:
     for cname, contrast in _dict(doc.get("contrasts")).items():
         for pname, weights in _dict(contrast).items():
             if pname not in declared:
-                report(("contrasts", cname, pname), f"{pname!r} is a parameter no task spec declares")
+                report(("contrasts", cname, pname), f"{pname!r} is a parameter no task spec or generator declares")
                 continue
             levels = levels_of(pname)
             for level in _dict(weights):

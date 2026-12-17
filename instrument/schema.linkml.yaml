@@ -49,7 +49,7 @@ enums:
       block:
         description: "One value for a block: the block's `parameters` give it, or the task sets it at the start of the block from earlier blocks (`origin: calibrated`)."
       constant:
-        description: "One value for the whole instrument: the instrument's `parameters` give it, or the task sets it once (`origin: calibrated`)."
+        description: "One value for each run of the instrument: the instrument's `parameters` give it, or the task sets it once (`origin: calibrated`)."
       generator:
         description: "A parameter of a generator (a staircase's step, the proportion of congruent trials)."
   ParameterOriginEnum:
@@ -160,7 +160,7 @@ classes:
         range: Generator
         multivalued: true
         inlined: true
-        description: "How values are generated, within a trial or across trials: a mapping from a generator's name to its entry. A block names the generators it uses. This version checks the outline only."
+        description: "How values are generated, within a trial or across trials: a mapping from a generator's name to its entry. A block names the generators it uses."
 
   Message:
     description: "One instruction message, with its roles in the instrument and its texts by language tag."
@@ -235,7 +235,7 @@ classes:
         description: "The version of the parent's text the marker covers."
 
   Block:
-    description: "One block, in the order the instrument presents it: a block of trials, or an instruction block, which has screens and none of the keys of a block of trials (`parameters`, `feedback`, `exit`, `generators`)."
+    description: "One block, in the order the instrument presents it: a block of trials, or an instruction block, which has `screens`, `faces`, or `discloses`, and none of the keys of a block of trials (`parameters`, `feedback`, `exit`, `generators`, `task_spec`)."
     rules:
       - description: "An instruction block gives `screens` or `faces`, not both."
         preconditions:
@@ -252,7 +252,7 @@ classes:
         description: "The block's name, as the Response rows' `block_name` writes it; unique among the instrument's blocks."
       type:
         required: true
-        description: "The block's type, from the trial family's block types (`tutorial`, `practice`, `test`, `instruction`). The list is not closed; whether a block is an instruction block is decided by its `screens` or `faces`."
+        description: "The block's type, from the trial family's block types (`tutorial`, `practice`, `test`, `instruction`). The list is not closed; whether a block is an instruction block is decided by its `screens`, `faces`, or `discloses`."
       standalone_only:
         range: boolean
         description: "True when the block is presented only when the instrument runs alone, not in its `continued` form."
@@ -336,7 +336,7 @@ classes:
         description: "The role or roles the message plays on this screen."
 
   ExitCondition:
-    description: "One condition that ends a block. Exactly one of the six keys."
+    description: "One condition that ends a block. Exactly one of the seven keys."
     attributes:
       trial_count:
         range: integer
@@ -376,7 +376,7 @@ classes:
         description: "What the agent should do: a mapping with `job_type` and `job_description`; or, where the task has several jobs, a list of such mappings, each with a `name`."
       parameters:
         range: Anything
-        description: "The declarations of the task spec's parameters: a mapping from a parameter's name to its declaration. The values are given by the instrument's or a block's `parameters`."
+        description: "The declarations of the task spec's parameters: a mapping from a parameter's name to its declaration, whose `origin` says where the value comes from."
       trial:
         range: TrialItem
         multivalued: true
@@ -452,7 +452,7 @@ classes:
         description: "The name of the event of the trial that the parameter configures."
       depends_on:
         multivalued: true
-        description: "For a derived parameter, what it is computed from."
+        description: "For a derived or calibrated parameter, what it is computed from."
       via:
         description: "How, in a few words."
       stochastic:

@@ -2,6 +2,31 @@
 
 All notable changes to the instrument schema are documented here. CalVer `vYY.MMDD`.
 
+## [Unreleased]
+
+### Added
+
+- `task_specs`: the tasks whose trials the instrument presents, each a task spec with its `job`, the declarations of its `parameters`, its `trial`, its `expectation` and `evaluation`, and `requires_generator`. A block of trials names the entry it presents under `task_spec`, or lists several where its selector interleaves them. `task_spec` is required when `task_specs` has two entries or more, and refused in a file with a top-level `trial`.
+- Parameter declarations, under `parameters` in an entry of `task_specs` or `generators`, and under a generator's `adds`: `scope` (required), `origin`, `configures`, `type`, `levels`, `unit`, `description`, `carries_over`, `of`, and, for a derived or calibrated parameter, `depends_on`, `via`, `stochastic`, and `distribution`.
+- The trial in full. An event gains `stochastic`, `distribution`, `veridical`, `visible_at_response`, `in_blocks`, `components`, and the columns of the trial family's `Response`, `Stimulus`, and `Option` tables. The control items `repeat`, `parallel`, and `if` gain their form, with `do`.
+- Conditions, which `if`, `repeat: {until: ...}`, and the new exit key `when` test.
+- Generators in full. An entry of `produces` gains its form: `chosen_by`, `depends_on`, `via`, `stochastic`, `distribution`, `in_blocks`, and, for a value no task spec declares, `type`, `levels`, `unit`, and `description`. A generator gains `parameters`, `inputs`, `code`, `selects_among`, `delegates`, and `adds`. An item of a block's `generators` can be a mapping that wires a generator's `inputs` and `outputs`.
+- `discloses` on an instruction block, which may then leave out `screens`.
+- Two forms of a parameter's value, `{counterbalanced: [...]}` and `{levels, measurement, reference, coding}`, and the top-level `contrasts`.
+- `scripts/check_instrument.py` checks conditions, references, the names `task_spec`, `requires_generator`, `selects_among`, `delegates`, and `of` give, the columns an event carries, the fit of a block's generators with its task specs, the declaration of every value a generator produces, the wiring of generators, and the `counterbalanced`, `levels`, and `contrasts` values: their parameter is declared, their levels are declared levels where the declarations list them, a `counterbalanced` value lists two or more, `reference` is a level presented, and `coding` has one number for each.
+- Three examples: two task specs in four blocks, a generator that reads the previous trial, and blocks that end on a learning criterion; and conformance fixtures for the new rules.
+
+### Changed
+
+- The top-level `trial` is replaced by `task_specs`. It is still accepted until the next breaking release removes it, and its items are checked as an entry's are. No task spec declares the names it uses, so the checker tests only where `previous.`, `history.`, `trial_index`, and `repeat_index` stand, and that each `<block>.` prefix is a block of the file. A file gives `trial` or `task_specs`, not both.
+- `sampling`, on an entry of `produces`, is replaced by `chosen_by`, and is removed in the next breaking release. An entry gives `sampling` or `chosen_by`, not both.
+- The items of `trial` and the entries of `generators` no longer accept other keys unchecked. A key that the schema does not define, that is not `custom_`, and that is not a column of the trial family on an event is refused or reported, so a file that wrote one, valid in 26.1215 and 26.1217, now fails. Other kinds of content, accepted unchecked in 26.1215 and 26.1217, now fail as well:
+  - a value that does not fit the form of a key the schema now defines, such as a `produces` entry written as a text or `repeat: 0`;
+  - a new key on a kind of event that does not take it, such as `stochastic` on a response;
+  - an item whose keys do not go together, such as two control keys, an event with a control key, `parallel` with `do`, or `distribution` without `stochastic: true`;
+  - what the checker now reads: a condition it cannot read, a reference out of place or to an unknown block, a column on an event with a value the column refuses, and a `counterbalanced` or `levels` value whose parameter is not declared, or whose levels its declarations do not list.
+- `examples/XCIT_MOT_02.yaml` describes its task under `task_specs`, with declarations of the four parameters its trial names, and its staircase no longer writes `sampling`.
+
 ## [26.1217] - 2026-12-17
 
 ### Changed

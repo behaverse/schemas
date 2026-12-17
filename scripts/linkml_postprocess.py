@@ -184,7 +184,7 @@ def postprocess_schema(schema: Dict[str, Any], sv: SchemaView) -> Dict[str, Any]
 # A language tag, as the dataset card writes one.
 LANGUAGE_TAG_PATTERN = "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$"
 
-# The six exit conditions, the six kinds of trial event and the three control items.
+# The seven exit conditions, the six kinds of trial event and the three control items.
 _EXIT_KEYS = ["trial_count", "success_count", "failure_count",
               "consecutive_failure_count", "completed_trial_count", "window_duration", "when"]
 _EVENT_KINDS = ["instruction", "stimulus", "options", "response", "outcome", "feedback"]
@@ -337,7 +337,7 @@ def _instrument_shapes(schema: Dict[str, Any]) -> None:
     defs.pop("LanguageContent__identifier_optional", None)
 
 
-    # An exit item: exactly one of the six conditions; a window longer than zero.
+    # An exit item: exactly one of the seven conditions; a window longer than zero.
     defs["ExitCondition"]["oneOf"] = _required_one(_EXIT_KEYS)
     window = defs["ExitCondition"]["properties"]["window_duration"]
     window.pop("minimum", None)
