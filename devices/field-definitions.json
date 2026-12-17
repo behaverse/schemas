@@ -1,6 +1,6 @@
 {
   "schema": "devices",
-  "version": "26.1213",
+  "version": "26.1217",
   "namespace": "https://behaverse.org/schemas/devices",
   "description": "The device roster of a dataset: `devices.csv` at the dataset root, one row per recording device, holding device-lifetime facts — device type and operating system, display geometry, calibration and its provenance, capabilities. Referenced by the trial family's `StudyflowLog.device_id`. Run-lifetime facts (recording engine, viewing distance) stay on the run log.",
   "tables": [

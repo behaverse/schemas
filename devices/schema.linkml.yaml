@@ -12,7 +12,7 @@ id: https://behaverse.org/schemas/devices
 name: devices
 title: "Behaverse Devices Schema"
 description: "The device roster of a dataset: `devices.csv` at the dataset root, one row per recording device, holding device-lifetime facts — device type and operating system, display geometry, calibration and its provenance, capabilities. Referenced by the trial family's `StudyflowLog.device_id`. Run-lifetime facts (recording engine, viewing distance) stay on the run log."
-version: "26.1213"
+version: "26.1217"
 license: MIT
 annotations:
   custom_columns: true

@@ -59,7 +59,7 @@ The agent roster of a dataset: `agents.csv` at the dataset root, one row per age
 ### devices
 The device roster of a dataset: `devices.csv` at the dataset root, one row per recording device, holding device-lifetime facts — device type and platform, display geometry, pixel-density calibration with provenance, capabilities. Runs reference devices via `StudyflowLog.device_id`.
 
-- **Version**: v26.1213  ·  **Source**: [`devices/schema.linkml.yaml`](devices/schema.linkml.yaml)
+- **Version**: v26.1217  ·  **Source**: [`devices/schema.linkml.yaml`](devices/schema.linkml.yaml)
 - **Namespace**: `https://behaverse.org/schemas/devices#`
 - **JSON Schema**: [`devices/schema.json`](devices/schema.json) · **Render artifact**: [`devices/field-definitions.json`](devices/field-definitions.json) · **Docs**: [`devices/README.md`](devices/README.md)
 
