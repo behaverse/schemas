@@ -7,7 +7,7 @@
     },
     "Block": {
       "additionalProperties": false,
-      "description": "One block, in the order the instrument presents it: a block of trials, or an instruction block, which has screens and none of the keys of a block of trials (`parameters`, `feedback`, `exit`, `generators`).",
+      "description": "One block, in the order the instrument presents it: a block of trials, or an instruction block, which has `screens`, `faces`, or `discloses`, and none of the keys of a block of trials (`parameters`, `feedback`, `exit`, `generators`, `task_spec`).",
       "if": {
         "properties": {
           "screens": {}
@@ -17,6 +17,15 @@
         ]
       },
       "properties": {
+        "discloses": {
+          "description": "What an instruction block makes known to the agent: `job`, or parameters a task spec declares. A block with `discloses` is an instruction block, and may leave out `screens`.",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array",
+          "title": "Discloses"
+        },
         "exit": {
           "description": "The conditions that end the block, checked in order after each trial; the first met ends it. A block of trials without `exit` ends when its trials run out.",
           "items": {
@@ -37,11 +46,18 @@
           "title": "Feedback"
         },
         "generators": {
-          "description": "The names of the generators, under the instrument's `generators`, that this block uses.",
-          "items": {
-            "type": "string"
-          },
+          "description": "The generators this block uses: each a name under the instrument's `generators`, or, for a generator that declares `inputs`, a mapping with its `name` and the `inputs` and `outputs` that connect it to the task spec.",
           "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/GeneratorWiring"
+              }
+            ]
+          },
           "title": "Generators"
         },
         "name": {
@@ -68,8 +84,26 @@
           "type": "boolean",
           "title": "Standalone Only"
         },
+        "task_spec": {
+          "description": "The task spec whose trials the block presents, by its name under `task_specs`; or, in a block whose generator interleaves several, the list of their names. Required on every block of trials when `task_specs` has two entries or more.",
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          ],
+          "title": "Task Spec"
+        },
         "type": {
-          "description": "The block's type, from the trial family's block types (`tutorial`, `practice`, `test`, `instruction`). The list is not closed; whether a block is an instruction block is decided by its `screens` or `faces`.",
+          "description": "The block's type, from the trial family's block types (`tutorial`, `practice`, `test`, `instruction`). The list is not closed; whether a block is an instruction block is decided by its `screens`, `faces`, or `discloses`.",
           "type": "string",
           "title": "Type"
         }
@@ -106,6 +140,11 @@
                 "required": [
                   "faces"
                 ]
+              },
+              {
+                "required": [
+                  "discloses"
+                ]
               }
             ]
           },
@@ -131,6 +170,11 @@
                   "required": [
                     "generators"
                   ]
+                },
+                {
+                  "required": [
+                    "task_spec"
+                  ]
                 }
               ]
             }
@@ -138,9 +182,33 @@
         }
       ]
     },
+    "Evaluation": {
+      "additionalProperties": false,
+      "description": "How the response is judged.",
+      "properties": {
+        "depends_on": {
+          "description": "What the evaluation is computed from: the response and the expectation, usually.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Depends On"
+        },
+        "via": {
+          "description": "How, in a few words.",
+          "type": "string",
+          "title": "Via"
+        }
+      },
+      "title": "Evaluation",
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
+    },
     "ExitCondition": {
       "additionalProperties": false,
-      "description": "One condition that ends a block. Exactly one of the six keys.",
+      "description": "One condition that ends a block. Exactly one of the seven keys.",
       "properties": {
         "completed_trial_count": {
           "description": "This many trials in which every response was given; a trial with a missed response is recorded and not counted.",
@@ -171,6 +239,12 @@
           "minimum": 1,
           "type": "integer",
           "title": "Trial Count"
+        },
+        "when": {
+          "description": "A condition on a value the block's generators produce, which ends the block when it holds after a trial (`criterion_reached`).",
+          "type": "string",
+          "minLength": 1,
+          "title": "When"
         },
         "window_duration": {
           "description": "The time allowed for the block, in seconds, counted from its start.",
@@ -214,8 +288,52 @@
           "required": [
             "window_duration"
           ]
+        },
+        {
+          "required": [
+            "when"
+          ]
         }
       ]
+    },
+    "Expectation": {
+      "additionalProperties": false,
+      "description": "What the job defines as correct on a trial.",
+      "properties": {
+        "accepts": {
+          "$ref": "#/$defs/ExpectationAcceptsEnum",
+          "description": "Whether one response is correct, any of several, or all of several; `one` when left out.",
+          "title": "Accepts"
+        },
+        "depends_on": {
+          "description": "What the expectation is computed from.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Depends On"
+        },
+        "via": {
+          "description": "How, in a few words.",
+          "type": "string",
+          "title": "Via"
+        }
+      },
+      "title": "Expectation",
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
+    },
+    "ExpectationAcceptsEnum": {
+      "description": "Whether one response is correct on a trial, any of several, or all of several.",
+      "enum": [
+        "one",
+        "any_of",
+        "all_of"
+      ],
+      "title": "ExpectationAcceptsEnum",
+      "type": "string"
     },
     "Face": {
       "additionalProperties": false,
@@ -266,23 +384,72 @@
       }
     },
     "Generator": {
-      "additionalProperties": true,
-      "description": "How the values of a trial, or of a sequence of trials, are generated. Keys beyond the outline are accepted unchecked in this version.",
+      "additionalProperties": false,
+      "description": "How the values of a trial, or of a sequence of trials, are generated.",
       "properties": {
+        "adds": {
+          "description": "On a generator that interleaves: the declarations of the trial parameters it produces itself (`selected_task`), which no task spec declares.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/ParameterDeclaration"
+          },
+          "title": "Adds"
+        },
         "applies": {
           "$ref": "#/$defs/GeneratorAppliesEnum",
           "description": "Whether the generator produces the content of one trial or the sequence of trials.",
           "title": "Applies"
+        },
+        "code": {
+          "description": "The code of a generator written once, as a text.",
+          "type": "string",
+          "title": "Code"
+        },
+        "delegates": {
+          "description": "On a generator that interleaves: a mapping from each task spec to the generator that produces its trials.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": "Delegates"
+        },
+        "inputs": {
+          "description": "The inputs of a generator written to be reused, under its own names, each with a `type` and a `description`; a block that uses it says what each reads.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/GeneratorInput"
+          },
+          "title": "Inputs"
         },
         "name": {
           "description": "The generator's name, as a block's `generators` names it.",
           "type": "string",
           "title": "Name"
         },
-        "produces": {
-          "description": "What the generator produces: a mapping from a value's name to a description of it.",
+        "parameters": {
+          "description": "The declarations of the generator's own parameters (`scope: generator`); their values are given by the instrument's or a block's `parameters`.",
           "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/ParameterDeclaration"
+          },
+          "title": "Parameters"
+        },
+        "produces": {
+          "description": "What the generator produces: a mapping from a parameter's name to how its values are produced. A value no task spec declares is declared in its entry (`type`, `levels`, `unit`, `description`).",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/ProducedValue"
+          },
           "title": "Produces"
+        },
+        "selects_among": {
+          "description": "On a generator that interleaves the trials of several task specs: the task specs, by their names under `task_specs`.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Selects Among"
         }
       },
       "required": [
@@ -291,7 +458,10 @@
         "produces"
       ],
       "title": "Generator",
-      "type": "object"
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
     },
     "GeneratorAppliesEnum": {
       "description": "Whether a generator produces the content of one trial or the sequence of trials.",
@@ -302,24 +472,141 @@
       "title": "GeneratorAppliesEnum",
       "type": "string"
     },
-    "Generator__identifier_optional": {
-      "additionalProperties": true,
-      "description": "How the values of a trial, or of a sequence of trials, are generated. Keys beyond the outline are accepted unchecked in this version.",
+    "GeneratorChosenByEnum": {
+      "description": "How a generator chooses the values of a parameter over the trials of a block.",
+      "enum": [
+        "independent_draws",
+        "exact_frequencies",
+        "preset_list"
+      ],
+      "title": "GeneratorChosenByEnum",
+      "type": "string"
+    },
+    "GeneratorInput": {
+      "additionalProperties": false,
+      "description": "One input of a generator written to be reused.",
       "properties": {
+        "description": {
+          "description": "What it is.",
+          "type": "string",
+          "title": "Description"
+        },
+        "type": {
+          "description": "Its type.",
+          "type": "string",
+          "title": "Type"
+        }
+      },
+      "title": "GeneratorInput",
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
+    },
+    "GeneratorWiring": {
+      "additionalProperties": false,
+      "description": "A block's use of a generator that declares `inputs`.",
+      "properties": {
+        "inputs": {
+          "description": "A mapping from each input of the generator to what it reads in the task (`correct: previous.evaluation`).",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": "Inputs"
+        },
+        "name": {
+          "description": "The generator, by its name under `generators`.",
+          "type": "string",
+          "title": "Name"
+        },
+        "outputs": {
+          "description": "A mapping from each value the generator produces to the parameter of the task spec it fills (`level: contrast_step`).",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": "Outputs"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "GeneratorWiring",
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
+    },
+    "Generator__identifier_optional": {
+      "additionalProperties": false,
+      "description": "How the values of a trial, or of a sequence of trials, are generated.",
+      "properties": {
+        "adds": {
+          "description": "On a generator that interleaves: the declarations of the trial parameters it produces itself (`selected_task`), which no task spec declares.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/ParameterDeclaration"
+          },
+          "title": "Adds"
+        },
         "applies": {
           "$ref": "#/$defs/GeneratorAppliesEnum",
           "description": "Whether the generator produces the content of one trial or the sequence of trials.",
           "title": "Applies"
+        },
+        "code": {
+          "description": "The code of a generator written once, as a text.",
+          "type": "string",
+          "title": "Code"
+        },
+        "delegates": {
+          "description": "On a generator that interleaves: a mapping from each task spec to the generator that produces its trials.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": "Delegates"
+        },
+        "inputs": {
+          "description": "The inputs of a generator written to be reused, under its own names, each with a `type` and a `description`; a block that uses it says what each reads.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/GeneratorInput"
+          },
+          "title": "Inputs"
         },
         "name": {
           "description": "The generator's name, as a block's `generators` names it.",
           "type": "string",
           "title": "Name"
         },
-        "produces": {
-          "description": "What the generator produces: a mapping from a value's name to a description of it.",
+        "parameters": {
+          "description": "The declarations of the generator's own parameters (`scope: generator`); their values are given by the instrument's or a block's `parameters`.",
           "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/ParameterDeclaration"
+          },
+          "title": "Parameters"
+        },
+        "produces": {
+          "description": "What the generator produces: a mapping from a parameter's name to how its values are produced. A value no task spec declares is declared in its entry (`type`, `levels`, `unit`, `description`).",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/ProducedValue"
+          },
           "title": "Produces"
+        },
+        "selects_among": {
+          "description": "On a generator that interleaves the trials of several task specs: the task specs, by their names under `task_specs`.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Selects Among"
         }
       },
       "required": [
@@ -327,7 +614,10 @@
         "produces"
       ],
       "title": "Generator",
-      "type": "object"
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
     },
     "Instrument": {
       "additionalProperties": false,
@@ -349,6 +639,22 @@
           },
           "type": "array",
           "title": "Continues"
+        },
+        "contrasts": {
+          "description": "Comparisons between the levels of a parameter, each a quantity the instrument measures: a mapping from a contrast's name to a mapping from a parameter's name to the weight of each of its levels (`conflict_cost: {congruency: {congruent: 1, incongruent: -1}}`).",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "type": "number"
+              }
+            }
+          },
+          "title": "Contrasts"
         },
         "description": {
           "description": "What the instrument is, in words.",
@@ -380,7 +686,7 @@
           "additionalProperties": {
             "$ref": "#/$defs/Generator__identifier_optional"
           },
-          "description": "How values are generated, within a trial or across trials: a mapping from a generator's name to its entry. A block names the generators it uses. This version checks the outline only.",
+          "description": "How values are generated, within a trial or across trials: a mapping from a generator's name to its entry. A block names the generators it uses.",
           "type": "object",
           "title": "Generators"
         },
@@ -426,8 +732,16 @@
           "type": "string",
           "title": "Task Family"
         },
+        "task_specs": {
+          "additionalProperties": {
+            "$ref": "#/$defs/TaskSpec__identifier_optional"
+          },
+          "description": "The tasks whose trials the instrument presents: a mapping from a task spec's name to its entry. A block of trials names the entry it presents under `task_spec`.",
+          "type": "object",
+          "title": "Task Specs"
+        },
         "trial": {
-          "description": "The trial, as a list of events in order, each of one of six kinds: instruction, stimulus, options, response, outcome, feedback. This version checks the outline only: an event's kind and its `depends_on`, `via` and `discloses`. Control items (`repeat`, `parallel`, `if`) and further keys are accepted unchecked; their full form follows in a later version.",
+          "description": "Replaced by `task_specs`, and removed in the next breaking release: the trial of a file that describes one task, as a list of items. A file gives `trial` or `task_specs`, not both.",
           "items": {
             "$ref": "#/$defs/TrialItem"
           },
@@ -452,6 +766,42 @@
         "name"
       ],
       "title": "Instrument",
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      },
+      "allOf": [
+        {
+          "not": {
+            "required": [
+              "trial",
+              "task_specs"
+            ]
+          }
+        }
+      ]
+    },
+    "Job": {
+      "additionalProperties": false,
+      "description": "What the agent should do.",
+      "properties": {
+        "job_description": {
+          "description": "The operation with its objects (`estimate-own-performance`), as the trial family's `job_description` writes it.",
+          "type": "string",
+          "title": "Job Description"
+        },
+        "job_type": {
+          "description": "The operation, as a verb (`estimate`), as the trial family's `job_type` writes it.",
+          "type": "string",
+          "title": "Job Type"
+        },
+        "name": {
+          "description": "The job's name, where the task has several jobs.",
+          "type": "string",
+          "title": "Name"
+        }
+      },
+      "title": "Job",
       "type": "object",
       "patternProperties": {
         "^custom_[a-z][a-z0-9_]*$": {}
@@ -510,6 +860,207 @@
         "^custom_[a-z][a-z0-9_]*$": {}
       }
     },
+    "ParameterConfiguresEnum": {
+      "description": "What a parameter is about.",
+      "enum": [
+        "content",
+        "condition",
+        "mechanics",
+        "timing",
+        "layout",
+        "schedule"
+      ],
+      "title": "ParameterConfiguresEnum",
+      "type": "string"
+    },
+    "ParameterDeclaration": {
+      "additionalProperties": false,
+      "description": "What a parameter is and where its value comes from.",
+      "properties": {
+        "carries_over": {
+          "description": "True when a parameter with `origin: state` continues from the last trial of the previous block rather than starting anew.",
+          "type": "boolean",
+          "title": "Carries Over"
+        },
+        "configures": {
+          "$ref": "#/$defs/ParameterConfiguresEnum",
+          "description": "What it is about.",
+          "title": "Configures"
+        },
+        "depends_on": {
+          "description": "For a derived or calibrated parameter, what it is computed from.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Depends On"
+        },
+        "description": {
+          "description": "What it is, in words.",
+          "type": "string",
+          "title": "Description"
+        },
+        "distribution": {
+          "description": "The form of the random component, when `stochastic` is true.",
+          "type": "string",
+          "title": "Distribution"
+        },
+        "levels": {
+          "description": "The values it can take.",
+          "items": {
+            "$ref": "#/$defs/Anything"
+          },
+          "type": "array",
+          "title": "Levels"
+        },
+        "of": {
+          "description": "The name of the event of the trial that the parameter configures.",
+          "type": "string",
+          "title": "Of"
+        },
+        "origin": {
+          "$ref": "#/$defs/ParameterOriginEnum",
+          "description": "Where its value comes from; `declared` when left out.",
+          "title": "Origin"
+        },
+        "scope": {
+          "$ref": "#/$defs/ParameterScopeEnum",
+          "description": "What the parameter belongs to.",
+          "title": "Scope"
+        },
+        "stochastic": {
+          "description": "True when a random component remains.",
+          "type": "boolean",
+          "title": "Stochastic"
+        },
+        "type": {
+          "description": "Its type (`string`, `count`, `continuous`, `boolean`, `range`, `list`); the list is not closed.",
+          "type": "string",
+          "title": "Type"
+        },
+        "unit": {
+          "description": "The unit of its values.",
+          "type": "string",
+          "title": "Unit"
+        },
+        "via": {
+          "description": "How, in a few words.",
+          "type": "string",
+          "title": "Via"
+        }
+      },
+      "required": [
+        "scope"
+      ],
+      "title": "ParameterDeclaration",
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
+    },
+    "ParameterOriginEnum": {
+      "description": "Where a parameter's value comes from.",
+      "enum": [
+        "declared",
+        "derived",
+        "state",
+        "calibrated"
+      ],
+      "title": "ParameterOriginEnum",
+      "type": "string"
+    },
+    "ParameterScopeEnum": {
+      "description": "What a parameter belongs to, and the grain at which its value is fixed.",
+      "enum": [
+        "trial",
+        "block",
+        "constant",
+        "generator"
+      ],
+      "title": "ParameterScopeEnum",
+      "type": "string"
+    },
+    "ProducedValue": {
+      "additionalProperties": false,
+      "description": "How a generator produces the values of one parameter.",
+      "properties": {
+        "chosen_by": {
+          "$ref": "#/$defs/GeneratorChosenByEnum",
+          "description": "How the values are chosen over the trials of a block.",
+          "title": "Chosen By"
+        },
+        "depends_on": {
+          "description": "What the value is computed from.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Depends On"
+        },
+        "description": {
+          "description": "For a value no task spec declares: what it is.",
+          "type": "string",
+          "title": "Description"
+        },
+        "distribution": {
+          "description": "The form of the random component, when `stochastic` is true.",
+          "type": "string",
+          "title": "Distribution"
+        },
+        "in_blocks": {
+          "description": "The types of the blocks in which the entry applies, when not all.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "In Blocks"
+        },
+        "levels": {
+          "description": "For a value no task spec declares: the values it can take.",
+          "items": {
+            "$ref": "#/$defs/Anything"
+          },
+          "type": "array",
+          "title": "Levels"
+        },
+        "sampling": {
+          "description": "Replaced by `chosen_by`, and removed in the next breaking release: how the values were assigned, as a text (`random`, `balanced`, `fixed_order`, `counterbalanced`, `adaptive`). An entry gives `sampling` or `chosen_by`, not both.",
+          "type": "string",
+          "title": "Sampling"
+        },
+        "stochastic": {
+          "description": "True when a random component remains.",
+          "type": "boolean",
+          "title": "Stochastic"
+        },
+        "type": {
+          "description": "For a value no task spec declares: its type.",
+          "type": "string",
+          "title": "Type"
+        },
+        "unit": {
+          "description": "For a value no task spec declares: its unit.",
+          "type": "string",
+          "title": "Unit"
+        },
+        "via": {
+          "description": "How, in a few words.",
+          "type": "string",
+          "title": "Via"
+        }
+      },
+      "title": "ProducedValue",
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      },
+      "not": {
+        "required": [
+          "sampling",
+          "chosen_by"
+        ]
+      }
+    },
     "Screen": {
       "additionalProperties": false,
       "description": "One instruction screen: a page the agent sees and leaves.",
@@ -562,12 +1113,246 @@
         "^custom_[a-z][a-z0-9_]*$": {}
       }
     },
+    "TaskSpec": {
+      "additionalProperties": false,
+      "description": "One task whose trials the instrument presents: what the agent should do, the task's parameters, its trial, and what makes a response correct.",
+      "properties": {
+        "evaluation": {
+          "description": "How the response is judged: a mapping with `depends_on` and `via`; where `job` is a list, a mapping from a job's name to such a mapping. Left out where the task has none.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Evaluation"
+            },
+            {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": {
+                "not": {
+                  "enum": [
+                    "depends_on",
+                    "via"
+                  ]
+                }
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/Evaluation"
+              }
+            }
+          ],
+          "title": "Evaluation"
+        },
+        "expectation": {
+          "description": "What the job defines as correct on a trial: a mapping with `depends_on`, `via`, and `accepts`; where `job` is a list, a mapping from a job's name to such a mapping. Left out where the task has none.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Expectation"
+            },
+            {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": {
+                "not": {
+                  "enum": [
+                    "accepts",
+                    "depends_on",
+                    "via"
+                  ]
+                }
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/Expectation"
+              }
+            }
+          ],
+          "title": "Expectation"
+        },
+        "job": {
+          "description": "What the agent should do: a mapping with `job_type` and `job_description`; or, where the task has several jobs, a list of such mappings, each with a `name`.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Job"
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/Job"
+                  },
+                  {
+                    "required": [
+                      "name"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "title": "Job"
+        },
+        "name": {
+          "description": "The task spec's name, as a block's `task_spec` names it.",
+          "type": "string",
+          "title": "Name"
+        },
+        "parameters": {
+          "description": "The declarations of the task spec's parameters: a mapping from a parameter's name to its declaration, whose `origin` says where the value comes from.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/ParameterDeclaration"
+          },
+          "title": "Parameters"
+        },
+        "requires_generator": {
+          "description": "The name of an entry of `generators` that the task's identity includes (the drift of the two-step task's reward probabilities).",
+          "type": "string",
+          "title": "Requires Generator"
+        },
+        "trial": {
+          "description": "The trial, as a list of items in order.",
+          "items": {
+            "$ref": "#/$defs/TrialItem"
+          },
+          "type": "array",
+          "title": "Trial"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "TaskSpec",
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
+    },
+    "TaskSpec__identifier_optional": {
+      "additionalProperties": false,
+      "description": "One task whose trials the instrument presents: what the agent should do, the task's parameters, its trial, and what makes a response correct.",
+      "properties": {
+        "evaluation": {
+          "description": "How the response is judged: a mapping with `depends_on` and `via`; where `job` is a list, a mapping from a job's name to such a mapping. Left out where the task has none.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Evaluation"
+            },
+            {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": {
+                "not": {
+                  "enum": [
+                    "depends_on",
+                    "via"
+                  ]
+                }
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/Evaluation"
+              }
+            }
+          ],
+          "title": "Evaluation"
+        },
+        "expectation": {
+          "description": "What the job defines as correct on a trial: a mapping with `depends_on`, `via`, and `accepts`; where `job` is a list, a mapping from a job's name to such a mapping. Left out where the task has none.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Expectation"
+            },
+            {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": {
+                "not": {
+                  "enum": [
+                    "accepts",
+                    "depends_on",
+                    "via"
+                  ]
+                }
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/Expectation"
+              }
+            }
+          ],
+          "title": "Expectation"
+        },
+        "job": {
+          "description": "What the agent should do: a mapping with `job_type` and `job_description`; or, where the task has several jobs, a list of such mappings, each with a `name`.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Job"
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/Job"
+                  },
+                  {
+                    "required": [
+                      "name"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "title": "Job"
+        },
+        "name": {
+          "description": "The task spec's name, as a block's `task_spec` names it.",
+          "type": "string",
+          "title": "Name"
+        },
+        "parameters": {
+          "description": "The declarations of the task spec's parameters: a mapping from a parameter's name to its declaration, whose `origin` says where the value comes from.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/ParameterDeclaration"
+          },
+          "title": "Parameters"
+        },
+        "requires_generator": {
+          "description": "The name of an entry of `generators` that the task's identity includes (the drift of the two-step task's reward probabilities).",
+          "type": "string",
+          "title": "Requires Generator"
+        },
+        "trial": {
+          "description": "The trial, as a list of items in order.",
+          "items": {
+            "$ref": "#/$defs/TrialItem"
+          },
+          "type": "array",
+          "title": "Trial"
+        }
+      },
+      "required": [],
+      "title": "TaskSpec",
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
+    },
     "TrialItem": {
       "additionalProperties": true,
-      "description": "An event of the trial, of one of six kinds, or a control item (`repeat`, `parallel`, `if`). Keys beyond the outline are accepted unchecked in this version.",
+      "description": "An item of a trial: an event, which has exactly one of the six kind keys and the event's own keys, or a control item, which has exactly one of `repeat`, `parallel`, and `if`. An event may also carry a column of the trial family's `Response`, `Stimulus`, or `Option` table, by its name.",
       "properties": {
+        "components": {
+          "description": "What is displayed about each option, by name (`amount`, `probability`). On an options event.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Components"
+        },
         "depends_on": {
-          "description": "What the event's content is computed from: earlier events of the trial, or parameters.",
+          "description": "What the event's content is computed from: parameters, earlier events of the trial, or the other references the instrument file defines.",
           "items": {
             "type": "string"
           },
@@ -575,17 +1360,45 @@
           "title": "Depends On"
         },
         "discloses": {
-          "description": "Which hidden facts the event makes known to the agent.",
+          "description": "The hidden facts the event makes known to the agent: `job`, `expectation`, `evaluation`, or parameters.",
           "items": {
             "type": "string"
           },
           "type": "array",
           "title": "Discloses"
         },
+        "distribution": {
+          "description": "The form of the random component (`bernoulli`, `gaussian`, `uniform`, `random_walk`), when `stochastic` is true.",
+          "type": "string",
+          "title": "Distribution"
+        },
+        "do": {
+          "description": "The items a `repeat` or an `if` controls, in order.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/TrialItem"
+          },
+          "title": "Do"
+        },
         "feedback": {
           "description": "A feedback event, by its name: how the response was judged, told to the agent.",
           "type": "string",
           "title": "Feedback"
+        },
+        "if": {
+          "description": "A control item whose items of `do` occur only when the condition holds (`trial_type is stop`).",
+          "type": "string",
+          "minLength": 1,
+          "title": "If"
+        },
+        "in_blocks": {
+          "description": "The types of the blocks in which the event occurs, when not all (`practice`).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "In Blocks"
         },
         "instruction": {
           "description": "An instruction event, by its name: it tells the agent what responses are wanted.",
@@ -602,6 +1415,49 @@
           "type": "string",
           "title": "Outcome"
         },
+        "parallel": {
+          "description": "A control item whose groups of items run at the same time: a list of two or more groups, each a list of items.",
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/TrialItem"
+            }
+          },
+          "title": "Parallel"
+        },
+        "repeat": {
+          "description": "A control item that repeats the items of `do`: a whole number of times, the number a parameter gives (`set_size`), or until a condition holds (`{until: \"choice is collect\"}`).",
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "object",
+              "required": [
+                "until"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "until": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "patternProperties": {
+                "^custom_[a-z][a-z0-9_]*$": {}
+              }
+            }
+          ],
+          "title": "Repeat"
+        },
         "response": {
           "description": "A response event, by its name: the agent's action.",
           "type": "string",
@@ -612,43 +1468,1106 @@
           "type": "string",
           "title": "Stimulus"
         },
+        "stochastic": {
+          "description": "True when a random component remains in how the event's content is computed. Not on a response.",
+          "type": "boolean",
+          "title": "Stochastic"
+        },
+        "veridical": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "False when what the event presents differs from the true value; or the name of a boolean trial parameter that says so on each trial (`cue_valid`). On a stimulus, a feedback, or an outcome; true when left out.",
+          "title": "Veridical"
+        },
         "via": {
-          "description": "How, in a few words.",
+          "description": "How the content is computed from what `depends_on` lists, in a few words.",
           "type": "string",
           "title": "Via"
+        },
+        "visible_at_response": {
+          "description": "False when the stimulus is gone before the agent can respond. On a stimulus; true when left out.",
+          "type": "boolean",
+          "title": "Visible At Response"
         }
       },
       "title": "TrialItem",
       "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
       "oneOf": [
         {
           "required": [
             "instruction"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "repeat"
+                ]
+              },
+              {
+                "required": [
+                  "parallel"
+                ]
+              },
+              {
+                "required": [
+                  "if"
+                ]
+              },
+              {
+                "required": [
+                  "do"
+                ]
+              }
+            ]
+          },
+          "allOf": [
+            {
+              "if": {
+                "required": [
+                  "stochastic"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "instruction"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "options"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "outcome"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "feedback"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "distribution"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "instruction"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "options"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "outcome"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "feedback"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "veridical"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "feedback"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "outcome"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "visible_at_response"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "components"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "options"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "distribution"
+                ]
+              },
+              "then": {
+                "required": [
+                  "stochastic"
+                ],
+                "properties": {
+                  "stochastic": {
+                    "const": true
+                  }
+                }
+              }
+            }
           ]
         },
         {
           "required": [
             "stimulus"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "repeat"
+                ]
+              },
+              {
+                "required": [
+                  "parallel"
+                ]
+              },
+              {
+                "required": [
+                  "if"
+                ]
+              },
+              {
+                "required": [
+                  "do"
+                ]
+              }
+            ]
+          },
+          "allOf": [
+            {
+              "if": {
+                "required": [
+                  "stochastic"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "instruction"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "options"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "outcome"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "feedback"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "distribution"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "instruction"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "options"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "outcome"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "feedback"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "veridical"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "feedback"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "outcome"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "visible_at_response"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "components"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "options"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "distribution"
+                ]
+              },
+              "then": {
+                "required": [
+                  "stochastic"
+                ],
+                "properties": {
+                  "stochastic": {
+                    "const": true
+                  }
+                }
+              }
+            }
           ]
         },
         {
           "required": [
             "options"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "repeat"
+                ]
+              },
+              {
+                "required": [
+                  "parallel"
+                ]
+              },
+              {
+                "required": [
+                  "if"
+                ]
+              },
+              {
+                "required": [
+                  "do"
+                ]
+              }
+            ]
+          },
+          "allOf": [
+            {
+              "if": {
+                "required": [
+                  "stochastic"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "instruction"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "options"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "outcome"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "feedback"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "distribution"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "instruction"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "options"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "outcome"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "feedback"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "veridical"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "feedback"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "outcome"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "visible_at_response"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "components"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "options"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "distribution"
+                ]
+              },
+              "then": {
+                "required": [
+                  "stochastic"
+                ],
+                "properties": {
+                  "stochastic": {
+                    "const": true
+                  }
+                }
+              }
+            }
           ]
         },
         {
           "required": [
             "response"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "repeat"
+                ]
+              },
+              {
+                "required": [
+                  "parallel"
+                ]
+              },
+              {
+                "required": [
+                  "if"
+                ]
+              },
+              {
+                "required": [
+                  "do"
+                ]
+              }
+            ]
+          },
+          "allOf": [
+            {
+              "if": {
+                "required": [
+                  "stochastic"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "instruction"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "options"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "outcome"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "feedback"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "distribution"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "instruction"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "options"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "outcome"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "feedback"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "veridical"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "feedback"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "outcome"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "visible_at_response"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "components"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "options"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "distribution"
+                ]
+              },
+              "then": {
+                "required": [
+                  "stochastic"
+                ],
+                "properties": {
+                  "stochastic": {
+                    "const": true
+                  }
+                }
+              }
+            }
           ]
         },
         {
           "required": [
             "outcome"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "repeat"
+                ]
+              },
+              {
+                "required": [
+                  "parallel"
+                ]
+              },
+              {
+                "required": [
+                  "if"
+                ]
+              },
+              {
+                "required": [
+                  "do"
+                ]
+              }
+            ]
+          },
+          "allOf": [
+            {
+              "if": {
+                "required": [
+                  "stochastic"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "instruction"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "options"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "outcome"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "feedback"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "distribution"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "instruction"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "options"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "outcome"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "feedback"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "veridical"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "feedback"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "outcome"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "visible_at_response"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "components"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "options"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "distribution"
+                ]
+              },
+              "then": {
+                "required": [
+                  "stochastic"
+                ],
+                "properties": {
+                  "stochastic": {
+                    "const": true
+                  }
+                }
+              }
+            }
           ]
         },
         {
           "required": [
             "feedback"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "repeat"
+                ]
+              },
+              {
+                "required": [
+                  "parallel"
+                ]
+              },
+              {
+                "required": [
+                  "if"
+                ]
+              },
+              {
+                "required": [
+                  "do"
+                ]
+              }
+            ]
+          },
+          "allOf": [
+            {
+              "if": {
+                "required": [
+                  "stochastic"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "instruction"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "options"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "outcome"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "feedback"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "distribution"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "instruction"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "options"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "outcome"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "feedback"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "veridical"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "feedback"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "outcome"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "visible_at_response"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "stimulus"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "components"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "options"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "distribution"
+                ]
+              },
+              "then": {
+                "required": [
+                  "stochastic"
+                ],
+                "properties": {
+                  "stochastic": {
+                    "const": true
+                  }
+                }
+              }
+            }
           ]
         },
         {
@@ -686,7 +2605,7 @@
               }
             ]
           },
-          "anyOf": [
+          "oneOf": [
             {
               "required": [
                 "repeat"
@@ -701,6 +2620,62 @@
               "required": [
                 "if"
               ]
+            }
+          ],
+          "propertyNames": {
+            "anyOf": [
+              {
+                "enum": [
+                  "repeat",
+                  "parallel",
+                  "if",
+                  "do"
+                ]
+              },
+              {
+                "pattern": "^custom_[a-z][a-z0-9_]*$"
+              }
+            ]
+          },
+          "allOf": [
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "repeat"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "if"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "required": [
+                  "do"
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "parallel"
+                ]
+              },
+              "then": {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "do"
+                      ]
+                    }
+                  ]
+                }
+              }
             }
           ]
         }
@@ -1005,6 +2980,22 @@
       "type": "array",
       "title": "Continues"
     },
+    "contrasts": {
+      "description": "Comparisons between the levels of a parameter, each a quantity the instrument measures: a mapping from a contrast's name to a mapping from a parameter's name to the weight of each of its levels (`conflict_cost: {congruency: {congruent: 1, incongruent: -1}}`).",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "minProperties": 1,
+        "additionalProperties": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "number"
+          }
+        }
+      },
+      "title": "Contrasts"
+    },
     "description": {
       "description": "What the instrument is, in words.",
       "type": "string",
@@ -1035,7 +3026,7 @@
       "additionalProperties": {
         "$ref": "#/$defs/Generator__identifier_optional"
       },
-      "description": "How values are generated, within a trial or across trials: a mapping from a generator's name to its entry. A block names the generators it uses. This version checks the outline only.",
+      "description": "How values are generated, within a trial or across trials: a mapping from a generator's name to its entry. A block names the generators it uses.",
       "type": "object",
       "title": "Generators"
     },
@@ -1081,8 +3072,16 @@
       "type": "string",
       "title": "Task Family"
     },
+    "task_specs": {
+      "additionalProperties": {
+        "$ref": "#/$defs/TaskSpec__identifier_optional"
+      },
+      "description": "The tasks whose trials the instrument presents: a mapping from a task spec's name to its entry. A block of trials names the entry it presents under `task_spec`.",
+      "type": "object",
+      "title": "Task Specs"
+    },
     "trial": {
-      "description": "The trial, as a list of events in order, each of one of six kinds: instruction, stimulus, options, response, outcome, feedback. This version checks the outline only: an event's kind and its `depends_on`, `via` and `discloses`. Control items (`repeat`, `parallel`, `if`) and further keys are accepted unchecked; their full form follows in a later version.",
+      "description": "Replaced by `task_specs`, and removed in the next breaking release: the trial of a file that describes one task, as a list of items. A file gives `trial` or `task_specs`, not both.",
       "items": {
         "$ref": "#/$defs/TrialItem"
       },
@@ -1111,5 +3110,15 @@
   "version": "26.1217",
   "patternProperties": {
     "^custom_[a-z][a-z0-9_]*$": {}
-  }
+  },
+  "allOf": [
+    {
+      "not": {
+        "required": [
+          "trial",
+          "task_specs"
+        ]
+      }
+    }
+  ]
 }

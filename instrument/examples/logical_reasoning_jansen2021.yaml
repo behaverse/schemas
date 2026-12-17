@@ -1,0 +1,145 @@
+# The logical reasoning study of Jansen, Rafferty and Griffiths (2021), Nature Human Behaviour,
+# 5, 756-763, as its online survey administered it: two task specs presented in three blocks of
+# trials. The values are the survey's; the names of the four blocks, the instruction block among
+# them, are made up.
+instrument_id: "logical_reasoning_jansen2021"
+name: "Logical reasoning, with a self-assessment before and after the test"
+description: "An instruction, a first self-assessment of five questions, a test of 20 logical reasoning problems with five answer choices each, and a second self-assessment of the same five questions. The agent is never told which of its answers are correct, or how many."
+blocks:
+  - name: "instructions"  # made up
+    type: "instruction"
+    discloses: [job]
+  - name: "assessment_before"  # made up
+    type: "test"
+    task_spec: self_assessment
+    generators: [self_assessment_question_order]
+    parameters:
+      assessment_time: before_test
+    exit:
+      - trial_count: 5
+  - name: "test"  # made up
+    type: "test"
+    task_spec: logical_reasoning
+    generators: [logical_reasoning_shuffled_items]
+    exit:
+      - trial_count: 20
+  - name: "assessment_after"  # made up
+    type: "test"
+    task_spec: self_assessment
+    generators: [self_assessment_question_order]
+    parameters:
+      assessment_time: after_test
+    exit:
+      - trial_count: 5
+task_specs:
+  logical_reasoning:
+    job:
+      job_type: choose
+      job_description: choose-best-answer-choice
+    parameters:
+      item:
+        scope: trial
+        origin: declared
+        configures: content
+        type: string
+        of: problem
+        description: "which problem of item_set the trial presents."
+      item_set:
+        scope: constant
+        configures: content
+        type: list
+        description: "the problems of the test, each a brief passage or statement, a question about its reasoning or about what can be inferred from it, and five answer choices."
+      answer_key:
+        scope: constant
+        configures: mechanics
+        type: list
+        description: "for each problem of item_set, in its order, which of its five answer choices is the best answer."
+    trial:
+      - stimulus: problem
+        stimulus_structure: unitary
+        depends_on: [item, item_set]
+        discloses: [item]
+      - options: answer_choices
+        option_count: 5
+        depends_on: [item, item_set]
+      - response: answer
+        response_type: choice
+        response_structure: unitary
+    expectation:
+      depends_on: [item, answer_key]
+      via: "the answer choice that answer_key gives as the best answer to the problem"
+    evaluation:
+      depends_on: [answer, expectation]
+      via: "correct when the chosen answer choice is the expected one"
+  self_assessment:
+    job:
+      job_type: estimate
+      job_description: estimate-own-performance
+    parameters:
+      question:
+        scope: trial
+        origin: declared
+        configures: content
+        type: string
+        of: question
+        description: "which judgment the trial asks for: the agent's general ability in the domain of the test, as a percentile of the participants (ability_percentile), the number of the test's problems the agent answers correctly (score_estimate), the agent's performance on the test as a percentile of the participants (performance_percentile), how difficult the problems are for the agent (difficulty_for_self), or how difficult they are for the average participant (difficulty_for_average)."
+      assessment_time:
+        scope: block
+        origin: declared
+        configures: content
+        type: string
+        description: "whether the questions are asked before the test, about the test to come (before_test), or after it, about the test just completed (after_test)."
+      percentile_range:
+        scope: constant
+        configures: content
+        type: range
+        description: "the bounds of the whole numbers on which the two percentiles are given."
+      score_range:
+        scope: constant
+        configures: content
+        type: range
+        description: "the bounds of the whole numbers from which the score estimate is chosen."
+      difficulty_range:
+        scope: constant
+        configures: content
+        type: range
+        description: "the bounds of the whole numbers on which the two difficulties are rated, the lower bound very easy and the upper bound very difficult."
+    trial:
+      - stimulus: question
+        stimulus_structure: unitary
+        depends_on: [question, assessment_time]
+        discloses: [job, question, assessment_time]
+      - options: scale
+        depends_on: [question, percentile_range, score_range, difficulty_range]
+        via: "the whole numbers of the range of the question: percentile_range for the two percentiles, score_range for the score estimate, and difficulty_range for the two difficulties"
+      - response: estimate
+        response_type: rating
+        response_structure: unitary
+generators:
+  logical_reasoning_shuffled_items:
+    applies: across_trials
+    produces:
+      item:
+        chosen_by: exact_frequencies
+        depends_on: [item_set]
+        via: "each problem of item_set on exactly one trial of the block, in an order shuffled anew for each agent"
+  self_assessment_question_order:
+    applies: across_trials
+    produces:
+      question:
+        chosen_by: preset_list
+        depends_on: [question_list]
+        via: "the questions of question_list, one on each trial, in the order of the list"
+    parameters:
+      question_list:
+        scope: generator
+        configures: schedule
+        type: list
+        description: "the questions of a self-assessment block, in the order in which they are asked."
+parameters:
+  item_set: [Q1, Q2, Q3, Q4, Q5, Q6, Q7, Q8, Q9, Q10, Q11, Q12, Q13, Q14, Q15, Q16, Q17, Q18, Q19, Q20]
+  answer_key: [5, 5, 4, 5, 1, 5, 4, 3, 5, 5, 16, 3, 5, 5, 5, 16, 3, 31, 31, 1]
+  percentile_range: [0, 100]
+  score_range: [0, 20]
+  difficulty_range: [1, 10]
+  question_list: [ability_percentile, score_estimate, performance_percentile, difficulty_for_self, difficulty_for_average]

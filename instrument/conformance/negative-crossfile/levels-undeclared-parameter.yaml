@@ -1,0 +1,224 @@
+# Refused by scripts/check_instrument.py: the levels of a parameter that nothing declares.
+instrument_id: levels-undeclared-parameter
+name: An instrument
+instructions:
+- id: m1
+  roles:
+  - job
+  source_language: en
+  content:
+    en:
+    - version: 1
+      text: Hi.
+blocks:
+- name: intro
+  type: instruction
+  screens:
+  - messages:
+    - id: m1
+      roles:
+      - job
+- name: rules
+  type: instruction
+  discloses: [job, assessment_time]
+- name: assessment_before
+  type: test
+  task_spec: self_assessment
+  generators: [question_order]
+  parameters:
+    assessment_time: before_test
+    scale_origin:
+      x: 1
+      y: 2
+  exit:
+  - trial_count: 5
+- name: span
+  type: test
+  task_spec: operation_span
+  generators:
+  - name: staircase
+    inputs:
+      correct: previous.evaluation
+    outputs:
+      level: set_size
+  - letters
+  exit:
+  - trial_count: 12
+  - when: "criterion_reached"
+task_specs:
+  self_assessment:
+    job:
+      job_type: estimate
+      job_description: estimate-own-performance
+    parameters:
+      question:
+        scope: trial
+        origin: declared
+        configures: content
+        type: string
+        levels: [ability_percentile, score_estimate]
+        of: question
+        description: "which judgment the trial asks for."
+      assessment_time:
+        scope: block
+        configures: content
+        type: string
+        levels: [before_test, after_test]
+      scale_direction:
+        scope: constant
+        configures: layout
+        type: string
+        levels: [left_low, right_low]
+      percentile_range:
+        scope: constant
+        configures: content
+        type: range
+        unit: percentile
+      running_total:
+        scope: trial
+        origin: state
+        carries_over: true
+        configures: mechanics
+        type: count
+      is_first:
+        scope: trial
+        origin: derived
+        configures: schedule
+        type: boolean
+        depends_on: [question]
+        via: "true for the first question of the block"
+        stochastic: false
+    trial:
+    - stimulus: question
+      depends_on: [question, assessment_time]
+      discloses: [job, question, assessment_time]
+    - options: scale
+      depends_on: [question, percentile_range]
+    - response: rating
+    requires_generator: question_order
+  operation_span:
+    job:
+    - name: verification
+      job_type: verify
+      job_description: verify-equation
+    - name: recall
+      job_type: recall
+      job_description: recall-letters-forward
+    parameters:
+      set_size:
+        scope: trial
+        configures: condition
+        type: count
+        levels: [3, 4, 5]
+      deadline:
+        scope: constant
+        origin: calibrated
+        configures: timing
+        type: continuous
+        unit: s
+        depends_on: [assessment_before.rating]
+        via: "twice the median response time of the first block"
+      letter_list:
+        scope: trial
+        configures: content
+        type: list
+        of: letter
+    trial:
+    - repeat: set_size
+      do:
+      - stimulus: equation
+      - options: true_false
+      - response: verification
+      - stimulus: letter
+        visible_at_response: false
+    - options: letter_grid
+    - response: recall
+    expectation:
+      verification:
+        depends_on: [equation]
+        via: "true when the equation holds"
+      recall:
+        depends_on: [letter]
+        via: "the letters in the order presented"
+        accepts: one
+    evaluation:
+      verification:
+        depends_on: [verification, expectation]
+        via: "correct when the response equals the expectation"
+      recall:
+        depends_on: [recall, expectation]
+        via: "the number of letters recalled in their place"
+generators:
+  question_order:
+    applies: across_trials
+    produces:
+      question:
+        chosen_by: exact_frequencies
+        depends_on: [assessment_time]
+        via: "each question once per block, in an order shuffled anew"
+        in_blocks: [test]
+      running_total:
+        depends_on: [previous.running_total, previous.rating]
+        via: "the sum of the ratings so far"
+  staircase:
+    applies: across_trials
+    inputs:
+      correct:
+        type: boolean
+        description: "whether the previous response was judged correct."
+    produces:
+      level:
+        depends_on: [correct, previous.level, step]
+        via: "one up after two correct, one down after an error"
+      criterion_reached:
+        type: boolean
+        description: "whether the last two passes were correct."
+        depends_on: [history.evaluation]
+        via: "true when the last two passes were all correct"
+        stochastic: false
+    parameters:
+      step:
+        scope: generator
+        configures: schedule
+        type: count
+    code: "level = level + 1 if correct else level - 1"
+  letters:
+    applies: within_trial
+    produces:
+      letter_list:
+        chosen_by: independent_draws
+        depends_on: [set_size]
+        via: "set_size letters drawn without repetition"
+        stochastic: true
+        distribution: uniform
+  mixer:
+    applies: across_trials
+    selects_among: [self_assessment, operation_span]
+    delegates:
+      self_assessment: question_order
+      operation_span: staircase
+    adds:
+      selected_task:
+        scope: trial
+        type: string
+    produces:
+      selected_task:
+        chosen_by: independent_draws
+        stochastic: true
+        distribution: uniform
+parameters:
+  percentile_range: [0, 100]
+  shape:
+    levels: [circle, square]
+  scale_direction:
+    counterbalanced: [left_low, right_low]
+  question:
+    levels: [ability_percentile, score_estimate]
+    measurement: nominal
+    reference: ability_percentile
+    coding: [1, 2]
+contrasts:
+  assessment_change:
+    assessment_time:
+      before_test: -1
+      after_test: 1

@@ -1,7 +1,7 @@
 # Multiple object tracking, the capacity threshold: the instrument file of XCIT_MOT_02,
 # abridged (one of its instruction blocks, three of its messages), in the form the
 # instrument family specifies. The English and French texts are the Godot build's
-# library's; `name`, `version`, the `trial` and the generator are illustrative.
+# library's; `name`, `version`, the task spec and the generator are illustrative.
 instrument_id: "XCIT_MOT_02"
 name: "Multiple object tracking, pick every target"
 task_family: "MOT"
@@ -50,20 +50,27 @@ blocks:
     exit:
       - trial_count: 50
       - window_duration: 900
-trial:
-  - {stimulus: dots, depends_on: [item_count, dot_speed]}
-  - {stimulus: targets_cued, depends_on: [target_count], discloses: [targets]}
-  - {stimulus: tracking, visible_at_response: false}
-  - {options: dots, option_count: 16}
-  - repeat: target_count
-    do:
-      - {response: pick, via: "one click on a dot"}
-  - {feedback: mark, discloses: [evaluation]}
+task_specs:
+  mot:
+    parameters:
+      item_count: {scope: block, configures: content, type: count, description: "the number of dots."}
+      dot_speed: {scope: block, configures: mechanics, type: continuous, description: "the speed at which the dots move."}
+      target_count: {scope: trial, configures: condition, type: count, description: "the number of dots to track."}
+      targets: {scope: trial, origin: derived, configures: content, type: list, of: targets_cued, depends_on: [item_count, target_count], via: "target_count of the item_count dots", description: "the dots to track."}
+    trial:
+      - {stimulus: dots, depends_on: [item_count, dot_speed]}
+      - {stimulus: targets_cued, depends_on: [target_count], discloses: [targets]}
+      - {stimulus: tracking, visible_at_response: false}
+      - {options: dots, option_count: 16}
+      - repeat: target_count
+        do:
+          - {response: pick, via: "one click on a dot"}
+      - {feedback: mark, discloses: [evaluation]}
 generators:
   staircase_target_count:
     applies: across_trials
     produces:
-      target_count: {sampling: adaptive, depends_on: [previous.target_count, previous.evaluation], via: "one up after two correct, one down after an error"}
+      target_count: {depends_on: [previous.target_count, previous.evaluation], via: "one up after two correct, one down after an error"}
     parameters:
       step: {scope: generator, type: count}
 instructions:

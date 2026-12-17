@@ -1,0 +1,102 @@
+# The released example, kept to show that a top-level trial of 26.1217 stays valid.
+# Multiple object tracking, the capacity threshold: the instrument file of XCIT_MOT_02,
+# abridged (one of its instruction blocks, three of its messages), in the form the
+# instrument family specifies. The English and French texts are the Godot build's
+# library's; `name`, `version`, the `trial` and the generator are illustrative.
+instrument_id: "XCIT_MOT_02"
+name: "Multiple object tracking, pick every target"
+task_family: "MOT"
+version: 1
+expected_duration: 660
+languages: ["en", "fr", "fr-x-informal"]
+fallback:
+  fr-x-informal: ["fr", "en"]
+continues: ["XCIT_MOT_01"]
+blocks:
+  - name: "practice_intro"
+    type: "instruction"
+    faces:
+      standalone:
+        screens:
+          - messages:
+              - {id: "msg_lets_do_a_few_practice_trials", roles: ["purpose"]}
+          - messages:
+              - {id: "msg_few_errors", roles: ["objective"]}
+          - messages:
+              - {id: "msg_ready_for_practice_press_ok", roles: ["get_ready"]}
+      continued:
+        screens:
+          - messages:
+              - {id: "msg_ready_for_practice_press_ok", roles: ["get_ready"]}
+  - name: "practice"
+    type: "practice"
+    feedback: true
+    parameters:
+      target_count: 2
+      item_count: 16
+      tracking_duration: 6.0
+      dot_speed: 14.0272
+    exit:
+      - trial_count: 3
+    custom_generated_trial_count: 3
+  - name: "main"
+    type: "test"
+    feedback: true
+    generators: ["staircase_target_count"]
+    parameters:
+      target_count: 3
+      item_count: 16
+      tracking_duration: 6.0
+      dot_speed: 17.3135
+    exit:
+      - trial_count: 50
+      - window_duration: 900
+trial:
+  - {stimulus: dots, depends_on: [item_count, dot_speed]}
+  - {stimulus: targets_cued, depends_on: [target_count], discloses: [targets]}
+  - {stimulus: tracking, visible_at_response: false}
+  - {options: dots, option_count: 16}
+  - repeat: target_count
+    do:
+      - {response: pick, via: "one click on a dot"}
+  - {feedback: mark, discloses: [evaluation]}
+generators:
+  staircase_target_count:
+    applies: across_trials
+    produces:
+      target_count: {sampling: adaptive, depends_on: [previous.target_count, previous.evaluation], via: "one up after two correct, one down after an error"}
+    parameters:
+      step: {scope: generator, type: count}
+instructions:
+  - id: "msg_lets_do_a_few_practice_trials"
+    roles: ["purpose"]
+    source_language: "en"
+    content:
+      en:
+        - {version: 1, text: "Let’s do a few practice trials to warm up."}
+      fr:
+        - {version: 1, text: "Faisons quelques essais d'entraînement pour nous échauffer.", source_version: 1, status: "validated"}
+      fr-x-informal:
+        - {same_as_parent: true, parent_version: 1, status: "validated"}
+  - id: "msg_few_errors"
+    roles: ["objective"]
+    source_language: "en"
+    content:
+      en:
+        - {version: 1, text: "Try to make as few errors as possible."}
+      fr:
+        - {version: 1, text: "Essayez de faire le moins d'erreurs possible.", source_version: 1, status: "validated"}
+      fr-x-informal:
+        - {version: 1, text: "Essaie de faire le moins d'erreurs possible.", source_version: 1, status: "validated"}
+  - id: "msg_ready_for_practice_press_ok"
+    roles: ["get_ready"]
+    source_language: "en"
+    content:
+      en:
+        - {version: 1, text: "You are now ready for practice. Press {ok_button_label} to start."}
+      fr:
+        - {version: 1, text: "Vous êtes maintenant prêt(e) pour l'entraînement. Appuyez sur {ok_button_label} pour commencer.", source_version: 1, status: "validated"}
+      fr-x-informal:
+        - {same_as_parent: true, parent_version: 1, status: "validated", custom_checked_by: "translator_2"}
+custom_engine: "mot"
+custom_library_releases: ["v27.0110"]

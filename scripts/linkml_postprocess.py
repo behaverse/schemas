@@ -184,9 +184,9 @@ def postprocess_schema(schema: Dict[str, Any], sv: SchemaView) -> Dict[str, Any]
 # A language tag, as the dataset card writes one.
 LANGUAGE_TAG_PATTERN = "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$"
 
-# The six exit conditions, the six kinds of trial event and the three control items.
+# The seven exit conditions, the six kinds of trial event and the three control items.
 _EXIT_KEYS = ["trial_count", "success_count", "failure_count",
-              "consecutive_failure_count", "completed_trial_count", "window_duration"]
+              "consecutive_failure_count", "completed_trial_count", "window_duration", "when"]
 _EVENT_KINDS = ["instruction", "stimulus", "options", "response", "outcome", "feedback"]
 _CONTROL_KEYS = ["repeat", "parallel", "if"]
 
@@ -197,6 +197,91 @@ def _required_one(keys):
 
 def _none_of(keys):
     return {"not": {"anyOf": _required_one(keys)}}
+
+
+# The event keys that only some kinds of event take (the released `depends_on`, `via`, and
+# `discloses` stay allowed on every kind).
+_EVENT_KEY_KINDS = {
+    "stochastic": ["instruction", "stimulus", "options", "outcome", "feedback"],
+    "distribution": ["instruction", "stimulus", "options", "outcome", "feedback"],
+    "veridical": ["stimulus", "feedback", "outcome"],
+    "visible_at_response": ["stimulus"],
+    "components": ["options"],
+}
+# A key an event may carry beyond the schema's own: a `custom_` key, or a column of the trial
+# family, which scripts/check_instrument.py checks by name and value.
+_EVENT_EXTRA_KEY_PATTERN = "^[a-z][a-z0-9_]*$"
+
+
+def _trial_item_shapes(item: Dict[str, Any]) -> None:
+    """An event of exactly one kind, or a control item with exactly one control key."""
+    props = item["properties"]
+    nonempty = {"type": "string", "minLength": 1}
+    items = {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/TrialItem"}}
+    props["repeat"] = {"description": props["repeat"].get("description", ""), "oneOf": [
+        {"type": "integer", "minimum": 1},
+        nonempty,
+        {"type": "object", "required": ["until"], "additionalProperties": False,
+         "properties": {"until": nonempty}, "patternProperties": {CUSTOM_COLUMN_PATTERN: {}}},
+    ]}
+    props["parallel"] = {"description": props["parallel"].get("description", ""),
+                         "type": "array", "minItems": 2,
+                         "items": {"type": "array", "minItems": 1,
+                                   "items": {"$ref": "#/$defs/TrialItem"}}}
+    props["if"] = {"description": props["if"].get("description", ""), **nonempty}
+    props["do"] = {"description": props["do"].get("description", ""), **items}
+    # Open to the columns of the trial family, which the schema cannot list; every key is
+    # lowercase, and the checker refuses one that is neither a column nor `custom_`.
+    item["additionalProperties"] = True
+    item.pop("patternProperties", None)
+    item["propertyNames"] = {"pattern": _EVENT_EXTRA_KEY_PATTERN}
+    control_names = _CONTROL_KEYS + ["do"]
+    event = {**_none_of(control_names), "allOf": [
+        {"if": {"required": [key]}, "then": {"anyOf": _required_one(kinds)}}
+        for key, kinds in _EVENT_KEY_KINDS.items()] + [
+        {"if": {"required": ["distribution"]},
+         "then": {"required": ["stochastic"], "properties": {"stochastic": {"const": True}}}}]}
+    control = {
+        **_none_of(_EVENT_KINDS),
+        "oneOf": _required_one(_CONTROL_KEYS),
+        "propertyNames": {"anyOf": [{"enum": control_names}, {"pattern": CUSTOM_COLUMN_PATTERN}]},
+        "allOf": [
+            {"if": {"anyOf": _required_one(["repeat", "if"])}, "then": {"required": ["do"]}},
+            {"if": {"required": ["parallel"]}, "then": _none_of(["do"])},
+        ],
+    }
+    item["oneOf"] = [{"required": [k], **event} for k in _EVENT_KINDS] + [control]
+
+
+def _task_spec_shapes(schema: Dict[str, Any]) -> None:
+    """The shapes of a task spec's entry, of the contrasts, and the rule that a file gives the
+    replaced top-level `trial` or `task_specs`, not both."""
+    defs = schema["$defs"]
+    ref = lambda name: {"$ref": f"#/$defs/{name}"}
+
+    def _replace(props: Dict[str, Any], name: str, shape: Dict[str, Any]) -> None:
+        props[name] = {"description": props[name].get("description", ""), **shape}
+
+    named_job = {"allOf": [ref("Job"), {"required": ["name"]}]}
+    for spec in ("TaskSpec", "TaskSpec__identifier_optional"):
+        props = defs[spec]["properties"]
+        _replace(props, "job", {"oneOf": [ref("Job"),
+                                          {"type": "array", "minItems": 1, "items": named_job}]})
+        _replace(props, "parameters", {"type": "object",
+                                       "additionalProperties": ref("ParameterDeclaration")})
+        for key, cls in (("expectation", "Expectation"), ("evaluation", "Evaluation")):
+            _replace(props, key, {"oneOf": [ref(cls), {
+                "type": "object", "minProperties": 1,
+                "propertyNames": {"not": {"enum": list(defs[cls]["properties"])}},
+                "additionalProperties": ref(cls)}]})
+    levels = {"type": "object", "minProperties": 1, "additionalProperties": {"type": "number"}}
+    contrasts = {"type": "object", "additionalProperties": {
+        "type": "object", "minProperties": 1, "additionalProperties": levels}}
+    for props in (schema["properties"], defs["Instrument"]["properties"]):
+        _replace(props, "contrasts", contrasts)
+    both = {"not": {"required": ["trial", "task_specs"]}}
+    schema.setdefault("allOf", []).append(both)
+    defs["Instrument"].setdefault("allOf", []).append(both)
 
 
 def _instrument_shapes(schema: Dict[str, Any]) -> None:
@@ -223,8 +308,25 @@ def _instrument_shapes(schema: Dict[str, Any]) -> None:
             "additionalProperties": {"type": "array", "items": {"type": "string", **tag}}})
         _replace(props, "parameters", {"type": ["object", "null"]})
     _replace(defs["Block"]["properties"], "parameters", {"type": ["object", "null"]})
+    ref = lambda name: {"$ref": f"#/$defs/{name}"}
+    names = {"type": "object", "additionalProperties": {"type": "string", "minLength": 1}}
     for g in ("Generator", "Generator__identifier_optional"):
-        _replace(defs[g]["properties"], "produces", {"type": "object"})
+        gp = defs[g]["properties"]
+        _replace(gp, "produces", {"type": "object", "additionalProperties": ref("ProducedValue")})
+        for key in ("parameters", "adds"):
+            _replace(gp, key, {"type": "object", "additionalProperties": ref("ParameterDeclaration")})
+        _replace(gp, "inputs", {"type": "object", "additionalProperties": ref("GeneratorInput")})
+        _replace(gp, "delegates", names)
+    for key in ("inputs", "outputs"):
+        _replace(defs["GeneratorWiring"]["properties"], key, names)
+    bp = defs["Block"]["properties"]
+    _replace(bp, "task_spec", {"oneOf": [
+        {"type": "string", "minLength": 1},
+        {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}]})
+    _replace(bp, "generators", {"type": "array", "items": {"oneOf": [
+        {"type": "string"}, ref("GeneratorWiring")]}})
+    defs["ExitCondition"]["properties"]["when"]["minLength"] = 1
+    defs["ProducedValue"]["not"] = {"required": ["sampling", "chosen_by"]}
 
     # `content`: a mapping from a tag to a non-empty list of versions, the list form only.
     _replace(defs["Message"]["properties"], "content", {
@@ -234,20 +336,15 @@ def _instrument_shapes(schema: Dict[str, Any]) -> None:
     defs.pop("LanguageContent", None)
     defs.pop("LanguageContent__identifier_optional", None)
 
-    # The outline parts accept any further key in this version.
-    for name in ("TrialItem", "Generator", "Generator__identifier_optional"):
-        defs[name]["additionalProperties"] = True
-        defs[name].pop("patternProperties", None)
 
-    # An exit item: exactly one of the six conditions; a window longer than zero.
+    # An exit item: exactly one of the seven conditions; a window longer than zero.
     defs["ExitCondition"]["oneOf"] = _required_one(_EXIT_KEYS)
     window = defs["ExitCondition"]["properties"]["window_duration"]
     window.pop("minimum", None)
     window["exclusiveMinimum"] = 0
 
-    # A trial item: an event of exactly one kind, or a control item.
-    defs["TrialItem"]["oneOf"] = _required_one(_EVENT_KINDS) + [
-        {**_none_of(_EVENT_KINDS), "anyOf": _required_one(_CONTROL_KEYS)}]
+    _trial_item_shapes(defs["TrialItem"])
+    _task_spec_shapes(schema)
 
     # A version: one of four shapes, each refusing the keys of the others.
     version_keys = ["version", "text", "image", "video", "audio", "description",
@@ -267,27 +364,32 @@ def _instrument_shapes(schema: Dict[str, Any]) -> None:
         _shape(["version"]),
     ]
 
-    # An instruction block (with `screens` or `faces`) has none of the keys of a block of trials.
+    # An instruction block (with `screens`, `faces`, or `discloses`) has none of the keys of a
+    # block of trials.
     defs["Block"]["allOf"] = [{
-        "if": {"anyOf": _required_one(["screens", "faces"])},
-        "then": _none_of(["parameters", "feedback", "exit", "generators"]),
+        "if": {"anyOf": _required_one(["screens", "faces", "discloses"])},
+        "then": _none_of(["parameters", "feedback", "exit", "generators", "task_spec"]),
     }]
 
     # A key with no value is left out: no property of the file accepts null.
     for props in _iter_property_blocks(schema):
-        for pschema in props.values():
-            if not isinstance(pschema, dict):
+        for prop in props.values():
+            if not isinstance(prop, dict):
                 continue
-            if isinstance(pschema.get("type"), list) and "null" in pschema["type"]:
-                kept = [t for t in pschema["type"] if t != "null"]
-                pschema["type"] = kept[0] if len(kept) == 1 else kept
-            if "anyOf" in pschema:
-                kept = [b for b in pschema["anyOf"] if b != {"type": "null"}]
-                if len(kept) == 1:
-                    del pschema["anyOf"]
-                    pschema.update(kept[0])
-                else:
-                    pschema["anyOf"] = kept
+            # The property, and the entries of a mapping keyed by name (`task_specs`).
+            for pschema in (prop, prop.get("additionalProperties")):
+                if not isinstance(pschema, dict):
+                    continue
+                if isinstance(pschema.get("type"), list) and "null" in pschema["type"]:
+                    kept = [t for t in pschema["type"] if t != "null"]
+                    pschema["type"] = kept[0] if len(kept) == 1 else kept
+                if "anyOf" in pschema:
+                    kept = [b for b in pschema["anyOf"] if b != {"type": "null"}]
+                    if len(kept) == 1:
+                        del pschema["anyOf"]
+                        pschema.update(kept[0])
+                    else:
+                        pschema["anyOf"] = kept
 
 
 def _abstract_root_to_oneof(schema: Dict[str, Any], sv: SchemaView, tree_root) -> None:

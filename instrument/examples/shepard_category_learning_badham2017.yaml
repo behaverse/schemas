@@ -1,0 +1,176 @@
+# The category learning study of Badham, Sanborn and Maylor (2017), Psychology and Aging, 32(5),
+# 473-488: four problems of the types of Shepard, Hovland and Jenkins, each a block that ends
+# after 96 trials or as soon as the learning criterion is met. The study gave each participant
+# one of 24 orders of the four problems; this file is written for the order and the assignments
+# of one participant, as an example, and a file for every participant would give each the order
+# of its version. The names of the five blocks are made up.
+instrument_id: "shepard_category_learning_badham2017"
+name: "Category learning, four problems"
+description: "An instruction, then four problems of the types I, II, III and IV of Shepard, Hovland and Jenkins, each learned from feedback over at most 96 trials. The blocks are written for one participant's order of the four problems and their assignments; the study gave each participant one of 24 orders."
+blocks:
+  - name: "instructions"  # made up
+    type: "instruction"
+    discloses: [job, size_set, color_set, shape_set]
+  - name: "problem_1"  # made up
+    type: "test"
+    generators: [shepard_shuffled_passes]
+    parameters:
+      problem_type: I
+      category_assignment: [small black square, small black triangle, small white square, small white triangle]
+    exit:
+      - trial_count: 96
+      - when: criterion_reached
+  - name: "problem_2"  # made up
+    type: "test"
+    generators: [shepard_shuffled_passes]
+    parameters:
+      problem_type: II
+      category_assignment: [large white square, large white triangle, small black square, small black triangle]
+    exit:
+      - trial_count: 96
+      - when: criterion_reached
+  - name: "problem_3"  # made up
+    type: "test"
+    generators: [shepard_shuffled_passes]
+    parameters:
+      problem_type: III
+      category_assignment: [large black square, large black triangle, small black square, small white square]
+    exit:
+      - trial_count: 96
+      - when: criterion_reached
+  - name: "problem_4"  # made up
+    type: "test"
+    generators: [shepard_shuffled_passes]
+    parameters:
+      problem_type: IV
+      category_assignment: [large black square, large white square, large white triangle, small white square]
+    exit:
+      - trial_count: 96
+      - when: criterion_reached
+task_specs:
+  shepard_category_learning:
+    job:
+      job_type: classify
+      job_description: classify-object-into-one-of-two-categories
+    parameters:
+      stim_size:
+        scope: trial
+        origin: declared
+        configures: content
+        type: string
+        of: object
+        description: "the size of the object, one of size_set."
+      stim_color:
+        scope: trial
+        origin: declared
+        configures: content
+        type: string
+        of: object
+        description: "the color of the object, one of color_set."
+      stim_shape:
+        scope: trial
+        origin: declared
+        configures: content
+        type: string
+        of: object
+        description: "the shape of the object, one of shape_set."
+      problem_type:
+        scope: block
+        origin: declared
+        configures: condition
+        type: categorical
+        levels: [I, II, III, IV, V, VI]
+        description: "the structure of the assignment of the eight objects to the two categories, among the six types of Shepard, Hovland and Jenkins: which features decide the category, and how."
+      category_assignment:
+        scope: block
+        origin: declared
+        configures: mechanics
+        type: list
+        description: "the four objects that belong to the first category of category_labels, each named by its size, its color and its shape; the other four objects belong to the second category. It is an assignment of the type that problem_type names."
+      size_set:
+        scope: constant
+        configures: content
+        type: list
+        description: "the two sizes an object can have."
+      color_set:
+        scope: constant
+        configures: content
+        type: list
+        description: "the two colors an object can have."
+      shape_set:
+        scope: constant
+        configures: content
+        type: list
+        description: "the two shapes an object can have."
+      category_labels:
+        scope: constant
+        configures: content
+        type: list
+        description: "the names of the two categories, each written on one of the two keys."
+      feedback_delay:
+        scope: constant
+        configures: timing
+        type: continuous
+        unit: seconds
+        of: answer
+        description: "the blank interval between the key press and the feedback."
+      inter_trial_interval:
+        scope: constant
+        configures: timing
+        type: continuous
+        unit: seconds
+        description: "the blank interval between the end of the feedback and the next object."
+    trial:
+      - stimulus: object
+        stimulus_structure: unitary
+        depends_on: [stim_size, stim_color, stim_shape]
+        discloses: [stim_size, stim_color, stim_shape]
+      - options: category_keys
+        option_count: 2
+        depends_on: [category_labels]
+      - response: keypress
+        response_type: choice
+        response_structure: unitary
+      - feedback: answer
+        discloses: [evaluation, expectation]
+    expectation:
+      depends_on: [stim_size, stim_color, stim_shape, category_assignment]
+      via: "the key of the category to which category_assignment assigns the object"
+    evaluation:
+      depends_on: [keypress, expectation]
+      via: "correct when the key pressed is the expected key"
+generators:
+  shepard_shuffled_passes:
+    applies: across_trials
+    produces:
+      stim_size:
+        chosen_by: exact_frequencies
+        depends_on: [size_set, color_set, shape_set]
+        via: "each of the eight objects that combine a size of size_set, a color of color_set and a shape of shape_set on exactly two trials of each pass of 16 trials, in an order shuffled anew for each pass; in the first two passes of the block, each half of the pass presents each object once"
+      stim_color:
+        chosen_by: exact_frequencies
+        via: "with stim_size and stim_shape, as one object, in the same shuffled order"
+      stim_shape:
+        chosen_by: exact_frequencies
+        via: "with stim_size and stim_color, as one object, in the same shuffled order"
+      criterion_reached:
+        type: boolean
+        description: "whether the agent has met the learning criterion of the block."
+        depends_on: [history.evaluation, criterion_passes]
+        via: "true on the first trial of a pass when every response of the last criterion_passes passes of the block was correct, and false otherwise"
+    parameters:
+      criterion_passes:
+        scope: generator
+        configures: schedule
+        type: count
+        description: "the number of consecutive passes, each with every response correct, that meets the learning criterion."
+parameters:
+  problem_type:
+    levels: [I, II, III, IV]
+  size_set: [large, small]
+  color_set: [black, white]
+  shape_set: [square, triangle]
+  category_labels: [alpha, beta]
+  feedback_delay: 0.5
+  inter_trial_interval: 0.5
+  criterion_passes: 2
