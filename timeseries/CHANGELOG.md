@@ -2,7 +2,7 @@
 
 All notable changes to the timeseries schema are documented here. CalVer `vYY.MMDD`.
 
-## [Unreleased]
+## [26.1217] - 2026-12-17
 
 ### Breaking
 

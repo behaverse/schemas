@@ -1,6 +1,6 @@
 {
   "schema": "timeseries",
-  "version": "26.0810",
+  "version": "26.1217",
   "namespace": "https://behaverse.org/schemas/timeseries",
   "description": "Sidecar metadata for continuous sampled signals (mouse trajectories, gaze, EEG). A small JSON document — named `<payload-filename>.timeseries.json`, stored beside its payload in the dataset's activity folder — declaring the payload's location, encoding, clock, sampling nature, and channels. Referenced from event streams via `attachments` (type `bdm:Timeseries`).",
   "tables": [

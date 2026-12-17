@@ -89,7 +89,7 @@ Raw experimental events — an xAPI-style envelope (actor / verb / object) carry
 ### timeseries
 Sidecar metadata for continuous sampled signals (mouse trajectories, gaze, EEG): a small JSON document beside each payload file declaring its location, clock, sampling nature, and channels. Referenced from event streams via `attachments`.
 
-- **Version**: v26.0810  ·  **Source**: [`timeseries/schema.linkml.yaml`](timeseries/schema.linkml.yaml)
+- **Version**: v26.1217  ·  **Source**: [`timeseries/schema.linkml.yaml`](timeseries/schema.linkml.yaml)
 - **Namespace**: `https://behaverse.org/schemas/timeseries#`
 - **JSON Schema**: [`timeseries/schema.json`](timeseries/schema.json) · **Render artifact**: [`timeseries/field-definitions.json`](timeseries/field-definitions.json) · **Docs**: [`timeseries/README.md`](timeseries/README.md)
 

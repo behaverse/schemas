@@ -234,7 +234,7 @@
       "type": "object"
     }
   },
-  "$id": "https://behaverse.org/schemas/timeseries/v26.0810/schema.json",
+  "$id": "https://behaverse.org/schemas/timeseries/v26.1217/schema.json",
   "$schema": "https://json-schema.org/draft/2019-09/schema",
   "additionalProperties": true,
   "description": "The sidecar metadata document for one timeseries payload file.",
@@ -400,5 +400,5 @@
   ],
   "title": "timeseries",
   "type": "object",
-  "version": "26.0810"
+  "version": "26.1217"
 }
