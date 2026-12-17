@@ -477,12 +477,26 @@ def load_schema_data(schema_name: str) -> Dict[str, Any]:
         data = json.loads((schema_dir / 'field-definitions.json').read_text())
         return {'metadata': _json_metadata(data, schema_name), 'tables': data['tables']}
 
-    # event: generated field-definitions.json with envelope `fields` + `vocabularies`.
+    # event: generated field-definitions.json with envelope `fields`; the lists of verbs,
+    # object types and actor types are the `values` of `verb`, `object.type` and
+    # `actor.type`, and an entry with a `map` is a `bdm:` key, not an envelope field.
+    # (Before event 26.1217 the lists were a top-level `vocabularies` block.)
     if schema_info.get('vocabulary'):
         data = json.loads((schema_dir / 'field-definitions.json').read_text())
+        fields = data['fields']
+        vocab = data.get('vocabularies') or {}
+        if not vocab:
+            by_name = {f['name']: f for f in fields}
+
+            def _values(name: str) -> List[Dict[str, Any]]:
+                return [{'name': v['value'], **{k: x for k, x in v.items() if k != 'value'}}
+                        for v in (by_name.get(name, {}).get('values') or [])]
+            vocab = {'verbs': _values('verb'), 'object_types': _values('object.type'),
+                     'actor_types': _values('actor.type')}
         return {'metadata': _json_metadata(data, schema_name),
-                'fields': data['fields'],
-                'vocabularies': data.get('vocabularies', {})}
+                'fields': [f for f in fields if 'map' not in f],
+                'keys': [f for f in fields if 'map' in f],
+                'vocabularies': vocab}
 
     # vocabulary: SKOS-style terms.yaml (schemes + concepts), excludes internal terms.
     if schema_info.get('skos_vocabulary'):
@@ -1298,7 +1312,9 @@ def generate_event_pages(schema_name: str, data: Dict[str, Any],
     idx.append(bdm_note + "\n")
     idx.append(f"- **[Verbs](verbs.md)** — {len(vocab.get('verbs', []))} actions an actor can perform.")
     idx.append(f"- **[Object types](object-types.md)** — {len(vocab.get('object_types', []))} kinds of thing an event is about.")
-    idx.append(f"- **[Actor types](actor-types.md)** — {len(vocab.get('actor_types', []))} kinds of actor.\n")
+    keys = data.get('keys', [])
+    idx.append(f"- **[Actor types](actor-types.md)** — {len(vocab.get('actor_types', []))} kinds of actor.")
+    idx.append(f"- **[Keys](keys.md)** — {len(keys)} `bdm:` keys, each in the map of `context`, `result` or `object` where it goes.\n")
 
     vocab_items: List[Dict[str, Any]] = []
     if vocab.get('verbs'):
@@ -1320,14 +1336,27 @@ def generate_event_pages(schema_name: str, data: Dict[str, Any],
             write_page(slug, title, "\n".join(rows))
             vocab_items.append({'type': 'doc', 'id': f'{schema_name}/{slug}', 'label': title})
 
+    if keys:
+        rows = ["Each key is declared, with its type, in the map where it goes; a map refuses a "
+                "`bdm:` key it does not declare and any key without a prefix, and accepts a "
+                "program's own key written `custom:<name>`.\n",
+                "| Key | Map | Type | Events | Description |",
+                "|:----|:----|:-----|:-------|:------------|"]
+        for k in keys:
+            rows.append(f"| `{k['name']}` | `{k['map']}.extensions` | {_mdx_cell(k.get('type', ''))} "
+                        f"| {_mdx_cell(k.get('events', ''))} | {_mdx_cell(k.get('description', ''))} |")
+        write_page('keys', 'Keys', "\n".join(rows))
+        vocab_items.append({'type': 'doc', 'id': f'{schema_name}/keys', 'label': 'Keys'})
+
     if vocab_items:
         sidebar.append({'type': 'category', 'label': 'Controlled vocabulary',
                         'collapsed': False, 'items': vocab_items})
 
     # --- xAPI envelope (external container, shown secondarily) ---
     idx.append("\n## Event envelope (xAPI — external)\n")
-    idx.append("These are the standard **xAPI Statement** fields; Behaverse uses them as-is. "
-               "They are the *container*, not what this schema defines — see [About](about.md).\n")
+    idx.append("These are the fields of the **xAPI Statement** envelope as Behaverse uses them, "
+               "with the [deviations from xAPI](https://github.com/behaverse/schemas/blob/main/event/README.md#deviations-from-xapi) "
+               "that the event README lists. They are the *container* — see [About](about.md).\n")
     idx.append("| Field | Type | Requirement | Description |")
     idx.append("|:------|:-----|:------------|:------------|")
     env_items: List[str] = []
