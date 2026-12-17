@@ -10,6 +10,8 @@ Each file is validated against instrument/schema.json first; then:
   - every tag of `fallback` is one of `languages`, when the file lists its languages;
   - a parameter named as a column of the trial family's Response table holds a value that
     column accepts (trial/schema.json);
+  - every condition (`if`, `repeat: {until: ...}`, an `exit` item's `when`) can be read:
+    names and `<name> is <value>`, joined by `not`, `and`, `or`, and parentheses;
   - a key written twice in one mapping, of which YAML keeps only the last, is reported;
   - a language tag that YAML read as a boolean or a number (`no`), or an instrument `version`
     it read as a boolean or a decimal number (`1.10`), is reported with the advice to quote
@@ -23,6 +25,7 @@ Prints one line per finding, `<file>: <location>: <message>`, and exits 1 if the
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -94,6 +97,103 @@ def _tag_places(doc):
             yield ("instructions", m, "source_language"), msg["source_language"]
         for key in _dict(msg.get("content")):
             yield ("instructions", m, "content", key), key
+
+
+_TOKEN = re.compile(r"\s*(\(|\)|[^\s()]+)")
+_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_.]*$")
+_KEYWORDS = {"and", "or", "not", "is"}
+
+
+def parse_condition(text) -> list[str]:
+    """The names a condition refers to, in order: each bare name, and the name before each `is`.
+
+    The grammar: expr := term ("or" term)*; term := factor ("and" factor)*;
+    factor := "not" factor | "(" expr ")" | NAME | NAME "is" VALUE. Raises ValueError, with
+    the reason, when the text cannot be read.
+    """
+    if not isinstance(text, str) or not text.strip():
+        raise ValueError("it is empty")
+    tokens = []
+    pos = 0
+    while pos < len(text):
+        m = _TOKEN.match(text, pos)
+        if not m or not m.group(1):
+            break
+        tokens.append(m.group(1))
+        pos = m.end()
+    names: list[str] = []
+    i = 0
+
+    def peek():
+        return tokens[i] if i < len(tokens) else None
+
+    def take():
+        nonlocal i
+        i += 1
+        return tokens[i - 1]
+
+    def expr():
+        term()
+        while peek() == "or":
+            take()
+            term()
+
+    def term():
+        factor()
+        while peek() == "and":
+            take()
+            factor()
+
+    def factor():
+        tok = peek()
+        if tok is None:
+            raise ValueError("it ends where a name was expected")
+        if tok == "not":
+            take()
+            factor()
+        elif tok == "(":
+            take()
+            expr()
+            if peek() != ")":
+                raise ValueError("a parenthesis is left open")
+            take()
+        elif tok in _KEYWORDS or not _NAME.match(tok):
+            raise ValueError(f"{tok!r} stands where a name was expected")
+        else:
+            names.append(take())
+            if peek() == "is":
+                take()
+                value = peek()
+                if value is None or value in _KEYWORDS or value in "()":
+                    raise ValueError(f"no value follows {names[-1]} is")
+                take()
+
+    expr()
+    if i < len(tokens):
+        raise ValueError(f"{tokens[i]!r} follows a complete condition")
+    return names
+
+
+def _conditions(items, where):
+    """Every condition in a list of trial items, nested ones included, as (path, text)."""
+    for k, item in enumerate(_list(items)):
+        item = _dict(item)
+        if "if" in item:
+            yield (*where, k, "if"), item["if"]
+        repeat = item.get("repeat")
+        if isinstance(repeat, dict) and "until" in repeat:
+            yield (*where, k, "repeat", "until"), repeat["until"]
+        yield from _conditions(item.get("do"), (*where, k, "do"))
+        for g, group in enumerate(_list(item.get("parallel"))):
+            yield from _conditions(group, (*where, k, "parallel", g))
+
+
+def _trials(doc):
+    """Every trial of the file, as (path, items): the top-level one and each task spec's."""
+    if "trial" in doc:
+        yield ("trial",), doc.get("trial")
+    for name, spec in _dict(doc.get("task_specs")).items():
+        yield ("task_specs", name, "trial"), _dict(spec).get("trial")
 
 
 def _screens(block):
@@ -179,6 +279,18 @@ def check(path: Path) -> list[str]:
         for g, name in enumerate(_list(block.get("generators"))):
             if _hashable(name) and name not in generators:
                 report(("blocks", b, "generators", g), f"{name!r} is not defined under generators")
+
+    # Conditions.
+    places = [c for where, items in _trials(doc) for c in _conditions(items, where)]
+    for b, block in blocks:
+        for e, item in enumerate(_list(block.get("exit"))):
+            if isinstance(item, dict) and "when" in item:
+                places.append((("blocks", b, "exit", e, "when"), item["when"]))
+    for where, text in places:
+        try:
+            parse_condition(text)
+        except ValueError as exc:
+            report(where, f"the condition cannot be read: {exc}")
 
     languages = _list(doc.get("languages"))
     if languages:
