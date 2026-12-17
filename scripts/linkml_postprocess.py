@@ -186,7 +186,7 @@ LANGUAGE_TAG_PATTERN = "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$"
 
 # The six exit conditions, the six kinds of trial event and the three control items.
 _EXIT_KEYS = ["trial_count", "success_count", "failure_count",
-              "consecutive_failure_count", "completed_trial_count", "window_duration"]
+              "consecutive_failure_count", "completed_trial_count", "window_duration", "when"]
 _EVENT_KINDS = ["instruction", "stimulus", "options", "response", "outcome", "feedback"]
 _CONTROL_KEYS = ["repeat", "parallel", "if"]
 
@@ -308,8 +308,25 @@ def _instrument_shapes(schema: Dict[str, Any]) -> None:
             "additionalProperties": {"type": "array", "items": {"type": "string", **tag}}})
         _replace(props, "parameters", {"type": ["object", "null"]})
     _replace(defs["Block"]["properties"], "parameters", {"type": ["object", "null"]})
+    ref = lambda name: {"$ref": f"#/$defs/{name}"}
+    names = {"type": "object", "additionalProperties": {"type": "string", "minLength": 1}}
     for g in ("Generator", "Generator__identifier_optional"):
-        _replace(defs[g]["properties"], "produces", {"type": "object"})
+        gp = defs[g]["properties"]
+        _replace(gp, "produces", {"type": "object", "additionalProperties": ref("ProducedValue")})
+        for key in ("parameters", "adds"):
+            _replace(gp, key, {"type": "object", "additionalProperties": ref("ParameterDeclaration")})
+        _replace(gp, "inputs", {"type": "object", "additionalProperties": ref("GeneratorInput")})
+        _replace(gp, "delegates", names)
+    for key in ("inputs", "outputs"):
+        _replace(defs["GeneratorWiring"]["properties"], key, names)
+    bp = defs["Block"]["properties"]
+    _replace(bp, "task_spec", {"oneOf": [
+        {"type": "string", "minLength": 1},
+        {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}]})
+    _replace(bp, "generators", {"type": "array", "items": {"oneOf": [
+        {"type": "string"}, ref("GeneratorWiring")]}})
+    defs["ExitCondition"]["properties"]["when"]["minLength"] = 1
+    defs["ProducedValue"]["not"] = {"required": ["sampling", "chosen_by"]}
 
     # `content`: a mapping from a tag to a non-empty list of versions, the list form only.
     _replace(defs["Message"]["properties"], "content", {
@@ -319,10 +336,6 @@ def _instrument_shapes(schema: Dict[str, Any]) -> None:
     defs.pop("LanguageContent", None)
     defs.pop("LanguageContent__identifier_optional", None)
 
-    # The generators accept any further key in this version.
-    for name in ("Generator", "Generator__identifier_optional"):
-        defs[name]["additionalProperties"] = True
-        defs[name].pop("patternProperties", None)
 
     # An exit item: exactly one of the six conditions; a window longer than zero.
     defs["ExitCondition"]["oneOf"] = _required_one(_EXIT_KEYS)
@@ -351,10 +364,11 @@ def _instrument_shapes(schema: Dict[str, Any]) -> None:
         _shape(["version"]),
     ]
 
-    # An instruction block (with `screens` or `faces`) has none of the keys of a block of trials.
+    # An instruction block (with `screens`, `faces`, or `discloses`) has none of the keys of a
+    # block of trials.
     defs["Block"]["allOf"] = [{
-        "if": {"anyOf": _required_one(["screens", "faces"])},
-        "then": _none_of(["parameters", "feedback", "exit", "generators"]),
+        "if": {"anyOf": _required_one(["screens", "faces", "discloses"])},
+        "then": _none_of(["parameters", "feedback", "exit", "generators", "task_spec"]),
     }]
 
     # A key with no value is left out: no property of the file accepts null.

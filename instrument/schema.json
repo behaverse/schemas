@@ -17,6 +17,15 @@
         ]
       },
       "properties": {
+        "discloses": {
+          "description": "What an instruction block makes known to the agent: `job`, or parameters a task spec declares. A block with `discloses` is an instruction block, and may leave out `screens`.",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array",
+          "title": "Discloses"
+        },
         "exit": {
           "description": "The conditions that end the block, checked in order after each trial; the first met ends it. A block of trials without `exit` ends when its trials run out.",
           "items": {
@@ -37,11 +46,18 @@
           "title": "Feedback"
         },
         "generators": {
-          "description": "The names of the generators, under the instrument's `generators`, that this block uses.",
-          "items": {
-            "type": "string"
-          },
+          "description": "The generators this block uses: each a name under the instrument's `generators`, or, for a generator that declares `inputs`, a mapping with its `name` and the `inputs` and `outputs` that connect it to the task spec.",
           "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/GeneratorWiring"
+              }
+            ]
+          },
           "title": "Generators"
         },
         "name": {
@@ -67,6 +83,24 @@
           "description": "True when the block is presented only when the instrument runs alone, not in its `continued` form.",
           "type": "boolean",
           "title": "Standalone Only"
+        },
+        "task_spec": {
+          "description": "The task spec whose trials the block presents, by its name under `task_specs`; or, in a block whose generator interleaves several, the list of their names. Required on every block of trials when `task_specs` has two entries or more.",
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          ],
+          "title": "Task Spec"
         },
         "type": {
           "description": "The block's type, from the trial family's block types (`tutorial`, `practice`, `test`, `instruction`). The list is not closed; whether a block is an instruction block is decided by its `screens` or `faces`.",
@@ -106,6 +140,11 @@
                 "required": [
                   "faces"
                 ]
+              },
+              {
+                "required": [
+                  "discloses"
+                ]
               }
             ]
           },
@@ -130,6 +169,11 @@
                 {
                   "required": [
                     "generators"
+                  ]
+                },
+                {
+                  "required": [
+                    "task_spec"
                   ]
                 }
               ]
@@ -196,6 +240,12 @@
           "type": "integer",
           "title": "Trial Count"
         },
+        "when": {
+          "description": "A condition on a value the block's generators produce, which ends the block when it holds after a trial (`criterion_reached`).",
+          "type": "string",
+          "minLength": 1,
+          "title": "When"
+        },
         "window_duration": {
           "description": "The time allowed for the block, in seconds, counted from its start.",
           "type": "number",
@@ -237,6 +287,11 @@
         {
           "required": [
             "window_duration"
+          ]
+        },
+        {
+          "required": [
+            "when"
           ]
         }
       ]
@@ -329,23 +384,72 @@
       }
     },
     "Generator": {
-      "additionalProperties": true,
-      "description": "How the values of a trial, or of a sequence of trials, are generated. Keys beyond the outline are accepted unchecked in this version.",
+      "additionalProperties": false,
+      "description": "How the values of a trial, or of a sequence of trials, are generated.",
       "properties": {
+        "adds": {
+          "description": "On a generator that interleaves: the declarations of the trial parameters it produces itself (`selected_task`), which no task spec declares.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/ParameterDeclaration"
+          },
+          "title": "Adds"
+        },
         "applies": {
           "$ref": "#/$defs/GeneratorAppliesEnum",
           "description": "Whether the generator produces the content of one trial or the sequence of trials.",
           "title": "Applies"
+        },
+        "code": {
+          "description": "The code of a generator written once, as a text.",
+          "type": "string",
+          "title": "Code"
+        },
+        "delegates": {
+          "description": "On a generator that interleaves: a mapping from each task spec to the generator that produces its trials.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": "Delegates"
+        },
+        "inputs": {
+          "description": "The inputs of a generator written to be reused, under its own names, each with a `type` and a `description`; a block that uses it says what each reads.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/GeneratorInput"
+          },
+          "title": "Inputs"
         },
         "name": {
           "description": "The generator's name, as a block's `generators` names it.",
           "type": "string",
           "title": "Name"
         },
-        "produces": {
-          "description": "What the generator produces: a mapping from a value's name to a description of it.",
+        "parameters": {
+          "description": "The declarations of the generator's own parameters (`scope: generator`); their values are given by the instrument's or a block's `parameters`.",
           "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/ParameterDeclaration"
+          },
+          "title": "Parameters"
+        },
+        "produces": {
+          "description": "What the generator produces: a mapping from a parameter's name to how its values are produced. A value no task spec declares is declared in its entry (`type`, `levels`, `unit`, `description`).",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/ProducedValue"
+          },
           "title": "Produces"
+        },
+        "selects_among": {
+          "description": "On a generator that interleaves the trials of several task specs: the task specs, by their names under `task_specs`.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Selects Among"
         }
       },
       "required": [
@@ -354,7 +458,10 @@
         "produces"
       ],
       "title": "Generator",
-      "type": "object"
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
     },
     "GeneratorAppliesEnum": {
       "description": "Whether a generator produces the content of one trial or the sequence of trials.",
@@ -365,24 +472,141 @@
       "title": "GeneratorAppliesEnum",
       "type": "string"
     },
-    "Generator__identifier_optional": {
-      "additionalProperties": true,
-      "description": "How the values of a trial, or of a sequence of trials, are generated. Keys beyond the outline are accepted unchecked in this version.",
+    "GeneratorChosenByEnum": {
+      "description": "How a generator chooses the values of a parameter over the trials of a block.",
+      "enum": [
+        "independent_draws",
+        "exact_frequencies",
+        "preset_list"
+      ],
+      "title": "GeneratorChosenByEnum",
+      "type": "string"
+    },
+    "GeneratorInput": {
+      "additionalProperties": false,
+      "description": "One input of a generator written to be reused.",
       "properties": {
+        "description": {
+          "description": "What it is.",
+          "type": "string",
+          "title": "Description"
+        },
+        "type": {
+          "description": "Its type.",
+          "type": "string",
+          "title": "Type"
+        }
+      },
+      "title": "GeneratorInput",
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
+    },
+    "GeneratorWiring": {
+      "additionalProperties": false,
+      "description": "A block's use of a generator that declares `inputs`.",
+      "properties": {
+        "inputs": {
+          "description": "A mapping from each input of the generator to what it reads in the task (`correct: previous.evaluation`).",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": "Inputs"
+        },
+        "name": {
+          "description": "The generator, by its name under `generators`.",
+          "type": "string",
+          "title": "Name"
+        },
+        "outputs": {
+          "description": "A mapping from each value the generator produces to the parameter of the task spec it fills (`level: contrast_step`).",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": "Outputs"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "GeneratorWiring",
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
+    },
+    "Generator__identifier_optional": {
+      "additionalProperties": false,
+      "description": "How the values of a trial, or of a sequence of trials, are generated.",
+      "properties": {
+        "adds": {
+          "description": "On a generator that interleaves: the declarations of the trial parameters it produces itself (`selected_task`), which no task spec declares.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/ParameterDeclaration"
+          },
+          "title": "Adds"
+        },
         "applies": {
           "$ref": "#/$defs/GeneratorAppliesEnum",
           "description": "Whether the generator produces the content of one trial or the sequence of trials.",
           "title": "Applies"
+        },
+        "code": {
+          "description": "The code of a generator written once, as a text.",
+          "type": "string",
+          "title": "Code"
+        },
+        "delegates": {
+          "description": "On a generator that interleaves: a mapping from each task spec to the generator that produces its trials.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": "Delegates"
+        },
+        "inputs": {
+          "description": "The inputs of a generator written to be reused, under its own names, each with a `type` and a `description`; a block that uses it says what each reads.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/GeneratorInput"
+          },
+          "title": "Inputs"
         },
         "name": {
           "description": "The generator's name, as a block's `generators` names it.",
           "type": "string",
           "title": "Name"
         },
-        "produces": {
-          "description": "What the generator produces: a mapping from a value's name to a description of it.",
+        "parameters": {
+          "description": "The declarations of the generator's own parameters (`scope: generator`); their values are given by the instrument's or a block's `parameters`.",
           "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/ParameterDeclaration"
+          },
+          "title": "Parameters"
+        },
+        "produces": {
+          "description": "What the generator produces: a mapping from a parameter's name to how its values are produced. A value no task spec declares is declared in its entry (`type`, `levels`, `unit`, `description`).",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/ProducedValue"
+          },
           "title": "Produces"
+        },
+        "selects_among": {
+          "description": "On a generator that interleaves the trials of several task specs: the task specs, by their names under `task_specs`.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Selects Among"
         }
       },
       "required": [
@@ -390,7 +614,10 @@
         "produces"
       ],
       "title": "Generator",
-      "type": "object"
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
     },
     "Instrument": {
       "additionalProperties": false,
@@ -759,6 +986,87 @@
       ],
       "title": "ParameterScopeEnum",
       "type": "string"
+    },
+    "ProducedValue": {
+      "additionalProperties": false,
+      "description": "How a generator produces the values of one parameter.",
+      "properties": {
+        "chosen_by": {
+          "$ref": "#/$defs/GeneratorChosenByEnum",
+          "description": "How the values are chosen over the trials of a block.",
+          "title": "Chosen By"
+        },
+        "depends_on": {
+          "description": "What the value is computed from.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Depends On"
+        },
+        "description": {
+          "description": "For a value no task spec declares: what it is.",
+          "type": "string",
+          "title": "Description"
+        },
+        "distribution": {
+          "description": "The form of the random component, when `stochastic` is true.",
+          "type": "string",
+          "title": "Distribution"
+        },
+        "in_blocks": {
+          "description": "The types of the blocks in which the entry applies, when not all.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "In Blocks"
+        },
+        "levels": {
+          "description": "For a value no task spec declares: the values it can take.",
+          "items": {
+            "$ref": "#/$defs/Anything"
+          },
+          "type": "array",
+          "title": "Levels"
+        },
+        "sampling": {
+          "description": "Replaced by `chosen_by`, and removed in the next breaking release: how the values were assigned, as a text (`random`, `balanced`, `fixed_order`, `counterbalanced`, `adaptive`). An entry gives `sampling` or `chosen_by`, not both.",
+          "type": "string",
+          "title": "Sampling"
+        },
+        "stochastic": {
+          "description": "True when a random component remains.",
+          "type": "boolean",
+          "title": "Stochastic"
+        },
+        "type": {
+          "description": "For a value no task spec declares: its type.",
+          "type": "string",
+          "title": "Type"
+        },
+        "unit": {
+          "description": "For a value no task spec declares: its unit.",
+          "type": "string",
+          "title": "Unit"
+        },
+        "via": {
+          "description": "How, in a few words.",
+          "type": "string",
+          "title": "Via"
+        }
+      },
+      "title": "ProducedValue",
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      },
+      "not": {
+        "required": [
+          "sampling",
+          "chosen_by"
+        ]
+      }
     },
     "Screen": {
       "additionalProperties": false,

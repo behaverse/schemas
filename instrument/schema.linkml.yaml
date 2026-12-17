@@ -32,6 +32,15 @@ enums:
       across_trials:
         description: "Produces each trial's parameters from earlier trials, state, or a schedule (the items of an n-back, a staircase)."
 
+  GeneratorChosenByEnum:
+    description: "How a generator chooses the values of a parameter over the trials of a block."
+    permissible_values:
+      independent_draws:
+        description: "Each trial's value is drawn anew, independently of the others."
+      exact_frequencies:
+        description: "Each value occurs on an exact number of the block's trials, in an order the generator sets (shuffled, balanced)."
+      preset_list:
+        description: "The values follow a list fixed in advance."
   ParameterScopeEnum:
     description: "What a parameter belongs to, and the grain at which its value is fixed."
     permissible_values:
@@ -259,9 +268,17 @@ classes:
         inlined_as_list: true
         minimum_cardinality: 1
         description: "The conditions that end the block, checked in order after each trial; the first met ends it. A block of trials without `exit` ends when its trials run out."
-      generators:
+      task_spec:
+        range: Anything
+        description: "The task spec whose trials the block presents, by its name under `task_specs`; or, in a block whose generator interleaves several, the list of their names. Required on every block of trials when `task_specs` has two entries or more."
+      discloses:
         multivalued: true
-        description: "The names of the generators, under the instrument's `generators`, that this block uses."
+        minimum_cardinality: 1
+        description: "What an instruction block makes known to the agent: `job`, or parameters a task spec declares. A block with `discloses` is an instruction block, and may leave out `screens`."
+      generators:
+        range: Anything
+        multivalued: true
+        description: "The generators this block uses: each a name under the instrument's `generators`, or, for a generator that declares `inputs`, a mapping with its `name` and the `inputs` and `outputs` that connect it to the task spec."
       screens:
         range: Screen
         multivalued: true
@@ -345,6 +362,8 @@ classes:
         range: float
         minimum_value: 0
         description: "The time allowed for the block, in seconds, counted from its start."
+      when:
+        description: "A condition on a value the block's generators produce, which ends the block when it holds after a trial (`criterion_reached`)."
 
   TaskSpec:
     description: "One task whose trials the instrument presents: what the agent should do, the task's parameters, its trial, and what makes a response correct."
@@ -500,7 +519,7 @@ classes:
         description: "The items a `repeat` or an `if` controls, in order."
 
   Generator:
-    description: "How the values of a trial, or of a sequence of trials, are generated. Keys beyond the outline are accepted unchecked in this version."
+    description: "How the values of a trial, or of a sequence of trials, are generated."
     attributes:
       name:
         key: true
@@ -512,4 +531,74 @@ classes:
       produces:
         range: Anything
         required: true
-        description: "What the generator produces: a mapping from a value's name to a description of it."
+        description: "What the generator produces: a mapping from a parameter's name to how its values are produced. A value no task spec declares is declared in its entry (`type`, `levels`, `unit`, `description`)."
+      parameters:
+        range: Anything
+        description: "The declarations of the generator's own parameters (`scope: generator`); their values are given by the instrument's or a block's `parameters`."
+      inputs:
+        range: Anything
+        description: "The inputs of a generator written to be reused, under its own names, each with a `type` and a `description`; a block that uses it says what each reads."
+      code:
+        description: "The code of a generator written once, as a text."
+      selects_among:
+        multivalued: true
+        description: "On a generator that interleaves the trials of several task specs: the task specs, by their names under `task_specs`."
+      delegates:
+        range: Anything
+        description: "On a generator that interleaves: a mapping from each task spec to the generator that produces its trials."
+      adds:
+        range: Anything
+        description: "On a generator that interleaves: the declarations of the trial parameters it produces itself (`selected_task`), which no task spec declares."
+
+  ProducedValue:
+    description: "How a generator produces the values of one parameter."
+    attributes:
+      chosen_by:
+        range: GeneratorChosenByEnum
+        description: "How the values are chosen over the trials of a block."
+      sampling:
+        description: "Replaced by `chosen_by`, and removed in the next breaking release: how the values were assigned, as a text (`random`, `balanced`, `fixed_order`, `counterbalanced`, `adaptive`). An entry gives `sampling` or `chosen_by`, not both."
+      depends_on:
+        multivalued: true
+        description: "What the value is computed from."
+      via:
+        description: "How, in a few words."
+      stochastic:
+        range: boolean
+        description: "True when a random component remains."
+      distribution:
+        description: "The form of the random component, when `stochastic` is true."
+      in_blocks:
+        multivalued: true
+        description: "The types of the blocks in which the entry applies, when not all."
+      type:
+        description: "For a value no task spec declares: its type."
+      levels:
+        range: Anything
+        multivalued: true
+        description: "For a value no task spec declares: the values it can take."
+      unit:
+        description: "For a value no task spec declares: its unit."
+      description:
+        description: "For a value no task spec declares: what it is."
+
+  GeneratorInput:
+    description: "One input of a generator written to be reused."
+    attributes:
+      type:
+        description: "Its type."
+      description:
+        description: "What it is."
+
+  GeneratorWiring:
+    description: "A block's use of a generator that declares `inputs`."
+    attributes:
+      name:
+        required: true
+        description: "The generator, by its name under `generators`."
+      inputs:
+        range: Anything
+        description: "A mapping from each input of the generator to what it reads in the task (`correct: previous.evaluation`)."
+      outputs:
+        range: Anything
+        description: "A mapping from each value the generator produces to the parameter of the task spec it fills (`level: contrast_step`)."
