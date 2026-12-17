@@ -1,0 +1,80 @@
+# The two-step task of Kool, Cushman and Gershman (2016), PLoS Computational Biology, 12(8),
+# e1005090, experiment 2: a generator that reads the previous trial makes the reward
+# probabilities drift, and the two outcomes of a trial are random. The cards it is written
+# from give the blocks no names: the two names below are made up.
+instrument_id: "two_step_kool2016"
+name: "Two-step task, drifting rewards"
+description: "The two-step task with 125 trials, a common transition of probability 0.7, and reward probabilities that drift between 0.25 and 0.75."
+blocks:
+  - name: "instructions"  # made up
+    type: "instruction"
+    discloses: [job]
+  - name: "test"  # made up
+    type: "test"
+    task_spec: two_step
+    generators: [two_step_drift]
+    exit:
+      - trial_count: 125
+task_specs:
+  two_step:
+    requires_generator: two_step_drift
+    job:
+      job_type: choose
+      job_description: choose-options-to-earn-rewards
+    parameters:
+      transition_common_p:
+        scope: constant
+        configures: mechanics
+        type: probability
+        description: "probability that a first-stage choice leads to its common second-stage state; the other state is reached otherwise."
+      p_reward:
+        scope: trial
+        origin: state
+        configures: mechanics
+        type: probability
+        description: "probability that a second-stage option is rewarded, for each state and option."
+    trial:
+      - options: first_pair
+        option_count: 2
+      - response: first_choice
+        response_type: choice
+        response_structure: unitary
+      - outcome: second_state
+        depends_on: [first_choice, transition_common_p]
+        stochastic: true
+        distribution: bernoulli
+      - options: second_pair
+        option_count: 2
+        depends_on: [second_state]
+      - response: second_choice
+        response_type: choice
+        response_structure: unitary
+      - outcome: reward
+        depends_on: [second_choice, second_state, p_reward]
+        stochastic: true
+        distribution: bernoulli
+generators:
+  two_step_drift:
+    applies: across_trials
+    produces:
+      p_reward:
+        depends_on: [previous.p_reward, reward_drift_sd, reward_probability_range]
+        stochastic: true
+        distribution: random_walk
+        via: "each probability moves by one Gaussian step per trial and is reflected at the bounds of the range"
+    parameters:
+      reward_drift_sd:
+        scope: generator
+        configures: mechanics
+        type: continuous
+        unit: probability_per_trial
+        description: "standard deviation of one step of the random walk."
+      reward_probability_range:
+        scope: generator
+        configures: mechanics
+        type: range
+        description: "the bounds that the random walk is confined to."
+parameters:
+  transition_common_p: 0.7
+  reward_drift_sd: 0.025
+  reward_probability_range: [0.25, 0.75]
