@@ -276,9 +276,12 @@ def check(path: Path) -> list[str]:
                 if shown_id is not None and _hashable(shown_id) and shown_id not in message_ids:
                     report(("blocks", b, *where, "messages", k, "id"),
                            f"{shown_id!r} is not a message under instructions")
-        for g, name in enumerate(_list(block.get("generators"))):
-            if _hashable(name) and name not in generators:
-                report(("blocks", b, "generators", g), f"{name!r} is not defined under generators")
+        for g, used in enumerate(_list(block.get("generators"))):
+            where, name = ("blocks", b, "generators", g), used
+            if isinstance(used, dict):
+                where, name = (*where, "name"), used.get("name")
+            if _hashable(name) and name is not None and name not in generators:
+                report(where, f"{name!r} is not defined under generators")
 
     # Conditions.
     places = [c for where, items in _trials(doc) for c in _conditions(items, where)]
@@ -310,7 +313,280 @@ def check(path: Path) -> list[str]:
                 for err in jsonschema.Draft201909Validator(column).iter_errors(value):
                     report((*where, name), f"the Response column {name} refuses this value: {err.message}")
 
+    _check_references(doc, blocks, report, trial)
     return findings
+
+
+# --- References ---------------------------------------------------------------------------
+
+# Names every task spec may use, besides what it declares (design of the version after 26.1217,
+# references): the scoring, and the other agent of a task with several agents.
+_SPECIAL_NAMES = {"job", "expectation", "evaluation", "other_agent"}
+_HISTORY = ("previous.", "history.")
+# Places a reference stands in, and what each allows: only an across-trials generator, and a
+# block's wiring of one, read earlier trials (`previous.`, `history.`, `trial_index`).
+_READS_HISTORY = {"across_trials", "wiring"}
+_EVENT_KINDS = ("instruction", "stimulus", "options", "response", "outcome", "feedback")
+
+
+def _event_names(items) -> set:
+    """The names of the events of a trial, nested ones included."""
+    names = set()
+    for item in _list(items):
+        item = _dict(item)
+        for kind in _EVENT_KINDS:
+            if _hashable(item.get(kind)) and item.get(kind) is not None:
+                names.add(item[kind])
+        names |= _event_names(item.get("do"))
+        for group in _list(item.get("parallel")):
+            names |= _event_names(group)
+    return names
+
+
+def _trial_items(items, where, in_repeat=False):
+    """Every item of a trial, nested ones included, as (path, item, inside a repeat)."""
+    for k, item in enumerate(_list(items)):
+        if not isinstance(item, dict):
+            continue
+        yield (*where, k), item, in_repeat
+        yield from _trial_items(item.get("do"), (*where, k, "do"), in_repeat or "repeat" in item)
+        for g, group in enumerate(_list(item.get("parallel"))):
+            yield from _trial_items(group, (*where, k, "parallel", g), in_repeat)
+
+
+def _is_trial_block(block) -> bool:
+    return not any(key in block for key in ("screens", "faces", "discloses"))
+
+
+def _block_specs(block, specs) -> list:
+    """The task specs a block of trials presents, by name: its `task_spec`, or the one entry."""
+    named = block.get("task_spec")
+    if isinstance(named, str):
+        return [named]
+    if isinstance(named, list):
+        return [n for n in named if isinstance(n, str)]
+    return list(specs) if len(specs) == 1 else []
+
+
+def _block_generator_names(block) -> list:
+    names = []
+    for used in _list(block.get("generators")):
+        name = used.get("name") if isinstance(used, dict) else used
+        if isinstance(name, str):
+            names.append(name)
+    return names
+
+
+def names_in_scope(doc, spec):
+    """The names a reference may take within one task spec: what it declares, the events of its
+    trial, the names of its jobs, the scoring, and what the generators of its blocks produce,
+    declare, and add. None for a file with a top-level `trial`, whose names are not declared."""
+    specs = _dict(doc.get("task_specs"))
+    if spec is None or spec not in specs:
+        return None
+    entry = _dict(specs[spec])
+    names = set(_dict(entry.get("parameters"))) | _event_names(entry.get("trial")) | _SPECIAL_NAMES
+    names |= {_dict(job).get("name") for job in _list(entry.get("job"))} - {None}
+    generators = _dict(doc.get("generators"))
+    for gname in _generators_of(doc, spec):
+        gen = _dict(generators.get(gname))
+        for key in ("produces", "parameters", "adds"):
+            names |= set(_dict(gen.get(key)))
+    return names
+
+
+def _generators_of(doc, spec) -> set:
+    """The generators that blocks presenting a task spec use, with those a selector delegates to."""
+    specs = _dict(doc.get("task_specs"))
+    generators = _dict(doc.get("generators"))
+    used = set()
+    for block in _list(doc.get("blocks")):
+        block = _dict(block)
+        if _is_trial_block(block) and spec in _block_specs(block, specs):
+            used |= set(_block_generator_names(block))
+    for gname in list(used):
+        delegate = _dict(_dict(generators.get(gname)).get("delegates")).get(spec)
+        if isinstance(delegate, str):
+            used.add(delegate)
+    return used
+
+
+def check_reference(name, scope, place, in_repeat=False, blocks=()):
+    """The finding for one reference, or None. `scope` is names_in_scope's set, or None to check
+    the forms only; `place` is one of event, declaration, within_trial, across_trials, wiring."""
+    if not isinstance(name, str):
+        return None
+    if name.startswith(_HISTORY):
+        if place not in _READS_HISTORY:
+            return f"{name}: an earlier trial is read only by an across-trials generator"
+        name = name.split(".", 1)[1]
+    elif name == "trial_index":
+        if place not in _READS_HISTORY:
+            return "trial_index is read only by an across-trials generator"
+        return None
+    elif name == "repeat_index":
+        return None if in_repeat else "repeat_index is read only inside a repeat"
+    elif "." in name:
+        block = name.split(".", 1)[0]
+        return None if block in blocks else f"{name}: {block!r} is not the name of a block"
+    if scope is not None and name not in scope:
+        return f"{name!r} refers to nothing the task spec declares, produces, or presents"
+    return None
+
+
+def _check_references(doc, blocks, report, trial_schema) -> None:
+    specs = _dict(doc.get("task_specs"))
+    generators = _dict(doc.get("generators"))
+    block_names = {blk.get("name") for _, blk in blocks if _hashable(blk.get("name"))}
+    item_keys = set(json.loads(INSTRUMENT_SCHEMA.read_text())["$defs"]["TrialItem"]["properties"])
+    tables = [(t, trial_schema["$defs"][t]["properties"]) for t in ("Response", "Stimulus", "Option")]
+
+    def refs(names, where, scope, place, in_repeat=False):
+        for i, name in enumerate(_list(names)):
+            message = check_reference(name, scope, place, in_repeat, block_names)
+            if message:
+                report((*where, i), message)
+
+    def condition(text, where, scope, place, in_repeat=False):
+        try:
+            names = parse_condition(text)
+        except ValueError:
+            return  # reported with the conditions
+        for name in names:
+            message = check_reference(name, scope, place, in_repeat, block_names)
+            if message:
+                report(where, message)
+
+    def trial(items, where, scope):
+        for path, item, in_repeat in _trial_items(items, where):
+            inside = in_repeat or "repeat" in item
+            refs(item.get("depends_on"), (*path, "depends_on"), scope, "event", in_repeat)
+            refs(item.get("discloses"), (*path, "discloses"), scope, "event", in_repeat)
+            if isinstance(item.get("veridical"), str):
+                message = check_reference(item["veridical"], scope, "event", in_repeat, block_names)
+                if message:
+                    report((*path, "veridical"), message)
+            if "if" in item:
+                condition(item["if"], (*path, "if"), scope, "event", in_repeat)
+            if isinstance(item.get("repeat"), dict):
+                condition(item["repeat"].get("until"), (*path, "repeat", "until"), scope, "event", inside)
+            for key, value in item.items():
+                if key in item_keys or key.startswith("custom_"):
+                    continue
+                table = next((t for t, cols in tables if key in cols), None)
+                if table is None:
+                    report((*path, key), f"{key!r} is neither a key of a trial item nor a column "
+                                         f"of the trial family's Response, Stimulus, or Option table")
+                    continue
+                cols = dict(tables)[table]
+                column = {"$schema": trial_schema["$schema"], "$defs": trial_schema["$defs"], **cols[key]}
+                for err in jsonschema.Draft201909Validator(column).iter_errors(value):
+                    report((*path, key), f"the {table} column {key} refuses this value: {err.message}")
+
+    def declarations(decls, where, scope, events):
+        for pname, decl in _dict(decls).items():
+            decl = _dict(decl)
+            refs(decl.get("depends_on"), (*where, pname, "depends_on"), scope, "declaration")
+            if events is not None and "of" in decl and decl["of"] not in events:
+                report((*where, pname, "of"), f"{decl['of']!r} is not an event of the trial")
+
+    # The top-level trial, replaced: its names are not declared, so only their forms are checked.
+    if "trial" in doc:
+        trial(doc.get("trial"), ("trial",), None)
+
+    for sname, entry in specs.items():
+        entry = _dict(entry)
+        scope = names_in_scope(doc, sname)
+        where = ("task_specs", sname)
+        trial(entry.get("trial"), (*where, "trial"), scope)
+        declarations(entry.get("parameters"), (*where, "parameters"), scope, _event_names(entry.get("trial")))
+        for key in ("expectation", "evaluation"):
+            value = _dict(entry.get(key))
+            keyed = value and not ({"depends_on", "via", "accepts"} & set(value))
+            for job, part in (value.items() if keyed else [(None, value)]):
+                path = (*where, key, job) if keyed else (*where, key)
+                refs(_dict(part).get("depends_on"), (*path, "depends_on"), scope, "event")
+        needed = entry.get("requires_generator")
+        if needed is not None and needed not in generators:
+            report((*where, "requires_generator"), f"{needed!r} is not defined under generators")
+
+    # Generators: their entries read the names of every task spec whose blocks use them.
+    for gname, gen in generators.items():
+        gen = _dict(gen)
+        users = [s for s in specs if gname in _generators_of(doc, s)] or list(specs)
+        scope = None
+        if specs:
+            scope = set(_dict(gen.get("inputs")))
+            for key in ("produces", "parameters", "adds"):
+                scope |= set(_dict(gen.get(key)))
+            for s in users:
+                scope |= names_in_scope(doc, s)
+        place = "within_trial" if gen.get("applies") == "within_trial" else "across_trials"
+        for vname, value in _dict(gen.get("produces")).items():
+            refs(_dict(value).get("depends_on"), ("generators", gname, "produces", vname, "depends_on"), scope, place)
+        for key in ("parameters", "adds"):
+            declarations(gen.get(key), ("generators", gname, key), scope, None)
+        for k, name in enumerate(_list(gen.get("selects_among"))):
+            if name not in specs:
+                report(("generators", gname, "selects_among", k), f"{name!r} is not a task spec under task_specs")
+        for sname, delegate in _dict(gen.get("delegates")).items():
+            if sname not in specs:
+                report(("generators", gname, "delegates", sname), f"{sname!r} is not a task spec under task_specs")
+            elif delegate not in generators:
+                report(("generators", gname, "delegates", sname), f"{delegate!r} is not defined under generators")
+
+    # Blocks: the task spec each presents, the wiring of its generators, its exit condition, and
+    # what an instruction block discloses.
+    trial_blocks = [(b, blk) for b, blk in blocks if _is_trial_block(blk)]
+    for b, block in blocks:
+        where = ("blocks", b)
+        if not _is_trial_block(block):
+            continue
+        named = block.get("task_spec")
+        if named is not None and "trial" in doc:
+            report((*where, "task_spec"), "a file with a top-level trial names no task_spec")
+            continue
+        for k, sname in enumerate([named] if isinstance(named, str) else _list(named)):
+            if sname not in specs:
+                path = (*where, "task_spec") if isinstance(named, str) else (*where, "task_spec", k)
+                report(path, f"{sname!r} is not a task spec under task_specs")
+        if named is None and len(specs) > 1:
+            report(where, "a block of trials names its task_spec when task_specs has two entries or more")
+        presented = [s for s in _block_specs(block, specs) if s in specs]
+        scope = set().union(*(names_in_scope(doc, s) for s in presented)) if presented else None
+        if any(g not in generators for g in _block_generator_names(block)):
+            scope = None  # an undefined generator is reported above; what it produces is unknown
+        for e, item in enumerate(_list(block.get("exit"))):
+            if isinstance(item, dict) and "when" in item:
+                condition(item["when"], (*where, "exit", e, "when"), scope, "event")
+        for g, used in enumerate(_list(block.get("generators"))):
+            if not isinstance(used, dict) or used.get("name") not in generators:
+                continue
+            gen = _dict(generators[used["name"]])
+            path = (*where, "generators", g)
+            for iname, read in _dict(used.get("inputs")).items():
+                if iname not in _dict(gen.get("inputs")):
+                    report((*path, "inputs", iname), f"{iname!r} is not an input of {used['name']}")
+                else:
+                    message = check_reference(read, scope, "wiring", False, block_names)
+                    if message:
+                        report((*path, "inputs", iname), message)
+            for oname, target in _dict(used.get("outputs")).items():
+                if oname not in _dict(gen.get("produces")):
+                    report((*path, "outputs", oname), f"{used['name']} does not produce {oname!r}")
+                elif presented and not any(target in _dict(_dict(specs[s]).get("parameters")) for s in presented):
+                    report((*path, "outputs", oname), f"{target!r} is not a parameter the task spec declares")
+
+    for b, block in blocks:
+        if _is_trial_block(block) or not block.get("discloses") or not specs:
+            continue
+        later = [blk for i, blk in trial_blocks if i > b]
+        earlier = [blk for i, blk in trial_blocks if i < b]
+        neighbor = (later[:1] or earlier[-1:])
+        presented = [s for s in (_block_specs(neighbor[0], specs) if neighbor else []) if s in specs]
+        if not presented:
+            continue
+        refs(block.get("discloses"), ("blocks", b, "discloses"), names_in_scope(doc, presented[0]), "event")
 
 
 def main(argv: list[str]) -> int:
