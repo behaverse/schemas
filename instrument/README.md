@@ -77,7 +77,7 @@ custom_engine: "mot"
 |---|---|---|
 | `instrument_id` | yes | The configured instrument, as every `instrument_id` column of the dataset writes it. It equals the file's name without `.yaml`. A change an agent can see, other than a new version of a message, makes a new instrument. |
 | `name` | yes | The instrument's name for people; neither the task nor the program that plays it. |
-| `task_family` | no | The task's identifier, as its battery or laboratory gives it (`MOT`). Absent for an instrument that holds only instructions, such as a study-level instruction. |
+| `task_family` | no | The identifier of the task family the instrument is a configuration of, as its battery or laboratory gives it (`MOT`). Absent for an instrument that holds only instructions, such as a study-level instruction, and for one whose task specs belong to different task families. |
 | `version` | no | The revision of the instrument's definition: a revision that changes nothing an agent sees. An integer or a text. |
 | `description` | no | What the instrument is, in words. |
 | `link` | no | Where more about the instrument is published (a URI). |
