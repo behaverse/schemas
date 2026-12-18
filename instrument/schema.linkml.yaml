@@ -7,7 +7,7 @@ description: >-
   identity, the languages it is available in, every instruction message with its texts and
   their versions, and its blocks in order with their parameters, instruction screens and
   exit rules. The same for every agent; what each agent did and saw is in the run's tables.
-version: "26.1217"
+version: "26.1218"
 license: MIT
 
 prefixes:
