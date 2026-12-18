@@ -94,7 +94,7 @@ Sidecar metadata for continuous sampled signals (mouse trajectories, gaze, EEG):
 - **JSON Schema**: [`timeseries/schema.json`](timeseries/schema.json) · **Render artifact**: [`timeseries/field-definitions.json`](timeseries/field-definitions.json) · **Docs**: [`timeseries/README.md`](timeseries/README.md)
 
 ### instrument
-The file a dataset holds for each instrument it used, `instruments/<instrument_id>.yaml`. It describes the instrument the same for every agent: its identity, languages, instruction messages with their texts and versions, and blocks with their parameters, screens, and exit conditions. It is a YAML document, not a set of tables, and `scripts/check_instrument.py` checks what its schema cannot.
+The file a dataset holds for each instrument it used, `instruments/<instrument_id>.yaml`. It describes the instrument: its identity; its languages; its instruction messages with their texts and versions; its blocks with their parameters, screens, and exit conditions; the tasks whose trials the blocks present, each described by a task spec; and the generators that produce the values of those trials. It is a YAML document, not a set of tables, and `scripts/check_instrument.py` checks what its schema cannot.
 
 - **Version**: v26.1218  ·  **Source**: [`instrument/schema.linkml.yaml`](instrument/schema.linkml.yaml)
 - **Namespace**: `https://behaverse.org/schemas/instrument#`
