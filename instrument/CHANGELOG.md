@@ -10,7 +10,7 @@ A file written for 26.1218 that has `task_specs`, a top-level `trial`, or `sampl
 
 - `task_specs` is a list. Each entry is one task and has a `name`, which was the entry's key in the mapping. The place of an entry in the list, counted from 1, is the task's `task_index` in the tables of the trial family. `generators` stays a mapping.
 - `trial` in a task spec is removed. Every trial is an entry of the new top-level list `trial_templates`, with a `name` and a non-empty `trial`, and a task spec names the trial in which its task is alone under `trial_template`.
-- The top-level `trial` is removed, as 26.1218 announced. A trial that no task spec names is an entry of `trial_templates`.
+- The top-level `trial` is removed, as 26.1218 announced. The trial of a file without `task_specs` is an entry of `trial_templates`.
 - A list under `job`, with a `name` for each job, is removed, and so is the keying of `expectation` and `evaluation` by a job's name. Each of the three keys holds one mapping, and `name` is no longer a key of `job`. Jobs that each have their own evaluation become task specs that share a trial, and responses that a task judges together become stages under `subtrials`.
 - `sampling`, on an entry of `produces`, is removed, as 26.1218 announced. `chosen_by` replaces it.
 - The reference `trial_index` is removed. `output_index` replaces it: the place of an output among the outputs of one run of the generator, counted from 1. `previous.` and `history.` range over the same run, where they ranged over the trials of a block, and so does `exact_frequencies`. A block that lists a generator starts a new run of it, unless it continues the latest one (`continues: true`, below).
@@ -29,7 +29,7 @@ A file written for 26.1218 that has `task_specs`, a top-level `trial`, or `sampl
 - `chosen_by: agent`, for a produced value that the agent chooses.
 - `generator_seed` in a generator's entry: the seed of each run of the generator, where the instrument fixes it.
 - `continues: true` in a block's mapping of a generator: the block continues the generator's latest run.
-- `scripts/check_instrument.py` checks the new rules that the schema cannot: the unique names of the task specs and of the trials, the names that `trial_template` and a response's `task_spec` give, the kind of trial each `trial_template` names, the timing, the number of tasks, and the parameter declarations of a shared trial, the stages a task spec lists, the place of `block_multitask_type`, the `task_spec` of an exit item, and the form of a reference to `job`, `expectation`, or `evaluation`.
+- `scripts/check_instrument.py` checks the new rules that the schema cannot: the unique names of the task specs and of the trials, the names that `trial_template` and a response's `task_spec` give, the kind of trial each `trial_template` names, that every trial of a file with `task_specs` is named by a task spec or by a block, the timing, the number of tasks, and the parameter declarations of a shared trial, the stages a task spec lists, the place of `block_multitask_type`, the `task_spec` of an exit item, and the form of a reference to `job`, `expectation`, or `evaluation`.
 - Conformance fixtures for the new rules.
 
 ### Changed

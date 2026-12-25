@@ -66,6 +66,14 @@ blocks:
     target_count: 3
   exit:
   - window_duration: 300
+- name: tracking_with_flash
+  type: test
+  trial_template: tracking_and_flash
+  generators: [speed_choice]
+  parameters:
+    target_count: 3
+  exit:
+  - trial_count: 4
 task_specs:
 - name: self_assessment
   job:

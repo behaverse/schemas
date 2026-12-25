@@ -791,6 +791,17 @@ def _check_references(doc, blocks, report, trial_schema) -> None:
         if isinstance(needed, str) and needed not in generators:
             report((*where, "requires_generator"), f"{needed!r} is not defined under generators")
 
+    # A trial that nobody names. In a file with task specs, each trial is named by a task spec or
+    # by a block. A name that is not a trial is reported above; which trial it meant is unknown.
+    if specs:
+        named = [e.get("trial_template") for e in specs.values()] + [blk.get("trial_template") for _, blk in blocks]
+        named = [n for n in named if isinstance(n, str)]
+        if all(n in templates for n in named):
+            for tname in templates:
+                if tname not in named:
+                    report(("trial_templates", template_index[tname]),
+                           f"the trial {tname!r} is named by no task spec and no block")
+
     # Generators: their entries read the names of every task spec whose blocks use them.
     trial_blocks = [(b, blk) for b, blk in blocks if _is_trial_block(blk)]
     for gname, gen in generators.items():

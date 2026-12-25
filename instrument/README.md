@@ -481,7 +481,7 @@ A reference that is read in several task specs refers to something in at least o
 - `<block>.<name>`, a value calibrated in an earlier block, where `<block>` is the name of one of the file's blocks; the checker tests only that it is. A block and a task spec have different names, since both stand in front of a name;
 - `other_agent`, for a task with several agents.
 
-A trial is a function of its own values, so only an `across_trials` generator reads earlier trials: `previous.`, `history.`, and `output_index` stand under its `produces` and in a block's wiring of it, and nowhere else. `of`, in a declaration, names an event of a trial the task spec is in. A reference in a trial with one task that no task spec names under `trial_template` is read in no task spec, and a reference in a task spec that is in no trial may refer to an event that the file does not hold. In both places, the checker tests only the form of the reference: where `previous.`, `history.`, `output_index`, and `repeat_index` stand, and what stands in front of a name.
+A trial is a function of its own values, so only an `across_trials` generator reads earlier trials: `previous.`, `history.`, and `output_index` stand under its `produces` and in a block's wiring of it, and nowhere else. `of`, in a declaration, names an event of a trial the task spec is in. In a file without `task_specs`, a reference in a trial is read in no task spec, and a reference in a task spec that is in no trial may refer to an event that the file does not hold. In both places, the checker tests only the form of the reference: where `previous.`, `history.`, `output_index`, and `repeat_index` stand, and what stands in front of a name.
 
 ### Generators
 
@@ -547,7 +547,7 @@ The checker also tests every generator, whether a block uses it or not. Every va
 - every message a screen shows is held under `instructions`;
 - every generator a block names is defined under `generators`;
 - every `task_spec`, `trial_template`, `requires_generator`, `selects_among`, and `delegates` names an entry that exists, and every `of` in a task spec's declarations names an event of a trial the task spec is in;
-- a task spec's `trial_template` names a trial with one task, a block's `trial_template` names a shared trial, and a block's `task_spec` names no task spec that is only in a shared trial; every block of trials has one of the two keys when `task_specs` has two entries or more;
+- a task spec's `trial_template` names a trial with one task, a block's `trial_template` names a shared trial, and a block's `task_spec` names no task spec that is only in a shared trial; every block of trials has one of the two keys when `task_specs` has two entries or more; in a file with `task_specs`, every trial is named by a task spec or by a block;
 - in a shared trial, every `response` names its task spec, the responses name two task specs or more, and no two task specs of the trial declare the same parameter; a trial has `timebin_multitask_type` when it is a shared trial, and only then;
 - every entry of `subtrials` names a `response` of its task, in each trial the task is in;
 - `block_multitask_type` stands only on a block that lists several task specs; the `task_spec` of an exit item names a task spec the block presents, and a count of successes or failures has one in a block that names a shared trial;
