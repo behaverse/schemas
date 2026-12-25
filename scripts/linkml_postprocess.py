@@ -235,9 +235,10 @@ def _trial_item_shapes(item: Dict[str, Any]) -> None:
     props["if"] = {"description": props["if"].get("description", ""), **nonempty}
     props["task_spec"] = {"description": props["task_spec"].get("description", ""), **nonempty}
     # A confidence scale: its levels in order, two words or more, or its two ends, as numbers.
+    # No level twice, and two different ends; the first end may be the larger number.
     props["confidence_scale"] = {"description": props["confidence_scale"].get("description", ""), "oneOf": [
-        {"type": "array", "minItems": 2, "items": nonempty},
-        {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}},
+        {"type": "array", "minItems": 2, "uniqueItems": True, "items": nonempty},
+        {"type": "array", "minItems": 2, "maxItems": 2, "uniqueItems": True, "items": {"type": "number"}},
     ]}
     props["do"] = {"description": props["do"].get("description", ""), **items}
     # Open to the columns of the trial family, which the schema cannot list; every key is

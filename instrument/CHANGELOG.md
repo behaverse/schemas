@@ -8,8 +8,8 @@ A file written for 26.1218 that has `task_specs`, a top-level `trial`, or `sampl
 
 ### Breaking
 
-- `task_specs` is a list. Each entry is one task and has a `name`, which was the entry's key in the mapping. The place of an entry in the list, counted from 1, is the task's `task_index` in the tables of the trial family. `generators` stays a mapping.
-- `trial` in a task spec is removed. Every trial is an entry of the new top-level list `trial_templates`, with a `name` and a non-empty `trial`, and a task spec names the trial in which its task is alone under `trial_template`.
+- `task_specs` is a list. The list has at least one entry. Each entry is one task and has a `name`, which was the entry's key in the mapping. The place of an entry in the list, counted from 1, is the task's `task_index` in the tables of the trial family. `generators` stays a mapping.
+- `trial` in a task spec is removed. Every trial is an entry of the new top-level list `trial_templates`, with a `name` and a non-empty `trial`, and a task spec names the trial in which its task is alone under `trial_template`. The list has at least one entry.
 - The top-level `trial` is removed, as 26.1218 announced. The trial of a file without `task_specs` is an entry of `trial_templates`.
 - A list under `job`, with a `name` for each job, is removed, and so is the keying of `expectation` and `evaluation` by a job's name. Each of the three keys holds one mapping, and `name` is no longer a key of `job`. Jobs that each have their own evaluation become task specs that share a trial, and responses that a task judges together become stages under `subtrials`.
 - `sampling`, on an entry of `produces`, is removed, as 26.1218 announced. `chosen_by` replaces it.
@@ -22,7 +22,7 @@ A file written for 26.1218 that has `task_specs`, a top-level `trial`, or `sampl
 
 - Shared trials, in which the agent does two tasks or more. Each `response` of a shared trial has `task_spec`, the trial's entry has `timebin_multitask_type` (`parallel` or `serial`), and a block presents the trial by naming it under `trial_template`.
 - `subtrials` in a task spec: the stages of a task that judges several responses together, each with the `name` of its `response` event and, where the stage has its own, a `job`, an `expectation`, and an `evaluation`.
-- `confidence_scale` on a `response` with which the agent also gives a confidence: the levels of the scale in order, as two words or more, or its least and its most, as two numbers.
+- `confidence_scale` on a `response` with which the agent also gives a confidence: the levels of the scale in order, as two words or more, or its least and its most, as two numbers. The first number is the value of the least confidence, so it is the larger number on a scale on which the smaller number is the surer answer (`[6, 1]`). No level is listed twice, and the two numbers differ.
 - `block_multitask_type: parallel` on a block that lists several task specs whose trials overlap in time.
 - `task_spec` in an item of `exit`, with one of the five counts: the task spec to which the count is restricted. With `success_count`, `failure_count`, or `consecutive_failure_count`, it is the task spec whose evaluations are counted, and it is required in a block that names a shared trial. With `trial_count` or `completed_trial_count`, in a block that lists several task specs, only the passes through the trial of that task spec are counted.
 - The reference `<task_spec>.<name>` for `job`, `expectation`, and `evaluation` in a shared trial, also after `previous.` and `history.` (`previous.recall.evaluation`). The form also stands in the `exit` and the wiring of a block that names a shared trial, in what a generator that only such blocks list produces and in the declarations of its `parameters`, and, as `<task_spec>.job`, in the `discloses` of an instruction block before such a block.

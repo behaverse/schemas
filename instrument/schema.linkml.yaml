@@ -161,12 +161,14 @@ classes:
         range: TaskSpec
         multivalued: true
         inlined_as_list: true
-        description: "The tasks the instrument presents, as a list: each entry is one task and has a `name`. The place of an entry in the list, counted from 1, is the task's `task_index` in the trial family's tables."
+        minimum_cardinality: 1
+        description: "The tasks the instrument presents, as a list of at least one entry: each entry is one task and has a `name`. The place of an entry in the list, counted from 1, is the task's `task_index` in the trial family's tables."
       trial_templates:
         range: TrialTemplate
         multivalued: true
         inlined_as_list: true
-        description: "Every trial of the file, as a list: each entry has a `name` and a `trial`. A task spec names the trial in which its task is alone, and a block names a trial that several tasks share."
+        minimum_cardinality: 1
+        description: "Every trial of the file, as a list of at least one entry: each entry has a `name` and a `trial`. A task spec names the trial in which its task is alone, and a block names a trial that several tasks share."
       contrasts:
         range: Anything
         description: "Comparisons between the levels of a parameter, each a quantity the instrument measures: a mapping from a contrast's name to a mapping from a parameter's name to the weight of each of its levels (`conflict_cost: {congruency: {congruent: 1, incongruent: -1}}`)."
@@ -532,7 +534,7 @@ classes:
       confidence_scale:
         range: Anything
         multivalued: true
-        description: "On a response with which the agent also gives a confidence: the scale of the confidence, as its levels in order, two words or more (`[guess, probably, sure]`), or as its least and its most, two numbers (`[50, 100]`)."
+        description: "On a response with which the agent also gives a confidence: the scale of the confidence, as its levels in order, two words or more (`[guess, probably, sure]`), or as its least and its most, two numbers (`[50, 100]`). The first number is the value of the least confidence and the second the value of the most, so the first is the larger number on a scale on which the smaller number is the surer answer (`[6, 1]`). No level is listed twice, and the two numbers differ."
       outcome:
         description: "An outcome event, by its name: what the response causes in the task."
       feedback:

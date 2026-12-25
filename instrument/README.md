@@ -89,8 +89,8 @@ custom_engine: "mot"
 | `blocks` | no | The blocks, in the order the instrument presents them (see [Blocks](#blocks)). Left out by an instrument described only by its messages, such as a study-level instruction; when present, it lists at least one block. |
 | `parameters` | no | Values that apply to every block of trials unless a block gives its own (see [Parameters](#parameters)). |
 | `contrasts` | no | Comparisons between the levels of a parameter (see [Parameters](#parameters)). |
-| `task_specs` | no | The tasks the blocks present, as a list with one task spec for each task (see [Task specs](#task-specs)). |
-| `trial_templates` | no | The trials of the file, as a list in which each trial has a name (see [The trial](#the-trial)). |
+| `task_specs` | no | The tasks the blocks present, as a list with one task spec for each task (see [Task specs](#task-specs)). When present, it lists at least one task spec. |
+| `trial_templates` | no | The trials of the file, as a list in which each trial has a name (see [The trial](#the-trial)). When present, it lists at least one trial. |
 | `generators` | no | The generators that produce the values of the trials (see [Generators](#generators)). |
 
 ### Messages
@@ -305,7 +305,7 @@ An event may also carry a column of the trial family's `Response`, `Stimulus`, o
         distribution: bernoulli
 ```
 
-A `response` with which the agent also gives a confidence, in the same act, has `confidence_scale`. Its value lists the levels of the scale in order, as two words or more (`[guess, probably, sure]`), or the least and the most of the scale, as two numbers (`[50, 100]`). The `response_confidence` column of the `Response` table, or of the `Subtrial` table when the response is a stage, holds the confidence rescaled from 0 to 1, and the scale converts it back: on a scale from 50 to 100, 0.6 is a confidence of 80. A confidence that the agent gives at a prompt of its own is the response of a second task, in a shared trial (see [Shared trials](#shared-trials)).
+A `response` with which the agent also gives a confidence, in the same act, has `confidence_scale`. Its value lists the levels of the scale in order, as two words or more (`[guess, probably, sure]`), or the least and the most of the scale, as two numbers (`[50, 100]`). The first number is the value of the least confidence and the second the value of the most: a scale on which 1 is the surest answer and 6 the least sure is `[6, 1]`. No level is listed twice, and the two numbers differ. The `response_confidence` column of the `Response` table, or of the `Subtrial` table when the response is a stage, holds the confidence rescaled from 0 to 1, and the scale converts it back: on a scale from 50 to 100, 0.6 is a confidence of 80. A confidence that the agent gives at a prompt of its own is the response of a second task, in a shared trial (see [Shared trials](#shared-trials)).
 
 A **control item** governs other items. It has exactly one of three keys:
 
