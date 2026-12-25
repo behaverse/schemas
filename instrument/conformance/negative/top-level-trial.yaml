@@ -1,5 +1,5 @@
-# Refused by scripts/check_instrument.py: an event of a top-level trial that depends on the previous trial.
-instrument_id: previous-in-top-level-trial
+# Refused: a top-level trial, which trial_templates replaced.
+instrument_id: X
 name: An instrument
 instructions:
 - id: m1
@@ -61,4 +61,4 @@ trial:
     - - repeat: 2
         do:
         - stimulus: signal
-          depends_on: [previous.trial_type]
+          depends_on: [trial_type]

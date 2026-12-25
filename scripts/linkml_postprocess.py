@@ -187,6 +187,7 @@ LANGUAGE_TAG_PATTERN = "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$"
 # The seven exit conditions, the six kinds of trial event and the three control items.
 _EXIT_KEYS = ["trial_count", "success_count", "failure_count",
               "consecutive_failure_count", "completed_trial_count", "window_duration", "when"]
+_EXIT_COUNTS_OF_A_TASK = ["success_count", "failure_count", "consecutive_failure_count"]
 _EVENT_KINDS = ["instruction", "stimulus", "options", "response", "outcome", "feedback"]
 _CONTROL_KEYS = ["repeat", "parallel", "if"]
 
@@ -207,6 +208,8 @@ _EVENT_KEY_KINDS = {
     "veridical": ["stimulus", "feedback", "outcome"],
     "visible_at_response": ["stimulus"],
     "components": ["options"],
+    "task_spec": ["response"],
+    "confidence_scale": ["response"],
 }
 # A key an event may carry beyond the schema's own: a `custom_` key, or a column of the trial
 # family, which scripts/check_instrument.py checks by name and value.
@@ -229,6 +232,12 @@ def _trial_item_shapes(item: Dict[str, Any]) -> None:
                          "items": {"type": "array", "minItems": 1,
                                    "items": {"$ref": "#/$defs/TrialItem"}}}
     props["if"] = {"description": props["if"].get("description", ""), **nonempty}
+    props["task_spec"] = {"description": props["task_spec"].get("description", ""), **nonempty}
+    # A confidence scale: its levels in order, two words or more, or its two ends, as numbers.
+    props["confidence_scale"] = {"description": props["confidence_scale"].get("description", ""), "oneOf": [
+        {"type": "array", "minItems": 2, "items": nonempty},
+        {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}},
+    ]}
     props["do"] = {"description": props["do"].get("description", ""), **items}
     # Open to the columns of the trial family, which the schema cannot list; every key is
     # lowercase, and the checker refuses one that is neither a column nor `custom_`.
@@ -254,34 +263,24 @@ def _trial_item_shapes(item: Dict[str, Any]) -> None:
 
 
 def _task_spec_shapes(schema: Dict[str, Any]) -> None:
-    """The shapes of a task spec's entry, of the contrasts, and the rule that a file gives the
-    replaced top-level `trial` or `task_specs`, not both."""
+    """The shapes of a task spec's entry and of the contrasts."""
     defs = schema["$defs"]
     ref = lambda name: {"$ref": f"#/$defs/{name}"}
 
     def _replace(props: Dict[str, Any], name: str, shape: Dict[str, Any]) -> None:
         props[name] = {"description": props[name].get("description", ""), **shape}
 
-    named_job = {"allOf": [ref("Job"), {"required": ["name"]}]}
-    for spec in ("TaskSpec", "TaskSpec__identifier_optional"):
-        props = defs[spec]["properties"]
-        _replace(props, "job", {"oneOf": [ref("Job"),
-                                          {"type": "array", "minItems": 1, "items": named_job}]})
-        _replace(props, "parameters", {"type": "object",
-                                       "additionalProperties": ref("ParameterDeclaration")})
-        for key, cls in (("expectation", "Expectation"), ("evaluation", "Evaluation")):
-            _replace(props, key, {"oneOf": [ref(cls), {
-                "type": "object", "minProperties": 1,
-                "propertyNames": {"not": {"enum": list(defs[cls]["properties"])}},
-                "additionalProperties": ref(cls)}]})
+    _replace(defs["TaskSpec"]["properties"], "parameters",
+             {"type": "object", "additionalProperties": ref("ParameterDeclaration")})
+    for cls in ("TaskSpec", "TrialTemplate", "Subtrial"):
+        for key in ("name", "trial_template"):
+            if key in defs[cls]["properties"]:
+                defs[cls]["properties"][key]["minLength"] = 1
     levels = {"type": "object", "minProperties": 1, "additionalProperties": {"type": "number"}}
     contrasts = {"type": "object", "additionalProperties": {
         "type": "object", "minProperties": 1, "additionalProperties": levels}}
     for props in (schema["properties"], defs["Instrument"]["properties"]):
         _replace(props, "contrasts", contrasts)
-    both = {"not": {"required": ["trial", "task_specs"]}}
-    schema.setdefault("allOf", []).append(both)
-    defs["Instrument"].setdefault("allOf", []).append(both)
 
 
 def _instrument_shapes(schema: Dict[str, Any]) -> None:
@@ -325,8 +324,9 @@ def _instrument_shapes(schema: Dict[str, Any]) -> None:
         {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}]})
     _replace(bp, "generators", {"type": "array", "items": {"oneOf": [
         {"type": "string"}, ref("GeneratorWiring")]}})
+    bp["trial_template"]["minLength"] = 1
     defs["ExitCondition"]["properties"]["when"]["minLength"] = 1
-    defs["ProducedValue"]["not"] = {"required": ["sampling", "chosen_by"]}
+    defs["ExitCondition"]["properties"]["task_spec"]["minLength"] = 1
 
     # `content`: a mapping from a tag to a non-empty list of versions, the list form only.
     _replace(defs["Message"]["properties"], "content", {
@@ -337,8 +337,12 @@ def _instrument_shapes(schema: Dict[str, Any]) -> None:
     defs.pop("LanguageContent__identifier_optional", None)
 
 
-    # An exit item: exactly one of the seven conditions; a window longer than zero.
+    # An exit item: exactly one of the seven conditions; a window longer than zero; the task
+    # spec only beside a count of successes or failures.
     defs["ExitCondition"]["oneOf"] = _required_one(_EXIT_KEYS)
+    defs["ExitCondition"]["allOf"] = [{
+        "if": {"required": ["task_spec"]},
+        "then": {"anyOf": _required_one(_EXIT_COUNTS_OF_A_TASK)}}]
     window = defs["ExitCondition"]["properties"]["window_duration"]
     window.pop("minimum", None)
     window["exclusiveMinimum"] = 0
@@ -365,11 +369,12 @@ def _instrument_shapes(schema: Dict[str, Any]) -> None:
     ]
 
     # An instruction block (with `screens`, `faces`, or `discloses`) has none of the keys of a
-    # block of trials.
+    # block of trials; a block of trials names its task specs or the trial they share, not both.
     defs["Block"]["allOf"] = [{
         "if": {"anyOf": _required_one(["screens", "faces", "discloses"])},
-        "then": _none_of(["parameters", "feedback", "exit", "generators", "task_spec"]),
-    }]
+        "then": _none_of(["parameters", "feedback", "exit", "generators", "task_spec",
+                          "trial_template", "block_multitask_type"]),
+    }, {"not": {"required": ["task_spec", "trial_template"]}}]
 
     # A key with no value is left out: no property of the file accepts null.
     for props in _iter_property_blocks(schema):

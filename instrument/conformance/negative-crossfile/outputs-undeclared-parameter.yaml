@@ -34,120 +34,201 @@ blocks:
   - trial_count: 5
 - name: span
   type: test
-  task_spec: operation_span
+  trial_template: operation_span
   generators:
   - name: staircase
     inputs:
-      correct: previous.evaluation
+      correct: previous.recall.evaluation
     outputs:
       level: set_sise
   - letters
   exit:
   - trial_count: 12
   - when: "criterion_reached"
+  - failure_count: 3
+    task_spec: recall
+- name: tracking_practice
+  type: practice
+  task_spec: tracking
+  generators: [speed_choice]
+  parameters:
+    target_count: 2
+  exit:
+  - trial_count: 4
+- name: tracking_with_probes
+  type: test
+  task_spec: [tracking, probe]
+  block_multitask_type: parallel
+  generators:
+  - name: speed_choice
+    continues: true
+  parameters:
+    target_count: 3
+  exit:
+  - window_duration: 300
 task_specs:
-  self_assessment:
+- name: self_assessment
+  job:
+    job_type: estimate
+    job_description: estimate-own-performance
+  parameters:
+    question:
+      scope: trial
+      origin: declared
+      configures: content
+      type: string
+      levels: [ability_percentile, score_estimate]
+      of: question
+      description: "which judgment the trial asks for."
+    assessment_time:
+      scope: block
+      configures: content
+      type: string
+      levels: [before_test, after_test]
+    scale_direction:
+      scope: constant
+      configures: layout
+      type: string
+      levels: [left_low, right_low]
+    percentile_range:
+      scope: constant
+      configures: content
+      type: range
+      unit: percentile
+    running_total:
+      scope: trial
+      origin: state
+      carries_over: true
+      configures: mechanics
+      type: count
+    is_first:
+      scope: trial
+      origin: derived
+      configures: schedule
+      type: boolean
+      depends_on: [question]
+      via: "true for the first question of the block"
+      stochastic: false
+  trial_template: self_assessment
+  requires_generator: question_order
+- name: verification
+  job:
+    job_type: verify
+    job_description: verify-equation
+  parameters:
+    deadline:
+      scope: constant
+      origin: calibrated
+      configures: timing
+      type: continuous
+      unit: s
+      depends_on: [assessment_before.rating]
+      via: "twice the median response time of the first block"
+  expectation:
+    depends_on: [equation]
+    via: "true when the equation holds"
+  evaluation:
+    depends_on: [verification, expectation]
+    via: "correct when the response equals the expectation"
+- name: recall
+  job:
+    job_type: recall
+    job_description: recall-letters-forward
+  parameters:
+    set_size:
+      scope: trial
+      configures: condition
+      type: count
+      levels: [3, 4, 5]
+    letter_list:
+      scope: trial
+      configures: content
+      type: list
+      of: letter
+  expectation:
+    depends_on: [letter]
+    via: "the letters in the order presented"
+    accepts: one
+  evaluation:
+    depends_on: [recall, expectation]
+    via: "the number of letters recalled in their place"
+- name: tracking
+  job:
+    job_type: track
+    job_description: track-moving-dots
+  parameters:
+    target_count:
+      scope: block
+      configures: condition
+      type: count
+    dot_speed:
+      scope: trial
+      configures: condition
+      type: continuous
+      unit: deg/s
+  trial_template: tracking
+  evaluation:
+    depends_on: [pick, dots]
+    via: "the number of targets among the dots picked"
+- name: probe
+  job:
+    job_type: detect-and-locate
+    job_description: detect-flash-and-locate-flashed-dot
+  trial_template: probe
+  evaluation:
+    depends_on: [flash, detection, location]
+    via: "correct when the flash is detected and the dot picked is the one that flashed"
+  subtrials:
+  - name: detection
+  - name: location
     job:
-      job_type: estimate
-      job_description: estimate-own-performance
-    parameters:
-      question:
-        scope: trial
-        origin: declared
-        configures: content
-        type: string
-        levels: [ability_percentile, score_estimate]
-        of: question
-        description: "which judgment the trial asks for."
-      assessment_time:
-        scope: block
-        configures: content
-        type: string
-        levels: [before_test, after_test]
-      scale_direction:
-        scope: constant
-        configures: layout
-        type: string
-        levels: [left_low, right_low]
-      percentile_range:
-        scope: constant
-        configures: content
-        type: range
-        unit: percentile
-      running_total:
-        scope: trial
-        origin: state
-        carries_over: true
-        configures: mechanics
-        type: count
-      is_first:
-        scope: trial
-        origin: derived
-        configures: schedule
-        type: boolean
-        depends_on: [question]
-        via: "true for the first question of the block"
-        stochastic: false
-    trial:
-    - stimulus: question
-      depends_on: [question, assessment_time]
-      discloses: [job, question, assessment_time]
-    - options: scale
-      depends_on: [question, percentile_range]
-    - response: rating
-    requires_generator: question_order
-  operation_span:
-    job:
-    - name: verification
-      job_type: verify
-      job_description: verify-equation
-    - name: recall
-      job_type: recall
-      job_description: recall-letters-forward
-    parameters:
-      set_size:
-        scope: trial
-        configures: condition
-        type: count
-        levels: [3, 4, 5]
-      deadline:
-        scope: constant
-        origin: calibrated
-        configures: timing
-        type: continuous
-        unit: s
-        depends_on: [assessment_before.rating]
-        via: "twice the median response time of the first block"
-      letter_list:
-        scope: trial
-        configures: content
-        type: list
-        of: letter
-    trial:
-    - repeat: set_size
-      do:
-      - stimulus: equation
-      - options: true_false
-      - response: verification
-      - stimulus: letter
-        visible_at_response: false
-    - options: letter_grid
-    - response: recall
+      job_type: locate
+      job_description: locate-flashed-dot
     expectation:
-      verification:
-        depends_on: [equation]
-        via: "true when the equation holds"
-      recall:
-        depends_on: [letter]
-        via: "the letters in the order presented"
-        accepts: one
+      depends_on: [flash]
+      via: "the dot that flashed"
     evaluation:
-      verification:
-        depends_on: [verification, expectation]
-        via: "correct when the response equals the expectation"
-      recall:
-        depends_on: [recall, expectation]
-        via: "the number of letters recalled in their place"
+      depends_on: [location, expectation]
+      via: "correct when the dot picked is the one that flashed"
+trial_templates:
+- name: self_assessment
+  trial:
+  - stimulus: question
+    depends_on: [question, assessment_time]
+    discloses: [job, question, assessment_time]
+  - options: scale
+    depends_on: [question, percentile_range]
+  - response: rating
+- name: operation_span
+  timebin_multitask_type: parallel
+  trial:
+  - repeat: set_size
+    do:
+    - stimulus: equation
+    - options: true_false
+    - response: verification
+      task_spec: verification
+    - stimulus: letter
+      visible_at_response: false
+  - options: letter_grid
+  - response: recall
+    task_spec: recall
+- name: tracking
+  trial:
+  - stimulus: dots
+    depends_on: [target_count, dot_speed]
+  - repeat: target_count
+    do:
+    - response: pick
+      response_structure: set
+- name: probe
+  trial:
+  - stimulus: flash
+  - response: detection
+    response_type: choice
+    confidence_scale: [guess, probably, sure]
+  - response: location
+    confidence_scale: [50, 100]
 generators:
   question_order:
     applies: across_trials
@@ -173,7 +254,7 @@ generators:
       criterion_reached:
         type: boolean
         description: "whether the last two passes were correct."
-        depends_on: [history.evaluation]
+        depends_on: [correct, history.correct]
         via: "true when the last two passes were all correct"
         stochastic: false
     parameters:
@@ -184,6 +265,7 @@ generators:
     code: "level = level + 1 if correct else level - 1"
   letters:
     applies: within_trial
+    generator_seed: 20261218
     produces:
       letter_list:
         chosen_by: independent_draws
@@ -191,12 +273,18 @@ generators:
         via: "set_size letters drawn without repetition"
         stochastic: true
         distribution: uniform
+  speed_choice:
+    applies: across_trials
+    produces:
+      dot_speed:
+        chosen_by: agent
+        via: "the speed the agent sets before the trial"
   mixer:
     applies: across_trials
-    selects_among: [self_assessment, operation_span]
+    selects_among: [self_assessment, tracking]
     delegates:
       self_assessment: question_order
-      operation_span: staircase
+      tracking: speed_choice
     adds:
       selected_task:
         scope: trial
