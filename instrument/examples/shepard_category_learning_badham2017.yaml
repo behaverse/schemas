@@ -48,7 +48,7 @@ blocks:
       - trial_count: 96
       - when: criterion_reached
 task_specs:
-  shepard_category_learning:
+  - name: shepard_category_learning
     job:
       job_type: classify
       job_description: classify-object-into-one-of-two-categories
@@ -120,6 +120,15 @@ task_specs:
         type: continuous
         unit: seconds
         description: "the blank interval between the end of the feedback and the next object."
+    trial_template: shepard_category_learning
+    expectation:
+      depends_on: [stim_size, stim_color, stim_shape, category_assignment]
+      via: "the key of the category to which category_assignment assigns the object"
+    evaluation:
+      depends_on: [keypress, expectation]
+      via: "correct when the key pressed is the expected key"
+trial_templates:
+  - name: shepard_category_learning
     trial:
       - stimulus: object
         stimulus_structure: unitary
@@ -133,12 +142,6 @@ task_specs:
         response_structure: unitary
       - feedback: answer
         discloses: [evaluation, expectation]
-    expectation:
-      depends_on: [stim_size, stim_color, stim_shape, category_assignment]
-      via: "the key of the category to which category_assignment assigns the object"
-    evaluation:
-      depends_on: [keypress, expectation]
-      via: "correct when the key pressed is the expected key"
 generators:
   shepard_shuffled_passes:
     applies: across_trials

@@ -16,7 +16,7 @@ blocks:
     exit:
       - trial_count: 125
 task_specs:
-  two_step:
+  - name: two_step
     requires_generator: two_step_drift
     job:
       job_type: choose
@@ -33,6 +33,12 @@ task_specs:
         configures: mechanics
         type: probability
         description: "probability that a second-stage option is rewarded, for each state and option."
+    trial_template: two_step
+    subtrials:
+      - name: first_choice
+      - name: second_choice
+trial_templates:
+  - name: two_step
     trial:
       - options: first_pair
         option_count: 2
