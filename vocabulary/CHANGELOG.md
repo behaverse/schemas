@@ -14,7 +14,7 @@ and this project uses [Calendar Versioning](https://calver.org/) (YY.MMDD).
   of a task within a run"; it said "within a run (and within a task, when there are
   several)", and the trial schema now counts `trial_index` within a task in every run.
   The note on 1-based indexing says that `task_index` takes 0 on a row of the reading
-  task, which has no entry in the list of tasks of an instrument; it said that such a
+  task, which has no entry in `task_specs` of the instrument file; it said that such a
   row "belongs to none of the tasks".
 
 ## [26.1217] - 2026-12-17
