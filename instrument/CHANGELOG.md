@@ -2,6 +2,43 @@
 
 All notable changes to the instrument schema are documented here. CalVer `vYY.MMDD`.
 
+## [Unreleased]
+
+A file written for 26.1218 that has `task_specs`, a top-level `trial`, or `sampling` is refused. `scripts/check_instrument.py` reports such a file with one finding, which names what replaces each earlier form the file still has.
+
+### Breaking
+
+- `task_specs` is a list. Each entry is one task and has a `name`, which was the entry's key in the mapping. The place of an entry in the list, counted from 1, is the task's `task_index` in the tables of the trial family. `generators` stays a mapping.
+- `trial` in a task spec is removed. Every trial is an entry of the new top-level list `trial_templates`, with a `name` and a non-empty `trial`, and a task spec names the trial in which its task is alone under `trial_template`.
+- The top-level `trial` is removed, as 26.1218 announced. A trial that no task spec names is an entry of `trial_templates`.
+- A list under `job`, with a `name` for each job, is removed, and so is the keying of `expectation` and `evaluation` by a job's name. Each of the three keys holds one mapping, and `name` is no longer a key of `job`. Jobs that each have their own evaluation become task specs that share a trial, and responses that a task judges together become stages under `subtrials`.
+- `sampling`, on an entry of `produces`, is removed, as 26.1218 announced. `chosen_by` replaces it.
+- The reference `trial_index` is removed. `output_index` replaces it: the place of an output among the outputs of one run of the generator, counted from 1. `previous.` and `history.` range over the same run, where they ranged over the trials of a block, and so does `exact_frequencies`. A block that lists a generator starts a new run of it, unless it continues the latest one (`continues: true`, below).
+- A block of trials has `task_spec` or `trial_template`, not both, and one of the two when `task_specs` has two entries or more, where `task_spec` was required. A block's `task_spec` names task specs that are each alone in a trial.
+- A block and a task spec have different names, since both stand in front of a name in a reference.
+- A `response` under `repeat` whose `response_structure` is `set` or `sequence` is one response, and its repetitions are the components of that response.
+
+### Added
+
+- Shared trials, in which the agent does two tasks or more. Each `response` of a shared trial has `task_spec`, the trial's entry has `timebin_multitask_type` (`parallel` or `serial`), and a block presents the trial by naming it under `trial_template`.
+- `subtrials` in a task spec: the stages of a task that judges several responses together, each with the `name` of its `response` event and, where the stage has its own, a `job`, an `expectation`, and an `evaluation`.
+- `confidence_scale` on a `response` with which the agent also gives a confidence: the levels of the scale in order, as two words or more, or its least and its most, as two numbers.
+- `block_multitask_type: parallel` on a block that lists several task specs whose trials overlap in time.
+- `task_spec` in an item of `exit`, with `success_count`, `failure_count`, or `consecutive_failure_count`: the task spec whose evaluations are counted. It is required in a block that names a shared trial.
+- The reference `<task_spec>.<name>` for `job`, `expectation`, and `evaluation` in a shared trial, also after `previous.` and `history.` (`previous.recall.evaluation`).
+- `chosen_by: agent`, for a produced value that the agent chooses.
+- `generator_seed` in a generator's entry: the seed of each run of the generator, where the instrument fixes it.
+- `continues: true` in a block's mapping of a generator: the block continues the generator's latest run.
+- `scripts/check_instrument.py` checks the new rules that the schema cannot: the unique names of the task specs and of the trials, the names that `trial_template` and a response's `task_spec` give, the kind of trial each `trial_template` names, the timing, the number of tasks, and the parameter declarations of a shared trial, the stages a task spec lists, the place of `block_multitask_type`, the `task_spec` of an exit item, and the form of a reference to `job`, `expectation`, or `evaluation`.
+- Conformance fixtures for the new rules.
+
+### Changed
+
+- A reference in a trial is read in each task spec that names the trial, and, in a shared trial, in every task spec of the trial. A parameter of a shared trial is declared by one of its task specs.
+- The README says how a trial of the file becomes rows of the `Response`, `Subtrial`, and `Input` tables, and that `trial_count` and `completed_trial_count` count passes through a block's trial.
+- The four examples with task specs are written in the new form. `examples/two_step_kool2016.yaml` lists its two choices under `subtrials`, and the picks of `examples/XCIT_MOT_02.yaml` are the components of one response.
+- The schema's description of `task_family` says, as the README does, that the key is left out when the task specs belong to different task families.
+
 ## [26.1218] - 2026-12-18
 
 ### Breaking

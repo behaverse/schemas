@@ -90,7 +90,7 @@
           "title": "Standalone Only"
         },
         "task_spec": {
-          "description": "The task spec whose trials the block presents, by its name; or the list of the names of several, each alone in its trial: the task specs a generator of the block interleaves, or task specs that overlap in time (see `block_multitask_type`). A block of trials has `task_spec` or `trial_template`, not both, and one of the two when `task_specs` has two entries or more.",
+          "description": "A task spec whose task is alone in its trial, by its name; or the list of the names of several such task specs: the task specs a generator of the block interleaves, or task specs that overlap in time (see `block_multitask_type`). A block of trials has `task_spec` or `trial_template`, not both, and one of the two when `task_specs` has two entries or more.",
           "oneOf": [
             {
               "type": "string",
@@ -108,7 +108,7 @@
           "title": "Task Spec"
         },
         "trial_template": {
-          "description": "The trial that several tasks share, by its name under `trial_templates`. The tasks of the block are those its `response` events name.",
+          "description": "The trial that several tasks share, by its name under `trial_templates`. The tasks of the block are those that the `response` events of that trial name.",
           "type": "string",
           "minLength": 1,
           "title": "Trial Template"
@@ -245,10 +245,10 @@
     },
     "ExitCondition": {
       "additionalProperties": false,
-      "description": "One condition that ends a block: exactly one of the seven conditions, and, with a count of successes or failures, the task spec whose trials are counted.",
+      "description": "One condition that ends a block: exactly one of the seven conditions. An item with a count of successes or failures may also name the task spec whose evaluations are counted.",
       "properties": {
         "completed_trial_count": {
-          "description": "This many trials in which every response was given; a trial with a missed response is recorded and not counted.",
+          "description": "This many passes through a trial in which every response was given; a pass with a missed response is recorded and not counted.",
           "minimum": 1,
           "type": "integer",
           "title": "Completed Trial Count"
@@ -278,7 +278,7 @@
           "title": "Task Spec"
         },
         "trial_count": {
-          "description": "This many trials.",
+          "description": "This many passes through a trial, each from its first event to its last.",
           "minimum": 1,
           "type": "integer",
           "title": "Trial Count"
@@ -456,7 +456,7 @@
     },
     "Generator": {
       "additionalProperties": false,
-      "description": "How the values of a trial, or of a sequence of trials, are generated.",
+      "description": "How the values of a trial, or of a sequence of trials, are generated. A block starts a new run of each generator it lists, and of each generator that a selector it lists delegates to, unless the block continues the generator's latest run.",
       "properties": {
         "adds": {
           "description": "On a generator that interleaves: the declarations of the trial parameters it produces itself (`selected_task`), which no task spec declares.",
@@ -494,7 +494,7 @@
               "type": "string"
             }
           ],
-          "description": "The seed of each run of the generator, where the instrument fixes it. Left out, the program derives a seed for each run.",
+          "description": "The seed of each run of the generator, where the instrument fixes it. Where it is left out, the program derives a seed for each run.",
           "title": "Generator Seed"
         },
         "inputs": {
@@ -556,7 +556,7 @@
       "type": "string"
     },
     "GeneratorChosenByEnum": {
-      "description": "How the values of a parameter are chosen over the trials of a block.",
+      "description": "How the values of a parameter are chosen over the trials of a run of the generator.",
       "enum": [
         "independent_draws",
         "exact_frequencies",
@@ -631,7 +631,7 @@
     },
     "Generator__identifier_optional": {
       "additionalProperties": false,
-      "description": "How the values of a trial, or of a sequence of trials, are generated.",
+      "description": "How the values of a trial, or of a sequence of trials, are generated. A block starts a new run of each generator it lists, and of each generator that a selector it lists delegates to, unless the block continues the generator's latest run.",
       "properties": {
         "adds": {
           "description": "On a generator that interleaves: the declarations of the trial parameters it produces itself (`selected_task`), which no task spec declares.",
@@ -669,7 +669,7 @@
               "type": "string"
             }
           ],
-          "description": "The seed of each run of the generator, where the instrument fixes it. Left out, the program derives a seed for each run.",
+          "description": "The seed of each run of the generator, where the instrument fixes it. Where it is left out, the program derives a seed for each run.",
           "title": "Generator Seed"
         },
         "inputs": {
@@ -1072,7 +1072,7 @@
       "properties": {
         "chosen_by": {
           "$ref": "#/$defs/GeneratorChosenByEnum",
-          "description": "How the values are chosen over the trials of a block.",
+          "description": "How the values are chosen over the trials of a run of the generator.",
           "title": "Chosen By"
         },
         "depends_on": {
@@ -1193,17 +1193,17 @@
       "description": "One stage of a task: a `response` event of its trial, with the stage's own job, expectation, and evaluation where it has them.",
       "properties": {
         "evaluation": {
-          "description": "How the stage's response is judged, where the stage is judged on its own as well.",
+          "description": "How the stage's response is judged, where the stage has an evaluation of its own.",
           "$ref": "#/$defs/Evaluation",
           "title": "Evaluation"
         },
         "expectation": {
-          "description": "What is correct in the stage, where the stage is judged on its own as well.",
+          "description": "What is correct in the stage, where the stage has an expectation of its own.",
           "$ref": "#/$defs/Expectation",
           "title": "Expectation"
         },
         "job": {
-          "description": "What the agent should do in the stage, where it differs from the job of the whole trial.",
+          "description": "What the agent should do in the stage, where the stage has a job of its own.",
           "$ref": "#/$defs/Job",
           "title": "Job"
         },
@@ -1243,7 +1243,7 @@
           "title": "Job"
         },
         "name": {
-          "description": "The task spec's name, as a block's `task_spec` and a `response` event of a trial that several tasks share name it; unique among the instrument's task specs.",
+          "description": "The task spec's name, as a block's `task_spec` and a `response` event of a trial that several tasks share name it; unique among the instrument's task specs, and different from the name of every block.",
           "type": "string",
           "minLength": 1,
           "title": "Name"
@@ -1308,7 +1308,7 @@
           "title": "Components"
         },
         "confidence_scale": {
-          "description": "On a response that gives a confidence together with the choice: the scale of the confidence, as its levels in order, two words or more (`[guess, probably, sure]`), or as its least and its most, two numbers (`[50, 100]`).",
+          "description": "On a response with which the agent also gives a confidence: the scale of the confidence, as its levels in order, two words or more (`[guess, probably, sure]`), or as its least and its most, two numbers (`[50, 100]`).",
           "oneOf": [
             {
               "type": "array",
@@ -2859,7 +2859,7 @@
     },
     "TrialTemplate": {
       "additionalProperties": false,
-      "description": "One trial of the file, under a name: the trial of a task that is alone in it, or a trial that several tasks share.",
+      "description": "One trial of the file, under a name: the trial of a task that is alone in it, or a trial in which the agent does several tasks, each `response` naming its task spec.",
       "properties": {
         "name": {
           "description": "The trial's name, as a task spec's or a block's `trial_template` names it; unique among the instrument's trials.",
@@ -2869,7 +2869,7 @@
         },
         "timebin_multitask_type": {
           "$ref": "#/$defs/TimebinMultitaskTypeEnum",
-          "description": "On a trial that several tasks share: `parallel` when at least two of its tasks overlap in time, `serial` when none do. It holds for the time bins in which several of the tasks are asked. Left out on a trial with one task.",
+          "description": "On a trial that several tasks share: `parallel` when at least two of its tasks overlap in time, `serial` when none do. It describes the passes through the trial, each from its first event to its last, in which the agent does several of the tasks. Left out on a trial with one task.",
           "title": "Timebin Multitask Type"
         },
         "trial": {

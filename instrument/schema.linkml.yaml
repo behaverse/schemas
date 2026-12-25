@@ -33,12 +33,12 @@ enums:
         description: "Produces each trial's parameters from earlier trials, state, or a schedule (the items of an n-back, a staircase)."
 
   GeneratorChosenByEnum:
-    description: "How the values of a parameter are chosen over the trials of a block."
+    description: "How the values of a parameter are chosen over the trials of a run of the generator."
     permissible_values:
       independent_draws:
         description: "Each trial's value is drawn anew, independently of the others."
       exact_frequencies:
-        description: "Each value occurs on an exact number of the block's trials, in an order the generator sets (shuffled, balanced)."
+        description: "Each value occurs on an exact number of the run's trials, in an order the generator sets (shuffled, balanced)."
       preset_list:
         description: "The values follow a list fixed in advance."
       agent:
@@ -47,7 +47,7 @@ enums:
     description: "How the tasks of a trial that several tasks share are placed in time."
     permissible_values:
       parallel:
-        description: "At least two of the tasks overlap in time: the trial of one begins before the response of another is given."
+        description: "At least two of the tasks overlap in time: one begins before the response of another is given."
       serial:
         description: "None of the tasks overlap in time (a choice, then a rating of confidence at a prompt of its own)."
   BlockMultitaskTypeEnum:
@@ -284,9 +284,9 @@ classes:
         description: "The conditions that end the block, checked in order after each trial; the first met ends it. A block of trials without `exit` ends when its trials run out."
       task_spec:
         range: Anything
-        description: "The task spec whose trials the block presents, by its name; or the list of the names of several, each alone in its trial: the task specs a generator of the block interleaves, or task specs that overlap in time (see `block_multitask_type`). A block of trials has `task_spec` or `trial_template`, not both, and one of the two when `task_specs` has two entries or more."
+        description: "A task spec whose task is alone in its trial, by its name; or the list of the names of several such task specs: the task specs a generator of the block interleaves, or task specs that overlap in time (see `block_multitask_type`). A block of trials has `task_spec` or `trial_template`, not both, and one of the two when `task_specs` has two entries or more."
       trial_template:
-        description: "The trial that several tasks share, by its name under `trial_templates`. The tasks of the block are those its `response` events name."
+        description: "The trial that several tasks share, by its name under `trial_templates`. The tasks of the block are those that the `response` events of that trial name."
       block_multitask_type:
         range: BlockMultitaskTypeEnum
         description: "On a block that lists several task specs under `task_spec`: `parallel` when their trials overlap in time. Left out otherwise: the tasks a generator interleaves take turns, and a block with `trial_template` has the timing of its trial."
@@ -355,12 +355,12 @@ classes:
         description: "The role or roles the message plays on this screen."
 
   ExitCondition:
-    description: "One condition that ends a block: exactly one of the seven conditions, and, with a count of successes or failures, the task spec whose trials are counted."
+    description: "One condition that ends a block: exactly one of the seven conditions. An item with a count of successes or failures may also name the task spec whose evaluations are counted."
     attributes:
       trial_count:
         range: integer
         minimum_value: 1
-        description: "This many trials."
+        description: "This many passes through a trial, each from its first event to its last."
       success_count:
         range: integer
         minimum_value: 1
@@ -376,7 +376,7 @@ classes:
       completed_trial_count:
         range: integer
         minimum_value: 1
-        description: "This many trials in which every response was given; a trial with a missed response is recorded and not counted."
+        description: "This many passes through a trial in which every response was given; a pass with a missed response is recorded and not counted."
       window_duration:
         range: float
         minimum_value: 0
@@ -391,7 +391,7 @@ classes:
     attributes:
       name:
         required: true
-        description: "The task spec's name, as a block's `task_spec` and a `response` event of a trial that several tasks share name it; unique among the instrument's task specs."
+        description: "The task spec's name, as a block's `task_spec` and a `response` event of a trial that several tasks share name it; unique among the instrument's task specs, and different from the name of every block."
       job:
         range: Job
         description: "What the agent should do in a trial of the task: a mapping with `job_type` and `job_description`."
@@ -423,16 +423,16 @@ classes:
         description: "The name of the `response` event that is the stage."
       job:
         range: Job
-        description: "What the agent should do in the stage, where it differs from the job of the whole trial."
+        description: "What the agent should do in the stage, where the stage has a job of its own."
       expectation:
         range: Expectation
-        description: "What is correct in the stage, where the stage is judged on its own as well."
+        description: "What is correct in the stage, where the stage has an expectation of its own."
       evaluation:
         range: Evaluation
-        description: "How the stage's response is judged, where the stage is judged on its own as well."
+        description: "How the stage's response is judged, where the stage has an evaluation of its own."
 
   TrialTemplate:
-    description: "One trial of the file, under a name: the trial of a task that is alone in it, or a trial that several tasks share."
+    description: "One trial of the file, under a name: the trial of a task that is alone in it, or a trial in which the agent does several tasks, each `response` naming its task spec."
     attributes:
       name:
         required: true
@@ -446,7 +446,7 @@ classes:
         description: "The trial, as a list of items in order."
       timebin_multitask_type:
         range: TimebinMultitaskTypeEnum
-        description: "On a trial that several tasks share: `parallel` when at least two of its tasks overlap in time, `serial` when none do. It holds for the time bins in which several of the tasks are asked. Left out on a trial with one task."
+        description: "On a trial that several tasks share: `parallel` when at least two of its tasks overlap in time, `serial` when none do. It describes the passes through the trial, each from its first event to its last, in which the agent does several of the tasks. Left out on a trial with one task."
 
   Job:
     description: "What the agent should do."
@@ -532,7 +532,7 @@ classes:
       confidence_scale:
         range: Anything
         multivalued: true
-        description: "On a response that gives a confidence together with the choice: the scale of the confidence, as its levels in order, two words or more (`[guess, probably, sure]`), or as its least and its most, two numbers (`[50, 100]`)."
+        description: "On a response with which the agent also gives a confidence: the scale of the confidence, as its levels in order, two words or more (`[guess, probably, sure]`), or as its least and its most, two numbers (`[50, 100]`)."
       outcome:
         description: "An outcome event, by its name: what the response causes in the task."
       feedback:
@@ -580,7 +580,7 @@ classes:
         description: "The items a `repeat` or an `if` controls, in order."
 
   Generator:
-    description: "How the values of a trial, or of a sequence of trials, are generated."
+    description: "How the values of a trial, or of a sequence of trials, are generated. A block starts a new run of each generator it lists, and of each generator that a selector it lists delegates to, unless the block continues the generator's latest run."
     attributes:
       name:
         key: true
@@ -605,7 +605,7 @@ classes:
         any_of:
           - range: integer
           - range: string
-        description: "The seed of each run of the generator, where the instrument fixes it. Left out, the program derives a seed for each run."
+        description: "The seed of each run of the generator, where the instrument fixes it. Where it is left out, the program derives a seed for each run."
       selects_among:
         multivalued: true
         description: "On a generator that interleaves the trials of several task specs: the task specs, by their names under `task_specs`."
@@ -621,7 +621,7 @@ classes:
     attributes:
       chosen_by:
         range: GeneratorChosenByEnum
-        description: "How the values are chosen over the trials of a block."
+        description: "How the values are chosen over the trials of a run of the generator."
       depends_on:
         multivalued: true
         description: "What the value is computed from."
