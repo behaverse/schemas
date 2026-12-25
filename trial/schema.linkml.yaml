@@ -792,6 +792,19 @@ classes:
           notes:
             value:
             - "This identifier is used by other tables, for example `Stimulus` table which describes in greater detail the sequence of images shown during a trial, their timing, and visual properties. That table will refer to this `id` in order to link those descriptions (typically multiple lines in the Stimulus table) to a unique row in the `Response` table."
+      about_response_id:
+        any_of:
+        - range: string
+        - range: integer
+        description: "The `response_id`, within the same run, of the row that this trial's response is about, such as the choice that a rating of confidence given at a prompt of its own rates. Empty when the response is about no other row, about several rows (an estimate of performance over a whole test), or about a row of another run."
+        annotations:
+          categories:
+            value:
+            - "Context"
+          bdm_type:
+            value: "id"
+          range_description:
+            value: "`response_id` in the `Response` table, within the same `run_id`"
       study_name:
         range: string
         required: true
@@ -1559,6 +1572,19 @@ classes:
             value:
             - "A numeric reading of what the agent chose, independent of the question asked (e.g. \"never\" → 0, \"always\" → 1). It is empty for free-text answers, and equal to `response_description` when the agent entered a number. It is *not* an encoding of the scoring — that is `score`."
             - ".warning `response_numeric` and `score` must both be populated and must never be collapsed into a single column: a reader would then be unable to tell whether the numbers are raw answers, option positions, or already reverse-coded, which can render the dataset unusable."
+      response_confidence:
+        range: float
+        minimum_value: 0
+        maximum_value: 1
+        description: "The confidence that the agent gave together with the response, in the same act (one of six buttons from \"sure old\" to \"sure new\"), rescaled from 0, the least confidence the instrument's scale allows, to 1, the most. For a scale of numbers it is the place of the given value between the two ends of the scale: 80 on a scale from 50 to 100 is 0.6. For a scale of ordered words it is the rank of the given level, in equal steps: the second of three levels is 0.5. The scale is in the instrument's file, under `confidence_scale` of the `response` event, and the value as given is in the events. Empty when no confidence came with the response. A rating of confidence given at a prompt of its own is a row of its own: it holds the rating as its response, names the row it rates in `about_response_id`, and its own `response_confidence` is empty."
+        annotations:
+          categories:
+            value:
+            - "Response"
+          bdm_type:
+            value: "float"
+          range_description:
+            value: "0 to 1"
       response_time:
         range: float
         description: "The duration, in seconds, between the earliest possible time a response could have been completed and the moment that response was actually completed (not when it was initiated)."
@@ -2422,6 +2448,17 @@ classes:
             - "Context"
           bdm_type:
             value: "id"
+      subtrial_index:
+        range: integer
+        description: "When the input was given in a stage of a trial in stages, the `subtrial_index` of that stage (see the `Subtrial` table). Empty for a trial without stages."
+        annotations:
+          categories:
+            value:
+            - "Context"
+          bdm_type:
+            value: "index"
+          range_description:
+            value: "1-based index of the stage within the trial"
       response_element_index:
         range: integer
         description: "Indicates which of the inputs (clicks or key presses) is used and in what order to form the actual response in the response table when `response_structure` is \"sequence\" or \"set\"."
@@ -3110,6 +3147,24 @@ classes:
             value: "index"
           range_description:
             value: "1-based index; 0 as in the `Response` table"
+      job_type:
+        range: string
+        description: "The job type of the stage, where the stages of a trial have different jobs; see `job_type` in the `Response` table. Empty where the stage has the job of its trial."
+        annotations:
+          categories:
+            value:
+            - "Task"
+          bdm_type:
+            value: "string"
+      job_description:
+        range: string
+        description: "The job description of the stage, where the stages of a trial have different jobs; see `job_description` in the `Response` table. Empty where the stage has the job of its trial."
+        annotations:
+          categories:
+            value:
+            - "Task"
+          bdm_type:
+            value: "string"
       current_state_index:
         range: integer
         description: "The state of the task in which the agent responds in this stage, numbered as `current_state_index` in the `Response` table."
@@ -3178,6 +3233,24 @@ classes:
             - "Expectation"
           bdm_type:
             value: "list[integer]"
+      response_structure:
+        range: ResponseStructureEnum
+        description: "The structure of the stage's response, as `response_structure` in the `Response` table."
+        annotations:
+          categories:
+            value:
+            - "Response"
+          bdm_type:
+            value: "string"
+      response_count:
+        range: integer
+        description: "The number of components of the stage's response when its `response_structure` is other than unitary, as `response_count` in the `Response` table. The components are the rows of the `Input` table that hold this stage's `subtrial_index`."
+        annotations:
+          categories:
+            value:
+            - "Response"
+          bdm_type:
+            value: "integer"
       response_option_index:
         range: integer
         description: "The index of the option the agent chose in this stage, starting from 1; 0 means none of the options was chosen. Same conventions as the `Response` table's field of the same name."

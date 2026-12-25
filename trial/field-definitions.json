@@ -453,6 +453,16 @@
           "categories": [
             "Context"
           ],
+          "name": "about_response_id",
+          "type": "id",
+          "requirement": "optional",
+          "description": "The `response_id`, within the same run, of the row that this trial's response is about, such as the choice that a rating of confidence given at a prompt of its own rates. Empty when the response is about no other row, about several rows (an estimate of performance over a whole test), or about a row of another run.",
+          "range": "`response_id` in the `Response` table, within the same `run_id`"
+        },
+        {
+          "categories": [
+            "Context"
+          ],
           "name": "study_name",
           "type": "string",
           "requirement": "required",
@@ -1591,6 +1601,16 @@
           "categories": [
             "Response"
           ],
+          "name": "response_confidence",
+          "type": "float",
+          "requirement": "optional",
+          "description": "The confidence that the agent gave together with the response, in the same act (one of six buttons from \"sure old\" to \"sure new\"), rescaled from 0, the least confidence the instrument's scale allows, to 1, the most. For a scale of numbers it is the place of the given value between the two ends of the scale: 80 on a scale from 50 to 100 is 0.6. For a scale of ordered words it is the rank of the given level, in equal steps: the second of three levels is 0.5. The scale is in the instrument's file, under `confidence_scale` of the `response` event, and the value as given is in the events. Empty when no confidence came with the response. A rating of confidence given at a prompt of its own is a row of its own: it holds the rating as its response, names the row it rates in `about_response_id`, and its own `response_confidence` is empty.",
+          "range": "0 to 1"
+        },
+        {
+          "categories": [
+            "Response"
+          ],
           "name": "response_time",
           "type": "float",
           "requirement": "optional",
@@ -2611,6 +2631,16 @@
           "categories": [
             "Context"
           ],
+          "name": "subtrial_index",
+          "type": "index",
+          "requirement": "optional",
+          "description": "When the input was given in a stage of a trial in stages, the `subtrial_index` of that stage (see the `Subtrial` table). Empty for a trial without stages.",
+          "range": "1-based index of the stage within the trial"
+        },
+        {
+          "categories": [
+            "Context"
+          ],
           "name": "response_element_index",
           "type": "index",
           "requirement": "optional",
@@ -3367,6 +3397,24 @@
         },
         {
           "categories": [
+            "Task"
+          ],
+          "name": "job_type",
+          "type": "string",
+          "requirement": "optional",
+          "description": "The job type of the stage, where the stages of a trial have different jobs; see `job_type` in the `Response` table. Empty where the stage has the job of its trial."
+        },
+        {
+          "categories": [
+            "Task"
+          ],
+          "name": "job_description",
+          "type": "string",
+          "requirement": "optional",
+          "description": "The job description of the stage, where the stages of a trial have different jobs; see `job_description` in the `Response` table. Empty where the stage has the job of its trial."
+        },
+        {
+          "categories": [
             "Context"
           ],
           "name": "current_state_index",
@@ -3423,6 +3471,39 @@
           "type": "list[integer]",
           "requirement": "optional",
           "description": "The index of the option the agent is expected to choose in this stage. Same conventions as the `Response` table's field of the same name."
+        },
+        {
+          "categories": [
+            "Response"
+          ],
+          "name": "response_structure",
+          "type": "string",
+          "requirement": "optional",
+          "description": "The structure of the stage's response, as `response_structure` in the `Response` table.",
+          "values": [
+            {
+              "value": "unitary",
+              "description": "The agent provides a single input (e.g., chooses option *same*)."
+            },
+            {
+              "value": "set",
+              "description": "The agent provides a set of information, and the order does not matter (e.g., list words that start with the letter *A*)."
+            },
+            {
+              "value": "sequence",
+              "description": "The agent provides a sequence of information, and the order matters (e.g., a sequence of memorized digits in their order of appearance)."
+            }
+          ],
+          "values_exhaustive": true
+        },
+        {
+          "categories": [
+            "Response"
+          ],
+          "name": "response_count",
+          "type": "integer",
+          "requirement": "optional",
+          "description": "The number of components of the stage's response when its `response_structure` is other than unitary, as `response_count` in the `Response` table. The components are the rows of the `Input` table that hold this stage's `subtrial_index`."
         },
         {
           "categories": [

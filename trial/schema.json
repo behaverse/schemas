@@ -161,6 +161,14 @@
           "description": "If the click is on a stimulus, this variable indicates which stimulus it was.",
           "title": "Stimulus Id"
         },
+        "subtrial_index": {
+          "description": "When the input was given in a stage of a trial in stages, the `subtrial_index` of that stage (see the `Subtrial` table). Empty for a trial without stages.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Subtrial Index"
+        },
         "x_screen": {
           "description": "X position of the input event on the physical display the window occupied, in device pixels (the display's native raster, not OS-scaled logical pixels) from the display's left edge. Derived, not measured: equals `x_viewport` plus the window's x origin, using the window placement in force at the time; under fullscreen it equals `x_viewport`. When the window spans two displays, values are expressed against the declared display and are not clamped. Omitted, never approximated, where the platform cannot supply window placement (e.g., a browser tab).",
           "type": [
@@ -642,6 +650,21 @@
       "additionalProperties": false,
       "description": "Main table where each row describes a response in a trial.",
       "properties": {
+        "about_response_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The `response_id`, within the same run, of the row that this trial's response is about, such as the choice that a rating of confidence given at a prompt of its own rates. Empty when the response is about no other row, about several rows (an estimate of performance over a whole test), or about a row of another run.",
+          "title": "About Response Id"
+        },
         "accuracy": {
           "description": "A task-dependent accuracy measure ranging from 0 to 1 (inclusive).",
           "type": [
@@ -965,6 +988,16 @@
             "null"
           ],
           "title": "Outcome Numeric"
+        },
+        "response_confidence": {
+          "description": "The confidence that the agent gave together with the response, in the same act (one of six buttons from \"sure old\" to \"sure new\"), rescaled from 0, the least confidence the instrument's scale allows, to 1, the most. For a scale of numbers it is the place of the given value between the two ends of the scale: 80 on a scale from 50 to 100 is 0.6. For a scale of ordered words it is the rank of the given level, in equal steps: the second of three levels is 0.5. The scale is in the instrument's file, under `confidence_scale` of the `response` event, and the value as given is in the events. Empty when no confidence came with the response. A rating of confidence given at a prompt of its own is a row of its own: it holds the rating as its response, names the row it rates in `about_response_id`, and its own `response_confidence` is empty.",
+          "maximum": 1,
+          "minimum": 0,
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Response Confidence"
         },
         "response_count": {
           "description": "Each trial contains by definition only one response. However, when response_structure is other than unitary, a response comprises multiple pieces of information (e.g., “3-5-7” could be one response in the digit span task and this response contains three components, namely “3”, “5” and “7”). response_count refers to the number of components that make up a response (not the number of responses within a trial).",
@@ -2299,6 +2332,22 @@
           ],
           "title": "Feedback Presented Option Index"
         },
+        "job_description": {
+          "description": "The job description of the stage, where the stages of a trial have different jobs; see `job_description` in the `Response` table. Empty where the stage has the job of its trial.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Job Description"
+        },
+        "job_type": {
+          "description": "The job type of the stage, where the stages of a trial have different jobs; see `job_type` in the `Response` table. Empty where the stage has the job of its trial.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Job Type"
+        },
         "next_state_index": {
           "description": "The state of the task this stage's response leads to. Empty where the trial ends.",
           "type": [
@@ -2330,6 +2379,14 @@
             "null"
           ],
           "title": "Outcome Numeric"
+        },
+        "response_count": {
+          "description": "The number of components of the stage's response when its `response_structure` is other than unitary, as `response_count` in the `Response` table. The components are the rows of the `Input` table that hold this stage's `subtrial_index`.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Response Count"
         },
         "response_description": {
           "description": "A description of the agent's response in this stage; typically the description of the chosen option.",
@@ -2369,6 +2426,11 @@
             "null"
           ],
           "title": "Response Option Index"
+        },
+        "response_structure": {
+          "$ref": "#/$defs/ResponseStructureEnum",
+          "description": "The structure of the stage's response, as `response_structure` in the `Response` table.",
+          "title": "Response Structure"
         },
         "response_time": {
           "description": "The duration, in seconds, between the earliest possible time this stage's response could have been completed and the moment it was actually completed.",

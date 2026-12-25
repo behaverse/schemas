@@ -49,6 +49,10 @@
       "@id": "stimulus_id",
       "@container": "@set"
     },
+    "subtrial_index": {
+      "@type": "xsd:integer",
+      "@id": "subtrial_index"
+    },
     "x_screen": {
       "@type": "xsd:float",
       "@id": "x_screen"
@@ -104,10 +108,6 @@
       },
       "@id": "source_type"
     },
-    "subtrial_index": {
-      "@type": "xsd:integer",
-      "@id": "subtrial_index"
-    },
     "task_index": {
       "@type": "xsd:integer",
       "@id": "task_index"
@@ -159,6 +159,9 @@
     },
     "symbol_name": {
       "@id": "symbol_name"
+    },
+    "about_response_id": {
+      "@id": "about_response_id"
     },
     "accuracy": {
       "@type": "xsd:float",
@@ -356,6 +359,10 @@
     },
     "outcome_description": {
       "@id": "outcome_description"
+    },
+    "response_confidence": {
+      "@type": "xsd:float",
+      "@id": "response_confidence"
     },
     "response_count": {
       "@type": "xsd:integer",
