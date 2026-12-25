@@ -7,7 +7,7 @@
 id: https://behaverse.org/schemas/trial
 name: trial
 title: "Behaverse Trial Schema"
-description: "Tidy tables describing trial-level behavioral data for cognitive tests and questionnaires, derived from raw events. The component, parameter, and score tables are keyed by their natural keys and carry no surrogate primary key."
+description: "Tidy tables describing trial-level behavioral data for cognitive tests and questionnaires, derived from raw events. The component, parameter, score, and generator-output tables are keyed by their natural keys and carry no surrogate primary key."
 version: "26.1217"
 license: MIT
 annotations:
@@ -800,19 +800,6 @@ classes:
           notes:
             value:
             - "This identifier is used by other tables, for example `Stimulus` table which describes in greater detail the sequence of images shown during a trial, their timing, and visual properties. That table will refer to this `id` in order to link those descriptions (typically multiple lines in the Stimulus table) to a unique row in the `Response` table."
-      about_response_id:
-        any_of:
-        - range: string
-        - range: integer
-        description: "The `response_id`, within the same run, of the row that this trial's response is about, such as the choice that a rating of confidence given at a prompt of its own rates. Empty when the response is about no other row, about several rows (an estimate of performance over a whole test), or about a row of another run."
-        annotations:
-          categories:
-            value:
-            - "Context"
-          bdm_type:
-            value: "id"
-          range_description:
-            value: "`response_id` in the `Response` table, within the same `run_id`"
       study_name:
         range: string
         required: true
@@ -971,26 +958,6 @@ classes:
           notes:
             value:
             - "Derived, and only final once the run has ended; runs recorded while still in flight read `in_progress`. In a published dataset every run has reached a terminal state."
-      timebin_multitask_type:
-        range: MultitaskTypeEnum
-        required: true
-        description: "Whether the tasks of the row's time bin overlap in time: `none`, `parallel`, or `serial`. It is `none` when the time bin has one task or none; `timebin_task_count` says what is counted as a task."
-        annotations:
-          categories:
-            value:
-            - "Task"
-          bdm_type:
-            value: "enum"
-      timebin_task_count:
-        range: integer
-        required: true
-        description: "The number of tasks that the instrument asks for in the row's time bin: the number of different `task_index` values among the rows of the time bin, the reading task aside. A trial in stages whose responses are judged together is one task, however many responses the agent gives; its stages are counted in `subtrial_count`. It is 0 when the time bin holds only rows of the reading task."
-        annotations:
-          categories:
-            value:
-            - "Task"
-          bdm_type:
-            value: "integer"
       task_index:
         range: integer
         required: true
@@ -1077,16 +1044,6 @@ classes:
             - "Task"
           bdm_type:
             value: "enum"
-      block_multitask_type:
-        range: MultitaskTypeEnum
-        required: true
-        description: "Whether the tasks of the row's block overlap in time, with the values of `timebin_multitask_type`: `none` when the block has one task or none, `parallel` when at least two of its tasks overlap in time, and `serial` when it has several tasks and none overlap. It is the same on every row of a block."
-        annotations:
-          categories:
-            value:
-            - "Task"
-          bdm_type:
-            value: "enum"
       block_task_count:
         range: integer
         required: true
@@ -1097,6 +1054,16 @@ classes:
             - "Task"
           bdm_type:
             value: "integer"
+      block_multitask_type:
+        range: MultitaskTypeEnum
+        required: true
+        description: "Whether the tasks of the row's block overlap in time, with the values of `timebin_multitask_type`: `none` when the block has one task or none, `parallel` when at least two of its tasks overlap in time, and `serial` when it has several tasks and none overlap. It is the same on every row of a block."
+        annotations:
+          categories:
+            value:
+            - "Task"
+          bdm_type:
+            value: "enum"
       transformation_name:
         range: string
         required: true
@@ -1139,6 +1106,26 @@ classes:
             value: "index"
           range_description:
             value: "1-based integer index"
+      timebin_task_count:
+        range: integer
+        required: true
+        description: "The number of tasks that the instrument asks for in the row's time bin: the number of different `task_index` values among the rows of the time bin, the reading task aside. A trial in stages whose responses are judged together is one task, however many responses the agent gives; its stages are counted in `subtrial_count`. It is 0 when the time bin holds only rows of the reading task."
+        annotations:
+          categories:
+            value:
+            - "Task"
+          bdm_type:
+            value: "integer"
+      timebin_multitask_type:
+        range: MultitaskTypeEnum
+        required: true
+        description: "Whether the tasks of the row's time bin overlap in time: `none`, `parallel`, or `serial`. It is `none` when the time bin has one task or none; `timebin_task_count` says what is counted as a task."
+        annotations:
+          categories:
+            value:
+            - "Task"
+          bdm_type:
+            value: "enum"
       trial_start_datetime:
         range: datetime
         required: true
@@ -1597,6 +1584,19 @@ classes:
             value: "float"
           range_description:
             value: "0 to 1"
+      about_response_id:
+        any_of:
+        - range: string
+        - range: integer
+        description: "The `response_id`, within the same run, of the row that this trial's response is about, such as the choice that a rating of confidence given at a prompt of its own rates. Empty when the response is about no other row, about several rows (an estimate of performance over a whole test), or about a row of another run."
+        annotations:
+          categories:
+            value:
+            - "Response"
+          bdm_type:
+            value: "id"
+          range_description:
+            value: "`response_id` in the `Response` table, within the same `run_id`"
       response_time:
         range: float
         description: "The duration, in seconds, between the earliest possible time a response could have been completed and the moment that response was actually completed (not when it was initiated)."
@@ -4019,7 +4019,7 @@ classes:
           bdm_type:
             value: "id"
           range_description:
-            value: "`trial_index` in the `Response` table, within the same `run_id`"
+            value: "`trial_index` of the same row of the `Response` table"
       generator_name:
         range: string
         required: true
@@ -4041,7 +4041,7 @@ classes:
           bdm_type:
             value: "index"
           range_description:
-            value: "1-based index of the generator's run within the run of the instrument"
+            value: "1-based index of the run of the generator among the runs of all generators in the run of the instrument"
       output_index:
         range: integer
         required: true

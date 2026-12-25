@@ -6,9 +6,9 @@ All notable changes to the trial schema are documented here. CalVer `vYY.MMDD`.
 
 ### Breaking
 
-A dataset valid against `26.1217` can be refused: a column is renamed, eight columns
-become required and three required columns are added, and a value of `job_repeat` is
-replaced.
+A dataset valid against `26.1217` is refused as soon as it has a row of `Response`: a
+required column is renamed, eight columns become required and three required columns
+are added, and a value of `job_repeat` is replaced.
 
 - **`multitask_type` is renamed `timebin_multitask_type`**, and it states whether the
   tasks of the row's time bin overlap in time: `none` when the time bin has one task or

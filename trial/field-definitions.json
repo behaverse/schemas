@@ -2,7 +2,7 @@
   "schema": "trial",
   "version": "26.1217",
   "namespace": "https://behaverse.org/schemas/trial",
-  "description": "Tidy tables describing trial-level behavioral data for cognitive tests and questionnaires, derived from raw events. The component, parameter, and score tables are keyed by their natural keys and carry no surrogate primary key.",
+  "description": "Tidy tables describing trial-level behavioral data for cognitive tests and questionnaires, derived from raw events. The component, parameter, score, and generator-output tables are keyed by their natural keys and carry no surrogate primary key.",
   "tables": [
     {
       "name": "StudyflowLog",
@@ -456,16 +456,6 @@
           "categories": [
             "Context"
           ],
-          "name": "about_response_id",
-          "type": "id",
-          "requirement": "optional",
-          "description": "The `response_id`, within the same run, of the row that this trial's response is about, such as the choice that a rating of confidence given at a prompt of its own rates. Empty when the response is about no other row, about several rows (an estimate of performance over a whole test), or about a row of another run.",
-          "range": "`response_id` in the `Response` table, within the same `run_id`"
-        },
-        {
-          "categories": [
-            "Context"
-          ],
           "name": "study_name",
           "type": "string",
           "requirement": "required",
@@ -629,39 +619,6 @@
           "categories": [
             "Task"
           ],
-          "name": "timebin_multitask_type",
-          "type": "enum",
-          "requirement": "required",
-          "description": "Whether the tasks of the row's time bin overlap in time: `none`, `parallel`, or `serial`. It is `none` when the time bin has one task or none; `timebin_task_count` says what is counted as a task.",
-          "values": [
-            {
-              "value": "none",
-              "description": "There is one task, or none, as in a block of instructions."
-            },
-            {
-              "value": "parallel",
-              "description": "There are several tasks, and at least two of them overlap in time: the trial of one begins before the response of another is given (dual N-back; an operation span, in which the recall begins with the first letter and is open during every later verification)."
-            },
-            {
-              "value": "serial",
-              "description": "There are several tasks, and none of them overlap in time (in a time bin, a choice followed by a rating of confidence at a prompt of its own; in a block, task switching)."
-            }
-          ],
-          "values_exhaustive": false
-        },
-        {
-          "categories": [
-            "Task"
-          ],
-          "name": "timebin_task_count",
-          "type": "integer",
-          "requirement": "required",
-          "description": "The number of tasks that the instrument asks for in the row's time bin: the number of different `task_index` values among the rows of the time bin, the reading task aside. A trial in stages whose responses are judged together is one task, however many responses the agent gives; its stages are counted in `subtrial_count`. It is 0 when the time bin holds only rows of the reading task."
-        },
-        {
-          "categories": [
-            "Task"
-          ],
           "name": "task_index",
           "type": "index",
           "requirement": "required",
@@ -776,6 +733,15 @@
           "categories": [
             "Task"
           ],
+          "name": "block_task_count",
+          "type": "integer",
+          "requirement": "required",
+          "description": "The number of tasks that the instrument asks for in the row's block, the reading task aside. It is the same on every row of a block, and 0 in an instruction block."
+        },
+        {
+          "categories": [
+            "Task"
+          ],
           "name": "block_multitask_type",
           "type": "enum",
           "requirement": "required",
@@ -795,15 +761,6 @@
             }
           ],
           "values_exhaustive": false
-        },
-        {
-          "categories": [
-            "Task"
-          ],
-          "name": "block_task_count",
-          "type": "integer",
-          "requirement": "required",
-          "description": "The number of tasks that the instrument asks for in the row's block, the reading task aside. It is the same on every row of a block, and 0 in an instruction block."
         },
         {
           "categories": [
@@ -839,6 +796,39 @@
           "requirement": "required",
           "description": "The number of the row's time bin. A time bin is the time of one pass through a trial of the instrument's file, from its first event to its last. The time bins of a run are numbered from 1 in the order in which they begin. Two time bins can overlap in time, as when the response to one item may come after the next item has appeared, or when a probe is answered during a trial of tracking. Rows share a `timebin_index` when they are trials done in the same pass: trials of different tasks (the auditory and the visual trial of one dual N-back display), or several trials of one task (the verifications of one pass of an operation span). The pair (`timebin_index`, `task_index`) therefore does not identify a row; `response_id` does. A row of the reading task has a time bin of its own, unless the message was read during a trial that went on, as a panel opened during a trial; the row then has the time bin of that trial.",
           "range": "1-based integer index"
+        },
+        {
+          "categories": [
+            "Task"
+          ],
+          "name": "timebin_task_count",
+          "type": "integer",
+          "requirement": "required",
+          "description": "The number of tasks that the instrument asks for in the row's time bin: the number of different `task_index` values among the rows of the time bin, the reading task aside. A trial in stages whose responses are judged together is one task, however many responses the agent gives; its stages are counted in `subtrial_count`. It is 0 when the time bin holds only rows of the reading task."
+        },
+        {
+          "categories": [
+            "Task"
+          ],
+          "name": "timebin_multitask_type",
+          "type": "enum",
+          "requirement": "required",
+          "description": "Whether the tasks of the row's time bin overlap in time: `none`, `parallel`, or `serial`. It is `none` when the time bin has one task or none; `timebin_task_count` says what is counted as a task.",
+          "values": [
+            {
+              "value": "none",
+              "description": "There is one task, or none, as in a block of instructions."
+            },
+            {
+              "value": "parallel",
+              "description": "There are several tasks, and at least two of them overlap in time: the trial of one begins before the response of another is given (dual N-back; an operation span, in which the recall begins with the first letter and is open during every later verification)."
+            },
+            {
+              "value": "serial",
+              "description": "There are several tasks, and none of them overlap in time (in a time bin, a choice followed by a rating of confidence at a prompt of its own; in a block, task switching)."
+            }
+          ],
+          "values_exhaustive": false
         },
         {
           "categories": [
@@ -1610,6 +1600,16 @@
           "requirement": "optional",
           "description": "The confidence that the agent gave together with the response, in the same act (one of six buttons from \"sure old\" to \"sure new\"), rescaled from 0, the least confidence the instrument's scale allows, to 1, the most. For a scale of numbers it is the place of the given value between the two ends of the scale: 80 on a scale from 50 to 100 is 0.6. For a scale of ordered words it is the rank of the given level, in equal steps: the second of three levels is 0.5. The scale is in the instrument's file, under `confidence_scale` of the `response` event, and the value as given is in the events. Empty when no confidence came with the response. A rating of confidence given at a prompt of its own is a row of its own: it holds the rating as its response, names the row it rates in `about_response_id`, and its own `response_confidence` is empty.",
           "range": "0 to 1"
+        },
+        {
+          "categories": [
+            "Response"
+          ],
+          "name": "about_response_id",
+          "type": "id",
+          "requirement": "optional",
+          "description": "The `response_id`, within the same run, of the row that this trial's response is about, such as the choice that a rating of confidence given at a prompt of its own rates. Empty when the response is about no other row, about several rows (an estimate of performance over a whole test), or about a row of another run.",
+          "range": "`response_id` in the `Response` table, within the same `run_id`"
         },
         {
           "categories": [
@@ -4251,7 +4251,7 @@
           "type": "id",
           "requirement": "optional",
           "description": "Refers to the `trial_index` in the `Response` table for the same trial. Redundant with `response_id`; kept because the sibling detail tables hold both.",
-          "range": "`trial_index` in the `Response` table, within the same `run_id`"
+          "range": "`trial_index` of the same row of the `Response` table"
         },
         {
           "categories": [
@@ -4270,7 +4270,7 @@
           "type": "index",
           "requirement": "required",
           "description": "Which run of a generator this is. A block that lists a generator starts a new run of it, unless it continues the run of an earlier block. The runs of all generators are counted together through the run of the instrument, from 1, as `block_index` counts blocks; runs that start together are counted in the order in which the block lists the generators, each selector followed by the generators it delegates to, in the order in which `task_specs` lists the task specs whose trials they produce; a generator that produces the trials of several task specs is counted once, at the first of them.",
-          "range": "1-based index of the generator's run within the run of the instrument"
+          "range": "1-based index of the run of the generator among the runs of all generators in the run of the instrument"
         },
         {
           "categories": [

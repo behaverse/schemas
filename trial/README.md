@@ -53,7 +53,7 @@ Four columns say how many tasks the instrument asks for and whether they overlap
 
 The two examples below are written for this page; they are not rows of a released dataset.
 
-In task switching, a parity and a magnitude judgment take turns. They are two tasks, and each time bin has one of them. The instrument's file lists the parity task first, and the run has two blocks and no instruction screen. The first four trials of the second block, after two trials of each task in the first block:
+In task switching, the agent makes a parity or a magnitude judgment on each trial, and the judgment asked for changes every two trials. The two judgments are two tasks, and each time bin has one of them. The instrument's file lists the parity task first, and the run has two blocks and no instruction screen. The first four trials of the second block, after two trials of each task in the first block:
 
 | `response_id` | `timebin_index` | `task_index` | `trial_index` | `job_description` | `job_repeat` | `timebin_task_count` | `timebin_multitask_type` | `block_task_count` | `block_multitask_type` |
 |---|---|---|---|---|---|---|---|---|---|
