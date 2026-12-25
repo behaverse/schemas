@@ -122,7 +122,7 @@ Every block has a `name`, unique among the instrument's blocks, as the `Response
 
 A block of trials names the tasks it presents under `task_spec` or under `trial_template`, never both:
 
-- `task_spec` names a task spec whose task is alone in its trial (see [Task specs](#task-specs)), or lists the names of several such task specs. The tasks of a list take turns, as when a selector of the block interleaves them (see [Generators](#generators)), unless the block has `block_multitask_type: parallel`. Their trials then overlap in time, as when a probe is answered during a trial of tracking.
+- `task_spec` names a task spec whose task is alone in its trial, or whose trial the file does not describe (see [Task specs](#task-specs)), or lists the names of several such task specs. The tasks of a list take turns, as when a selector of the block interleaves them (see [Generators](#generators)), unless the block has `block_multitask_type: parallel`. Their trials then overlap in time, as when a probe is answered during a trial of tracking.
 - `trial_template` names a shared trial, in which the agent does several tasks (see [Shared trials](#shared-trials)). The block presents the tasks that the `response` events of that trial name.
 
 One of the two keys is required on every block of trials when `task_specs` has two entries or more, and a block that has neither presents the one entry. The names an instruction block discloses are read in the task specs of the next block of trials, or of the previous one where no block of trials follows. A block's `generators` lists the generators it uses, each by its name under the top-level `generators` or by a mapping that also has `inputs`, `outputs`, or `continues: true` (see [Generators](#generators)).
@@ -186,7 +186,7 @@ A **task spec** describes one task the instrument presents: what the agent shoul
 |---|---|
 | `job` | What the agent should do in a trial of the task: a mapping with `job_type` and `job_description`, as the trial family's columns of those names write them. |
 | `parameters` | The declarations of the task's parameters (see [Parameter declarations](#parameter-declarations)). |
-| `trial_template` | The trial in which the task is alone, by its name under `trial_templates` (see [The trial](#the-trial)). Two task specs whose trials have the same form name the same trial. A task spec whose task is alone in no trial, such as the two of the operation span under [Shared trials](#shared-trials), leaves it out. |
+| `trial_template` | The trial in which the task is alone, by its name under `trial_templates` (see [The trial](#the-trial)). Two task specs whose trials have the same form name the same trial. A task spec whose task is alone in no trial, such as the two of the operation span under [Shared trials](#shared-trials), leaves it out. So does a task spec whose trial the file does not describe. |
 | `expectation` | What the job defines as correct on a trial: a mapping with `depends_on` and `via`, as on an event (see [The trial](#the-trial)), and `accepts`, which says whether one response is correct (`one`, the default), any of several (`any_of`), or all of several (`all_of`). Left out where the task has none. |
 | `evaluation` | How the response is judged: a mapping with `depends_on` and `via`. Left out where the task has none. |
 | `subtrials` | The stages of the task, where the task judges several responses together: a non-empty list (see [Rows, stages, and components](#rows-stages-and-components)). |
@@ -547,7 +547,7 @@ The checker also tests every generator, whether a block uses it or not. Every va
 - every message a screen shows is held under `instructions`;
 - every generator a block names is defined under `generators`;
 - every `task_spec`, `trial_template`, `requires_generator`, `selects_among`, and `delegates` names an entry that exists, and every `of` in a task spec's declarations names an event of a trial the task spec is in;
-- a task spec's `trial_template` names a trial with one task, a block's `trial_template` names a shared trial, and a block's `task_spec` names task specs that are each alone in a trial; every block of trials has one of the two keys when `task_specs` has two entries or more;
+- a task spec's `trial_template` names a trial with one task, a block's `trial_template` names a shared trial, and a block's `task_spec` names no task spec that is only in a shared trial; every block of trials has one of the two keys when `task_specs` has two entries or more;
 - in a shared trial, every `response` names its task spec, the responses name two task specs or more, and no two task specs of the trial declare the same parameter; a trial has `timebin_multitask_type` when it is a shared trial, and only then;
 - every entry of `subtrials` names a `response` of its task, in each trial the task is in;
 - `block_multitask_type` stands only on a block that lists several task specs; the `task_spec` of an exit item names a task spec the block presents, and a count of successes or failures has one in a block that names a shared trial;

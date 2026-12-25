@@ -840,7 +840,10 @@ def _check_references(doc, blocks, report, trial_schema) -> None:
             path = (*where, "task_spec") if isinstance(named, str) else (*where, "task_spec", k)
             if sname not in specs:
                 report(path, f"{sname!r} is not a task spec under task_specs")
-            elif not isinstance(specs[sname].get("trial_template"), str):
+            elif not isinstance(specs[sname].get("trial_template"), str) and any(
+                    sname in _trial_tasks(template) for template in templates.values() if _is_shared(template)):
+                # A task spec described without its trial is presented by its name; one that is only
+                # in a trial that several tasks share is presented through that trial.
                 report(path, f"{sname!r} is alone in no trial (it names no trial_template): a block presents it "
                              f"through the trial it shares, under trial_template")
         shared = block.get("trial_template")
