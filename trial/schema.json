@@ -467,7 +467,7 @@
           "title": "Source Type"
         },
         "subtrial_index": {
-          "description": "When the option was offered at a specific stage of a staged trial, the 1-based `subtrial_index` of that stage (see the `Subtrial` table). Empty for a trial with a single stage.",
+          "description": "When the option was offered at a specific stage of a staged trial, the 1-based `subtrial_index` of that stage (see the `Subtrial` table). Empty for a trial without stages.",
           "type": [
             "integer",
             "null"
@@ -738,7 +738,7 @@
     },
     "Response": {
       "additionalProperties": false,
-      "description": "The main table: each row is one trial of one task, with its response. One pass through a trial of the instrument's file gives one row or several. Responses that the task judges each on its own are a row each, and the rows of one pass share a `timebin_index`. Responses that the task judges together are one row, with a row for each in the `Subtrial` table. The components of one response, such as the digits of a recalled sequence, are one row, with a row for each in the `Input` table.",
+      "description": "The main table: each row is one trial of one task, with its response. One pass through a trial of the instrument's file gives one row or several. Responses that the task judges each on its own are a row each, and the rows of one pass share a `timebin_index`. Responses that the task judges together are one row, with a row for each in the `Subtrial` table. The components of one response, such as the digits of a recalled sequence, are one row; each component is a row of the `Input` table with a `response_element_index`.",
       "properties": {
         "about_response_id": {
           "anyOf": [
@@ -1087,7 +1087,7 @@
           "title": "Response Confidence"
         },
         "response_count": {
-          "description": "Each trial contains by definition only one response. However, when response_structure is other than unitary, a response comprises multiple pieces of information (e.g., “3-5-7” could be one response in the digit span task and this response contains three components, namely “3”, “5” and “7”). response_count refers to the number of components that make up a response (not the number of responses within a trial).",
+          "description": "The number of components of the response when `response_structure` is other than unitary: “3-5-7” in a digit span task is one response with three components, “3”, “5”, and “7”. It is not the number of responses in a trial. The responses of a trial in stages are counted by stage, and each stage has a `response_count` of its own in the `Subtrial` table.",
           "type": [
             "integer",
             "null"
@@ -1834,7 +1834,7 @@
               "type": "null"
             }
           ],
-          "description": "Refers to the `trial_index` in the `Response` table and indicates in which trial this stimulus was shown.",
+          "description": "The `trial_index` of the row of the `Response` table that `response_id` names: the stimulus was shown in that trial of that row's task.",
           "title": "Trial Index"
         },
         "x_screen": {
@@ -2465,7 +2465,7 @@
           "title": "Outcome Numeric"
         },
         "response_count": {
-          "description": "The number of components of the stage's response when its `response_structure` is other than unitary, as `response_count` in the `Response` table. The components are the rows of the `Input` table that hold this stage's `subtrial_index`.",
+          "description": "The number of components of the stage's response when its `response_structure` is other than unitary, as `response_count` in the `Response` table. The components are the rows of the `Input` table that hold this stage's `subtrial_index` and a `response_element_index`.",
           "type": [
             "integer",
             "null"

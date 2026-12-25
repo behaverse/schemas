@@ -123,7 +123,7 @@ enums:
       none:
         description: "There is one task, or none, as in a block of instructions."
       parallel:
-        description: "There are several tasks, and at least two of them overlap in time: the trial of one begins before the response of another is given (dual N-back; an operation span, in which the recall begins with the first letter and is open during every later verification)."
+        description: "There are several tasks, and at least two of them overlap in time: a trial of one begins after a trial of another has begun and before the response of that trial is given, or the two begin together (dual N-back; an operation span, in which the recall begins with the first letter and is open during every later verification)."
       serial:
         description: "There are several tasks, and none of them overlap in time (in a time bin, a choice followed by a rating of confidence at a prompt of its own; in a block, task switching)."
   JobRepeatEnum:
@@ -756,7 +756,7 @@ classes:
             - "See the `engine_seconds` and `anchor_datetime` terms in the Behaverse vocabulary."
 
   Response:
-    description: "The main table: each row is one trial of one task, with its response. One pass through a trial of the instrument's file gives one row or several. Responses that the task judges each on its own are a row each, and the rows of one pass share a `timebin_index`. Responses that the task judges together are one row, with a row for each in the `Subtrial` table. The components of one response, such as the digits of a recalled sequence, are one row, with a row for each in the `Input` table."
+    description: "The main table: each row is one trial of one task, with its response. One pass through a trial of the instrument's file gives one row or several. Responses that the task judges each on its own are a row each, and the rows of one pass share a `timebin_index`. Responses that the task judges together are one row, with a row for each in the `Subtrial` table. The components of one response, such as the digits of a recalled sequence, are one row; each component is a row of the `Input` table with a `response_element_index`."
     title: "Response"
     annotations:
       notes:
@@ -892,7 +892,7 @@ classes:
             value: "1-based integer, nested within agent (never reset across sessions or activities)"
           notes:
             value:
-            - "Often redundant with `timebin_index`, but not always: in multitask settings an agent may emit two distinct responses at (approximately) the same time; each response gets its own `response_index`, but both share one `timebin_index` value."
+            - "Not the same as `timebin_index`: `response_index` counts the agent's responses over the whole study, and `timebin_index` counts the time bins of one run. Two responses of the same time bin, as in a trial that several tasks share, each have a `response_index` and share one `timebin_index`."
             - "In a questionnaire where agents may answer questions in any order, stimulus_index encodes the order of the questions on the page while response_index encodes the order in which the agent answered them."
             - "Not to be confused with response_option_index (which option was chosen) or response_id (an identifier unique within the run, assigned in the order in which the rows begin)."
       language:
@@ -979,7 +979,7 @@ classes:
             value: "integer"
           notes:
             value:
-            - "Not the same as `response_count`, which counts the pieces of a single response: a digit-span trial recalling \"3-5-7\" has `response_count` = 3 but `subtrial_count` = 1 (one stimulus, one recall, one evaluation), while a two-step trial has `subtrial_count` = 2 (two stages, each with its own stimulus and outcome)."
+            - "Not the same as `response_count`, which counts the components of a single response: a digit-span trial recalling \"3-5-7\" has `response_count` = 3 but `subtrial_count` = 1 (one stimulus, one recall, one evaluation), while a two-step trial has `subtrial_count` = 2 (two stages, each with its own stimulus and outcome)."
       job_type:
         range: string
         description: "The type of operation the agent is asked to perform, written as a verb with what specifies the operation and without what it is performed on (`recall-forward`, `sort`). Different instruments can have the same job type: a digit span test and a spatial span test both have `recall-forward`. On a row whose stages have different jobs it is the job of the whole trial, and each stage holds its own in the `Subtrial` table. On a row of the reading task it is `read`."
@@ -1516,7 +1516,7 @@ classes:
             - "The coarse mode (select vs generate) is implied by the value and is not a separate column: choice/rating/ranking are selections; production/motor are generations."
       response_count:
         range: integer
-        description: "Each trial contains by definition only one response. However, when response_structure is other than unitary, a response comprises multiple pieces of information (e.g., “3-5-7” could be one response in the digit span task and this response contains three components, namely “3”, “5” and “7”). response_count refers to the number of components that make up a response (not the number of responses within a trial)."
+        description: "The number of components of the response when `response_structure` is other than unitary: “3-5-7” in a digit span task is one response with three components, “3”, “5”, and “7”. It is not the number of responses in a trial. The responses of a trial in stages are counted by stage, and each stage has a `response_count` of its own in the `Subtrial` table."
         annotations:
           categories:
             value:
@@ -1541,7 +1541,7 @@ classes:
             - "A value of 0 means the agent chose none of the options (e.g., a “no-go” response in a go/no-go task)."
             - "Directly comparable to `expected_response_option_index`."
             - "Refers to an entry in the `Option` table."
-            - "Not to be confused with response_index: response_option_index indexes into the set of options (*which* option was chosen), whereas response_index is the ordinal position of the response itself within the agent's study participation (see the response_index field; cf. also response_element_index in the Input table for the pieces of one response)."
+            - "Not to be confused with response_index: response_option_index indexes into the set of options (*which* option was chosen), whereas response_index is the ordinal position of the response itself within the agent's study participation (see the response_index field; cf. also response_element_index in the Input table for the components of one response)."
             - "Records which option the agent chose by its position in the offered set. Essential whenever options are presented in a random order, since the label alone does not identify the choice."
       response_description:
         range: string
@@ -1883,7 +1883,7 @@ classes:
         any_of:
         - range: string
         - range: integer
-        description: "Refers to the `trial_index` in the `Response` table and indicates in which trial this stimulus was shown."
+        description: "The `trial_index` of the row of the `Response` table that `response_id` names: the stimulus was shown in that trial of that row's task."
         annotations:
           categories:
             value:
@@ -2215,7 +2215,7 @@ classes:
             value: "`response_id` in the `Response` table, within the same `run_id`"
       subtrial_index:
         range: integer
-        description: "When the option was offered at a specific stage of a staged trial, the 1-based `subtrial_index` of that stage (see the `Subtrial` table). Empty for a trial with a single stage."
+        description: "When the option was offered at a specific stage of a staged trial, the 1-based `subtrial_index` of that stage (see the `Subtrial` table). Empty for a trial without stages."
         annotations:
           categories:
             value:
@@ -3080,7 +3080,7 @@ classes:
         value:
         - "Simple single-stage trials need no rows here (`subtrial_count` = 1 in the `Response` table)."
         - "The stage count of a trial is derived: `subtrial_count` = max `subtrial_index` among the trial's rows."
-        - "Do not confuse stages with the pieces of one response: a digit-span trial recalling \"3-5-7\" is *one* subtrial with `response_count` = 3 in the `Response` table; a two-step trial is *two* subtrials, each with its own stimulus and outcome."
+        - "Do not confuse stages with the components of one response: a digit-span trial recalling \"3-5-7\" is *one* subtrial with `response_count` = 3 in the `Response` table; a two-step trial is *two* subtrials, each with its own stimulus and outcome."
         - "Per-stage agency (`decided_by`/`executed_by`) can differ from the trial-level values; the shared value rules are stated on the `Response` table."
     attributes:
       run_id:
@@ -3257,7 +3257,7 @@ classes:
             value: "string"
       response_count:
         range: integer
-        description: "The number of components of the stage's response when its `response_structure` is other than unitary, as `response_count` in the `Response` table. The components are the rows of the `Input` table that hold this stage's `subtrial_index`."
+        description: "The number of components of the stage's response when its `response_structure` is other than unitary, as `response_count` in the `Response` table. The components are the rows of the `Input` table that hold this stage's `subtrial_index` and a `response_element_index`."
         annotations:
           categories:
             value:
@@ -3411,7 +3411,7 @@ classes:
       notes:
         value:
         - "The natural key is (`run_id`, `response_id`, `subtrial_index`, `task_index`, `parameter`, `parameter_index`)."
-        - "Values that are constant across a whole run, or across one block of it, belong in the `TaskParameter` table instead; joining the two on `run_id` reconstructs the full generative state in effect on any trial."
+        - "Values that are constant across a whole run, or across one block of it, belong in the `TaskParameter` table instead; joining the two on `run_id` and `task_index` reconstructs the full generative state in effect on any trial."
         - "These values are legitimate inputs for simulation and recovery tooling, but they are *not* legitimate predictors for models of behavior: analysis pipelines should refuse (or loudly flag) any model that consumes ground-truth task parameters when predicting the very responses those parameters generated."
     attributes:
       run_id:
@@ -3545,8 +3545,8 @@ classes:
     annotations:
       notes:
         value:
-        - "The natural key is (`run_id`, `task_index`, `parameter`, `parameter_index`). The grain is the run, so there is no `response_id`—the value applies to all of the run's trials, or, for a row whose `parameter_dimensions` include `block`, to the trials of that block."
-        - "Values that change from trial to trial belong in the `TrialParameter` table instead; joining the two on `run_id` reconstructs the full generative state in effect on any trial."
+        - "The natural key is (`run_id`, `task_index`, `parameter`, `parameter_index`). There is no `response_id`: the value applies to all the trials of the row's task in the run, or, for a row whose `parameter_dimensions` include `block`, to that task's trials in that block."
+        - "Values that change from trial to trial belong in the `TrialParameter` table instead; joining the two on `run_id` and `task_index` reconstructs the full generative state in effect on any trial."
         - "A hidden value fixed for one block (e.g., a machine's true average payout in that block) is a row of this table with `parameter_dimensions` = `block` and `parameter_index` = the block's `block_index`, as the `Score` table records a score per block. `block_index` counts the blocks of the run, so the index always names a block of this run. A value shown to the agent (e.g., a block's horizon, \"5 choices\") is recorded on the trial rows instead, on every trial of the block, as `block_name` and `block_type` are; where BDM has no column for it, it is a `custom_` column (e.g., `custom_horizon`)."
         - "The instrument-level configuration that generated these values (drift hyperparameters, fixed task constants) is a different level of description and is not represented here."
         - "The `TrialParameter` rule applies here too: ground-truth parameters are inputs for simulation and recovery tooling, never predictors of the responses they generated."

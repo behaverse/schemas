@@ -88,6 +88,16 @@ are added, and a value of `job_repeat` is replaced.
   response; that a task whose situation carries on can be written with a row or a stage
   for each step; and that a response changed on a later visit to an item is a new row,
   while a later visit that changes nothing writes none.
+- **Texts that the changes above made false are corrected,** with no change of column,
+  type, or value. `Response.response_count` no longer says that a trial has one
+  response: the responses of a trial in stages are counted by stage. The components of a
+  response are the rows of `Input` that have a `response_element_index` (the description
+  of `Response`, and `Subtrial.response_count`). A value of `TaskParameter` applies to
+  the trials of the row's task, and the two parameter tables are joined on `run_id` and
+  `task_index`. `response_index` counts the agent's responses over the whole study, and
+  `timebin_index` the time bins of one run. `Stimulus.trial_index` is the `trial_index`
+  of the row of `Response` that `response_id` names. `Option.subtrial_index` is empty
+  for a trial without stages. Three notes say "components" where they said "pieces".
 
 ## [26.1217] - 2026-12-17
 
