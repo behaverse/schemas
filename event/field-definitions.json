@@ -707,6 +707,14 @@
       "range": "seconds"
     },
     {
+      "name": "bdm:response_confidence",
+      "map": "result",
+      "events": "`bdm:trial_ended`",
+      "type": "float",
+      "requirement": "optional",
+      "description": "As `response_confidence`: the confidence the agent gave together with the response, rescaled from 0 to 1. On `bdm:trial_ended`."
+    },
+    {
       "name": "bdm:correct",
       "map": "result",
       "events": "`bdm:trial_ended`",

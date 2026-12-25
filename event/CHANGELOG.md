@@ -2,6 +2,14 @@
 
 All notable changes to the event schema are documented here. CalVer `vYY.MMDD`.
 
+## [Unreleased]
+
+### Added
+
+- `bdm:response_confidence`, in `result.extensions` of `bdm:trial_ended`: the value of the
+  trial family's `response_confidence` column, the confidence the agent gave together
+  with the response, rescaled from 0 to 1. The schema declares 57 `bdm:` keys.
+
 ## [26.1217] - 2026-12-17
 
 ### Breaking

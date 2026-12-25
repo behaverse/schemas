@@ -255,6 +255,10 @@
     "bdm:recording_url": {
       "@id": "bdm:recording_url"
     },
+    "bdm:response_confidence": {
+      "@type": "xsd:float",
+      "@id": "bdm:response_confidence"
+    },
     "bdm:response_description": {
       "@id": "bdm:response_description"
     },

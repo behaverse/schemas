@@ -724,6 +724,15 @@ classes:
         annotations:
           events: "`bdm:trial_ended`"
           range_description: "seconds"
+      response_confidence:
+        alias: "bdm:response_confidence"
+        slot_uri: bdm:response_confidence
+        range: float
+        minimum_value: 0
+        maximum_value: 1
+        description: "As `response_confidence`: the confidence the agent gave together with the response, rescaled from 0 to 1. On `bdm:trial_ended`."
+        annotations:
+          events: "`bdm:trial_ended`"
       correct:
         alias: "bdm:correct"
         slot_uri: bdm:correct
