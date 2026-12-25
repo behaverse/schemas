@@ -9,7 +9,7 @@ icon: iconify tabler--hexagon-letter-b
 order: 4
 xml:
   tagAlias: lowerCase
-version: '26.12.3'
+version: '26.12.4'
 
 enumerations:
   - extends: cognitive:ExperimentSoftwareEnum
@@ -24,7 +24,7 @@ enumerations:
         value: bdm
         icon: iconify tabler--hexagon
   - name: InstrumentEnum
-    description: A task of the Behaverse battery, by its id (BDM `instrument_id`).
+    description: A task of the Behaverse battery, by its id (BDM `task_family`).
     literalValues:
       - name: Belval Card Sorting (BCS)
         value: BCS
@@ -70,6 +70,15 @@ enumerations:
         value: UFOV
       - name: Which One (WO)
         value: WO
+  - name: TaskRuntimeEnum
+    # The program the battery is built with, not the study's `runtime`, which is where its run goes.
+    description: The program that plays a Behaverse task.
+    literalValues:
+      - name: Unity
+        value: unity
+      - name: Godot
+        value: godot
+        description: No runner plays it yet.
   - name: DataLevelEnum
     # The BDM is a three-level hierarchy: events, trials, and models. Each level is derived from the one below it.
     description: Level of the BDM hierarchy the data is formatted in.
@@ -105,22 +114,49 @@ types:
         meta:
           order: 0
           hidden: true
+      - name: runtime
+        # It and `release` spell `implementation`, the one kept and the one a runner reads: each is read off it.
+        description: The program that plays the task.
+        isAttr: true
+        type: TaskRuntimeEnum
+        default: unity
+        meta:
+          order: 3
+          categories:
+            - Execution
+      - name: release
+        description: The release of the build the study was made for (`26.10.1`). A run does not check it.
+        isAttr: true
+        type: String
+        meta:
+          order: 4
+          # Unset where `implementation` is another plugin's, which has no such release.
+          condition:
+            runtime: $set
+          categories:
+            - Execution
       - name: implementation
-        # The build is the reference before `@`, and with none named the Unity build plays the task. `assessment-godot`
-        # is the Godot build, which no runner plays yet, so a study naming it stops before its first step. A task whose
-        # trials go to a simulated actor plays on the simulated build whatever this names; one naming another plugin's
-        # scheme hands the task to that plugin.
-        description: The build that plays the task and its release (`behaverse://assessment-unity@26.10.1`).
+        # The build is the reference before `@`, and it chooses the runner's module that plays the task; with none named,
+        # the Unity build's. `assessment-godot` is the Godot build, which none plays yet, so a study naming it stops
+        # before its first step. A task whose trials go to a simulated actor plays on the simulated build whatever this
+        # names; one naming another plugin's scheme hands the task to that plugin.
+        description: What plays the task when no Behaverse build does (`jspsych://html-keyboard-response@8`).
         isAttr: true
         type: String
         redefines: cognitive:CognitiveTask#implementation
         meta:
-          label: Build
-          order: 3
+          composedOf: "behaverse://assessment-{runtime}{@release}"
+          order: 5
+          # Shown only where `runtime` and `release` do not say it, so nothing a run goes by is out of sight.
+          condition:
+            implementation: $set
+            runtime:
+              $not: $set
           categories:
             - Execution
       - name: instrument
-        # The wire's `scene` and BDM's `instrument_id`.
+        # BDM's `task_family`, and the wire's `scene`. BDM's `instrument_id` is the configured instrument, which `timeline`
+        # names.
         description: Which task of the battery runs (`NB`, `UFOV`, `DS`).
         isAttr: true
         type: InstrumentEnum
@@ -130,8 +166,8 @@ types:
           categories:
             - Execution
       - name: timeline
-        # One the build ships for the instrument (`XCIT_NB_01`), or one the Parameters wired into the task define under
-        # `Timelines`.
+        # One the build ships for the instrument (`XCIT_NB_01`, which is BDM's `instrument_id`), or one the Parameters
+        # wired into the task define under `Timelines`.
         description: The one timeline that runs, shipped with the build or defined under `Timelines`.
         isAttr: true
         type: String
@@ -257,6 +293,23 @@ types:
           categories:
             - Data
 
+  - name: PublishedName
+    # On the study's root: a process, or a pool diagram's collaboration.
+    description: Lets a study keep the name it was published under on the Behaverse server.
+    extends:
+      - bpmn:Process
+      - bpmn:Collaboration
+    isAbstract: true
+    properties:
+      - name: publishedName
+        description: The study's name on the Behaverse server, which its runs are saved under.
+        isAttr: true
+        type: String
+        meta:
+          # Publishing writes it, so there is nothing to show before.
+          condition:
+            publishedName: $set
+
 templates:
   - description: Parameters for an N-Back task on a timeline the build ships; wire it into the task.
     elements:
@@ -293,8 +346,7 @@ templates:
                             Values: [3, 1, 2, 1, 3, 2, 3, 2]
                     StreamSize: 8
                     FeatureValuesCount: 3
-                    MaxResponseTime: 3
-                    StimulusDisplayDuration: 0.5
+                    stimulus_duration: 0.5
                     InterStimulusInterval: 2.2
               Timelines:
                 LabLink_Inline:
