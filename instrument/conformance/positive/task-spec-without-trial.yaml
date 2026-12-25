@@ -1,0 +1,22 @@
+# A task spec described without its trial: the generator of its block reads its parameters.
+instrument_id: X
+name: An instrument
+blocks:
+- name: b
+  type: test
+  parameters:
+    difficulty: 1
+  generators: [sequence]
+task_specs:
+- name: t
+  parameters:
+    difficulty:
+      scope: block
+    item:
+      scope: trial
+generators:
+  sequence:
+    applies: across_trials
+    produces:
+      item:
+        depends_on: [difficulty]

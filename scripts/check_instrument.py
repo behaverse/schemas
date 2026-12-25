@@ -404,7 +404,8 @@ def _trial_tasks(template) -> list:
 
 
 def _is_shared(template) -> bool:
-    """Whether several tasks share a trial: one of its response events names a task spec."""
+    """Whether a trial is written as one that several tasks share: one of its response events
+    names a task spec. That its responses name two task specs or more is tested apart."""
     return any("task_spec" in item for _, item in _responses(_dict(template).get("trial")))
 
 
@@ -744,7 +745,10 @@ def _check_references(doc, blocks, report, trial_schema) -> None:
                 report((*path, "task_spec"), f"{named!r} is not a task spec under task_specs")
         if whole and len(tasks) >= 2 and "timebin_multitask_type" not in template:
             report(where, "a trial whose responses name two task specs or more states its timebin_multitask_type")
-        if whole and len(tasks) < 2 and "timebin_multitask_type" in template:
+        if whole and shared and len(tasks) == 1:
+            report(where, f"the responses of the trial name one task spec, {tasks[0]!r}: in a trial with one task no "
+                          f"response names a task spec, and the task spec names the trial under trial_template")
+        elif whole and len(tasks) < 2 and "timebin_multitask_type" in template:
             report((*where, "timebin_multitask_type"), "timebin_multitask_type stands on a trial whose "
                                                        "responses name two task specs or more")
         # A parameter of a trial that several tasks share is declared by one of them.
@@ -798,7 +802,8 @@ def _check_references(doc, blocks, report, trial_schema) -> None:
             for key in ("produces", "parameters", "adds"):
                 scope |= set(_dict(gen.get(key)))
             for s in users:
-                scope |= names_in_scope(doc, s) or set()
+                # A task spec that is in no trial still declares its parameters.
+                scope |= names_in_scope(doc, s) or set(_dict(specs[s].get("parameters")))
         # Where every block that uses the generator names a trial that several tasks share, the
         # scoring is read under a task spec's name.
         using = [blk for _, blk in trial_blocks if gname in _block_generator_names(blk)]
