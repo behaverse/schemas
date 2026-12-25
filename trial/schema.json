@@ -470,11 +470,8 @@
           "title": "Subtrial Index"
         },
         "task_index": {
-          "description": "When `multitask_type` is not empty, the individual task of the trial in which this option was shown. It is 0 when the option was shown on a row of the `Response` table in which the agent reads messages; see `task_index` in the `Response` table. With `trial_index`, it says which of the run's `trial_index` counters the row belongs to.",
-          "type": [
-            "integer",
-            "null"
-          ],
+          "description": "The `task_index` of the row of the `Response` table in whose trial the option was shown; 0 when that row is of the reading task. With `trial_index`, which counts within a task, it says which trial the row belongs to. See `task_index` in the `Response` table.",
+          "type": "integer",
           "title": "Task Index"
         },
         "trial_index": {
@@ -550,6 +547,7 @@
         "run_id",
         "option_id",
         "trial_index",
+        "task_index",
         "onset",
         "duration",
         "description",
@@ -735,7 +733,7 @@
     },
     "Response": {
       "additionalProperties": false,
-      "description": "Main table where each row describes a response in a trial.",
+      "description": "The main table: each row is one trial of one task, with its response. One pass through a trial of the instrument's file gives one row or several. Responses that the task judges each on its own are a row each, and the rows of one pass share a `timebin_index`. Responses that the task judges together are one row, with a row for each in the `Subtrial` table. The components of one response, such as the digits of a recalled sequence, are one row, with a row for each in the `Input` table.",
       "properties": {
         "about_response_id": {
           "anyOf": [
@@ -977,11 +975,8 @@
           "title": "Instrument Repetition"
         },
         "job_description": {
-          "description": "The more specific description of a job, which gives more information about what the participant sees and has to do. Whereas the `job_type` typically uses only verbs and adjectives, the `job_description` also contains nouns (e.g., “recall-digits-forward”, “recall-letters-backward”).",
-          "type": [
-            "string",
-            "null"
-          ],
+          "description": "What the agent is asked to do in the trial: the job type with the nouns that say what the operation is performed on (`recall-digits-forward`, `recall-letters-backward`). One job description names one task, so the rows of a run with the same `job_description` are trials of the same task and have the same `task_index`. On a row whose stages have different jobs it describes the whole trial, and each stage holds its own in the `Subtrial` table. On a row of the reading task it is `read-message`.",
+          "type": "string",
           "title": "Job Description"
         },
         "job_repeat": {
@@ -990,7 +985,7 @@
           "title": "Job Repeat"
         },
         "job_type": {
-          "description": "The general type of operation the agent needs to perform. The job typically is expressed as a verb (e.g., \"recall\", \"sort\") and can be the same for different instruments (e.g., Digit Span test and Spatial Span test both have a job of type \"recall-forward\").",
+          "description": "The type of operation the agent is asked to perform, written as a verb with what specifies the operation and without what it is performed on (`recall-forward`, `sort`). Different instruments can have the same job type: a digit span test and a spatial span test both have `recall-forward`. On a row whose stages have different jobs it is the job of the whole trial, and each stage holds its own in the `Subtrial` table. On a row of the reading task it is `read`.",
           "type": [
             "string",
             "null"
@@ -1394,19 +1389,13 @@
           "title": "Subtrial Count"
         },
         "task_index": {
-          "description": "When `multitask_type` is not empty, `task_index` refers to each of the individual tasks. For example, for auditory-visual dual N-back, `task_index=1` is the auditory task and `task_index=2` is the visual task. On a row in which the agent reads messages (an instruction screen, a re-opening of the game rules, a hint), `task_index` is 0: the row belongs to none of the tasks. Such rows have a `trial_index` counter of their own, from 1 in each run, and an empty `multitask_type`.",
-          "type": [
-            "integer",
-            "null"
-          ],
+          "description": "The number of the task that the row is a trial of. A task is one thing the agent is asked to do, with what makes a response correct; one `job_description` names one task. The number is the place of the task's entry in `task_specs` of the instrument's file, counted from 1, so it is 1 on the rows of that task in a run with a single task, and a task keeps its number through the run. For example, in an auditory-visual dual N-back whose file lists the auditory task first, `task_index` is 1 on the rows of the auditory task and 2 on the rows of the visual task. Tasks that alternate from one time bin to the next, such as the parity and the magnitude judgment of task switching, are separate tasks with a number each. It is 0 on a row of the reading task, in which the agent reads messages (an instruction screen, a re-opening of the game rules, a hint); the reading task is the same in every instrument and has no entry in `task_specs`.",
+          "type": "integer",
           "title": "Task Index"
         },
         "timebin_index": {
-          "description": "Time bins are temporally distinct bins of time (no overlap and discrete). The binning of the time into successive time bins depends on the task; it is mostly used and necessary to group data in cases where two distinct trials occurred at the same time (e.g., dual N-back).",
-          "type": [
-            "integer",
-            "null"
-          ],
+          "description": "The number of the row's time bin. A time bin is the time of one pass through a trial of the instrument's file, from its first event to its last. The time bins of a run are numbered from 1 in the order in which they begin. Two time bins can overlap in time, as when the response to one item may come after the next item has appeared, or when a probe is answered during a trial of tracking. Rows share a `timebin_index` when they are trials done in the same pass: trials of different tasks (the auditory and the visual trial of one dual N-back display), or several trials of one task (the verifications of one pass of an operation span). The pair (`timebin_index`, `task_index`) therefore does not identify a row; `response_id` does. A row of the reading task has a time bin of its own, unless the message was read during a trial that went on, as a panel opened during a trial; the row then has the time bin of that trial.",
+          "type": "integer",
           "title": "Timebin Index"
         },
         "timebin_multitask_type": {
@@ -1441,7 +1430,7 @@
               "type": "integer"
             }
           ],
-          "description": "The 1-based number of the trial within its run, and within its task when several tasks are done at once (see `task_index`). The count runs through the whole run and does not start again with a new block. Rows in which the agent reads messages (`task_index` 0) are counted separately, from 1.",
+          "description": "The 1-based number of the trial among the trials of its task in the run (see `task_index`). The count runs through the whole run and does not start again with a new block. The rows of the reading task (`task_index` 0) are counted in the same way, from 1.",
           "title": "Trial Index"
         },
         "trial_seed": {
@@ -1469,12 +1458,15 @@
         "attempt",
         "timebin_multitask_type",
         "timebin_task_count",
+        "task_index",
+        "job_description",
         "block_index",
         "block_type",
         "block_multitask_type",
         "block_task_count",
         "transformation_name",
         "trial_index",
+        "timebin_index",
         "trial_start_datetime",
         "stimulus_id",
         "stimulus_type"
@@ -1764,7 +1756,7 @@
           "title": "Panel Id"
         },
         "presentation_id": {
-          "description": "In a multitasking setting, a particular instance of a stimulus (e.g., the current letter \"A\") may be used by multiple tasks at the same time (e.g, in the dual N-back task). Because these are different trials, they will have different `trial_index` values and hence will have different rows in the `Stimulus` table. We use `presentation_id` to indicate that a given stimulus is in fact the same instance across those trials.",
+          "description": "A stimulus shown once can belong to several rows of the `Response` table: the trials of several tasks done on the same display (the current letter of a dual N-back), or several trials of one task. Each of those rows has its own rows in the `Stimulus` table, and `presentation_id` says that they describe the same instance of the stimulus.",
           "type": [
             "string",
             "null"
@@ -2326,7 +2318,7 @@
     },
     "Subtrial": {
       "additionalProperties": false,
-      "description": "Per-stage detail for trials composed of successive, dependent stages, each with its own cycle of stimulus → options → response → outcome → feedback, of which a stage uses a part (e.g., the two-step task). The trial row in `Response` remains *the* unit and carries the trial-level (aggregate or final) response and evaluation; each `Subtrial` row is a miniature trial anatomy for one stage.",
+      "description": "Per-stage detail for trials composed of successive, dependent stages, each with its own cycle of stimulus → options → response → outcome → feedback, of which a stage uses a part (e.g., the two-step task). The trial row in `Response` remains *the* unit: it holds a summary of the trial that the task defines, and not the last stage only (both choices of a two-step trial, in order, or the number of pumps of a balloon), with the evaluation and the outcome of the trial as a whole. Each `Subtrial` row is a miniature trial anatomy for one stage.",
       "properties": {
         "accuracy": {
           "description": "A task-dependent accuracy measure for this stage, ranging from 0 to 1 (inclusive).",
@@ -2583,11 +2575,8 @@
           "title": "Subtrial Index"
         },
         "task_index": {
-          "description": "When `multitask_type` is not empty, refers to the individual task this stage belongs to, so the same mechanism serves compound and concurrent multitasking. It is 0 when the stage belongs to a row of the `Response` table in which the agent reads messages. See `task_index` in the `Response` table.",
-          "type": [
-            "integer",
-            "null"
-          ],
+          "description": "The `task_index` of the row of the `Response` table that the stage belongs to: every stage of a trial holds the number of the trial's task. It is 0 when the stage belongs to a row of the reading task. See `task_index` in the `Response` table.",
+          "type": "integer",
           "title": "Task Index"
         },
         "trial_index": {
@@ -2607,7 +2596,8 @@
         "run_id",
         "subtrial_id",
         "trial_index",
-        "subtrial_index"
+        "subtrial_index",
+        "task_index"
       ],
       "title": "Subtrial",
       "type": "object",
@@ -2679,11 +2669,8 @@
           "title": "Session Index"
         },
         "task_index": {
-          "description": "When `multitask_type` is not empty, the individual task this parameter belongs to. It is 0 when the parameter governs the rows of the `Response` table in which the agent reads messages; see `task_index` in the `Response` table.",
-          "type": [
-            "integer",
-            "null"
-          ],
+          "description": "The task that the parameter belongs to, as `task_index` in the `Response` table. A parameter of a generator that serves several tasks has a row for each of those tasks, with the same value. It is 0 when the parameter governs the rows of the reading task.",
+          "type": "integer",
           "title": "Task Index"
         },
         "value_description": {
@@ -2708,6 +2695,7 @@
         "agent_id",
         "session_index",
         "instrument_id",
+        "task_index",
         "parameter"
       ],
       "title": "TaskParameter",
@@ -2931,11 +2919,8 @@
           "title": "Subtrial Index"
         },
         "task_index": {
-          "description": "When `multitask_type` is not empty, the individual task this measure belongs to. It is 0 when the measure belongs to a row of the `Response` table in which the agent reads messages; see `task_index` in the `Response` table.",
-          "type": [
-            "integer",
-            "null"
-          ],
+          "description": "The task that the measure belongs to, as `task_index` in the `Response` table. It is 0 when the measure belongs to a row of the reading task.",
+          "type": "integer",
           "title": "Task Index"
         },
         "trial_index": {
@@ -2981,6 +2966,7 @@
       "required": [
         "run_id",
         "response_id",
+        "task_index",
         "measure"
       ],
       "title": "TrialMeasure",
@@ -3053,11 +3039,8 @@
           "title": "Subtrial Index"
         },
         "task_index": {
-          "description": "When `multitask_type` is not empty, the individual task this parameter belongs to. It is 0 when the parameter belongs to a row of the `Response` table in which the agent reads messages; see `task_index` in the `Response` table.",
-          "type": [
-            "integer",
-            "null"
-          ],
+          "description": "The task that the parameter belongs to, as `task_index` in the `Response` table. For a parameter of a trial of the instrument's file that several tasks share, it is the task whose entry in the instrument's file declares the parameter, and `response_id` names that task's row in the time bin. It is 0 when the parameter belongs to a row of the reading task.",
+          "type": "integer",
           "title": "Task Index"
         },
         "trial_index": {
@@ -3095,6 +3078,7 @@
       "required": [
         "run_id",
         "response_id",
+        "task_index",
         "parameter"
       ],
       "title": "TrialParameter",
