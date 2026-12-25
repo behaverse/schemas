@@ -202,8 +202,20 @@
       "@type": "xsd:integer",
       "@id": "block_index"
     },
+    "block_multitask_type": {
+      "@context": {
+        "text": "skos:notation",
+        "description": "skos:prefLabel",
+        "meaning": "@id"
+      },
+      "@id": "block_multitask_type"
+    },
     "block_name": {
       "@id": "block_name"
+    },
+    "block_task_count": {
+      "@type": "xsd:integer",
+      "@id": "block_task_count"
     },
     "block_type": {
       "@context": {
@@ -314,14 +326,6 @@
         "meaning": "@id"
       },
       "@id": "measurement_type"
-    },
-    "multitask_type": {
-      "@context": {
-        "text": "skos:notation",
-        "description": "skos:prefLabel",
-        "meaning": "@id"
-      },
-      "@id": "multitask_type"
     },
     "next_state_index": {
       "@type": "xsd:integer",
@@ -527,6 +531,18 @@
     "timebin_index": {
       "@type": "xsd:integer",
       "@id": "timebin_index"
+    },
+    "timebin_multitask_type": {
+      "@context": {
+        "text": "skos:notation",
+        "description": "skos:prefLabel",
+        "meaning": "@id"
+      },
+      "@id": "timebin_multitask_type"
+    },
+    "timebin_task_count": {
+      "@type": "xsd:integer",
+      "@id": "timebin_task_count"
     },
     "timed_out": {
       "@type": "xsd:boolean",

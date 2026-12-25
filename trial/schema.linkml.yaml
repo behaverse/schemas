@@ -121,23 +121,25 @@ enums:
   # set: schema.json drops the enum constraint for them (see linkml_postprocess.py), and
   # field-definitions.json publishes them with `values_exhaustive: false`.
   MultitaskTypeEnum:
-    description: "The type of multitasking a trial requires. The field is left blank for plain single-tasking."
+    description: "How the tasks of a time bin, or of a block, are placed in time."
     annotations:
       exhaustive: false
     permissible_values:
-      concurrent:
-        description: "There are two independent tasks that need to be completed in parallel."
-      compound:
-        description: "The task requires multiple successive stages or involves tasks that are dependent/coupled."
+      none:
+        description: "There is one task, or none, as in a block of instructions."
+      parallel:
+        description: "There are several tasks, and at least two of them overlap in time: the trial of one begins before the response of another is given (dual N-back; an operation span, in which the recall begins with the first letter and is open during every later verification)."
+      serial:
+        description: "There are several tasks, and none of them overlap in time (in a time bin, a choice followed by a rating of confidence at a prompt of its own; in a block, task switching)."
   JobRepeatEnum:
-    description: "Whether the trial's job is new, repeated, or switched-to, relative to the agent's history in this instrument."
+    description: "Whether the trial is in the first time bin of its block and, if it is not, whether its task was done in the time bin before."
     permissible_values:
-      new:
-        description: "The job has never been seen before by this agent in the current study."
+      first:
+        description: "The trial is in the first time bin of its block."
       repeat:
-        description: "The job is the same as the previous trial."
+        description: "The trial's task was done in the time bin before, in the same block."
       switch:
-        description: "The job is different from the previous trial but has been seen prior in the instrument."
+        description: "The trial's task was not done in the time bin before, in the same block. This includes the first trial of a task in a block in which another task came before it."
   BlockTypeEnum:
     description: "The experimental role a block plays within an instrument."
     annotations:
@@ -948,20 +950,26 @@ classes:
           notes:
             value:
             - "Derived, and only final once the run has ended; runs recorded while still in flight read `in_progress`. In a published dataset every run has reached a terminal state."
-      multitask_type:
+      timebin_multitask_type:
         range: MultitaskTypeEnum
         required: true
-        description: "Agents may be required to perform multiple tasks at the same time. This variable indicates the type of multitasking required."
+        description: "Whether the tasks of the row's time bin overlap in time: `none`, `parallel`, or `serial`. It is `none` when the time bin has one task or none; `timebin_task_count` says what is counted as a task."
         annotations:
           categories:
             value:
             - "Task"
           bdm_type:
             value: "enum"
-          notes:
+      timebin_task_count:
+        range: integer
+        required: true
+        description: "The number of tasks that the instrument asks for in the row's time bin: the number of different `task_index` values among the rows of the time bin, the reading task aside. A trial in stages whose responses are judged together is one task, however many responses the agent gives; its stages are counted in `subtrial_count`. It is 0 when the time bin holds only rows of the reading task."
+        annotations:
+          categories:
             value:
-            - "If no multitasking was involved, leave this field blank."
-            - "This characterization of `multitask_type` is rudimentary and will likely evolve in the future."
+            - "Task"
+          bdm_type:
+            value: "integer"
       task_index:
         range: integer
         description: "When `multitask_type` is not empty, `task_index` refers to each of the individual tasks. For example, for auditory-visual dual N-back, `task_index=1` is the auditory task and `task_index=2` is the visual task. On a row in which the agent reads messages (an instruction screen, a re-opening of the game rules, a hint), `task_index` is 0: the row belongs to none of the tasks. Such rows have a `trial_index` counter of their own, from 1 in each run, and an empty `multitask_type`."
@@ -1005,7 +1013,7 @@ classes:
             value: "string"
       job_repeat:
         range: JobRepeatEnum
-        description: "Whether this trial's job has not been seen before in this instrument."
+        description: "Whether the task of the trial was done in the time bin before it, in the same block: `first`, `repeat`, or `switch`. The rows of the reading task are set aside when the time bin before is looked for, and hold no value."
         annotations:
           categories:
             value:
@@ -1046,6 +1054,26 @@ classes:
             - "Task"
           bdm_type:
             value: "enum"
+      block_multitask_type:
+        range: MultitaskTypeEnum
+        required: true
+        description: "Whether the tasks of the row's block overlap in time, with the values of `timebin_multitask_type`: `none` when the block has one task or none, `parallel` when at least two of its tasks overlap in time, and `serial` when it has several tasks and none overlap. It is the same on every row of a block."
+        annotations:
+          categories:
+            value:
+            - "Task"
+          bdm_type:
+            value: "enum"
+      block_task_count:
+        range: integer
+        required: true
+        description: "The number of tasks that the instrument asks for in the row's block, the reading task aside. It is the same on every row of a block, and 0 in an instruction block."
+        annotations:
+          categories:
+            value:
+            - "Task"
+          bdm_type:
+            value: "integer"
       transformation_name:
         range: string
         required: true

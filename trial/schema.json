@@ -233,9 +233,9 @@
       "type": "string"
     },
     "JobRepeatEnum": {
-      "description": "Whether the trial's job is new, repeated, or switched-to, relative to the agent's history in this instrument.",
+      "description": "Whether the trial is in the first time bin of its block and, if it is not, whether its task was done in the time bin before.",
       "enum": [
-        "new",
+        "first",
         "repeat",
         "switch"
       ],
@@ -254,7 +254,7 @@
       "type": "string"
     },
     "MultitaskTypeEnum": {
-      "description": "The type of multitasking a trial requires. The field is left blank for plain single-tasking.",
+      "description": "How the tasks of a time bin, or of a block, are placed in time.",
       "title": "MultitaskTypeEnum",
       "type": "string"
     },
@@ -718,6 +718,11 @@
           "type": "integer",
           "title": "Block Index"
         },
+        "block_multitask_type": {
+          "$ref": "#/$defs/MultitaskTypeEnum",
+          "description": "Whether the tasks of the row's block overlap in time, with the values of `timebin_multitask_type`: `none` when the block has one task or none, `parallel` when at least two of its tasks overlap in time, and `serial` when it has several tasks and none overlap. It is the same on every row of a block.",
+          "title": "Block Multitask Type"
+        },
         "block_name": {
           "description": "The name of a particular block of an instrument. If the same block is completed twice in a row, they would have different `block_index` values (1 and 2, respectively) but they would have the same `block_name` (e.g., “NB_block1”). The block is described under its name in the `blocks` of the instrument's file, `instruments/<instrument_id>.yaml`.",
           "type": [
@@ -725,6 +730,11 @@
             "null"
           ],
           "title": "Block Name"
+        },
+        "block_task_count": {
+          "description": "The number of tasks that the instrument asks for in the row's block, the reading task aside. It is the same on every row of a block, and 0 in an instruction block.",
+          "type": "integer",
+          "title": "Block Task Count"
         },
         "block_type": {
           "$ref": "#/$defs/BlockTypeEnum",
@@ -866,7 +876,7 @@
         },
         "job_repeat": {
           "$ref": "#/$defs/JobRepeatEnum",
-          "description": "Whether this trial's job has not been seen before in this instrument.",
+          "description": "Whether the task of the trial was done in the time bin before it, in the same block: `first`, `repeat`, or `switch`. The rows of the reading task are set aside when the time bin before is looked for, and hold no value.",
           "title": "Job Repeat"
         },
         "job_type": {
@@ -890,11 +900,6 @@
           "$ref": "#/$defs/MeasurementLevelEnum",
           "description": "Describes the type of measurement implied by `Option`, which in turn has implications on how that data should be processed during analysis.",
           "title": "Measurement Type"
-        },
-        "multitask_type": {
-          "$ref": "#/$defs/MultitaskTypeEnum",
-          "description": "Agents may be required to perform multiple tasks at the same time. This variable indicates the type of multitasking required.",
-          "title": "Multitask Type"
         },
         "next_state_index": {
           "description": "The state of the task the trial's last response leads to, numbered as in `current_state_index`. Empty when that response leads to no further state.",
@@ -1284,6 +1289,16 @@
           ],
           "title": "Timebin Index"
         },
+        "timebin_multitask_type": {
+          "$ref": "#/$defs/MultitaskTypeEnum",
+          "description": "Whether the tasks of the row's time bin overlap in time: `none`, `parallel`, or `serial`. It is `none` when the time bin has one task or none; `timebin_task_count` says what is counted as a task.",
+          "title": "Timebin Multitask Type"
+        },
+        "timebin_task_count": {
+          "description": "The number of tasks that the instrument asks for in the row's time bin: the number of different `task_index` values among the rows of the time bin, the reading task aside. A trial in stages whose responses are judged together is one task, however many responses the agent gives; its stages are counted in `subtrial_count`. It is 0 when the time bin holds only rows of the reading task.",
+          "type": "integer",
+          "title": "Timebin Task Count"
+        },
         "timed_out": {
           "description": "Some tasks require agents to give a response within a certain time limit. When agents fail to respond before that time runs out, timed_out is set to TRUE. It is TRUE exactly when no response was completed within `response_window_duration`.",
           "type": [
@@ -1332,9 +1347,12 @@
         "session_index",
         "instrument_id",
         "attempt",
-        "multitask_type",
+        "timebin_multitask_type",
+        "timebin_task_count",
         "block_index",
         "block_type",
+        "block_multitask_type",
+        "block_task_count",
         "transformation_name",
         "trial_index",
         "trial_start_datetime",

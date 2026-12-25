@@ -616,25 +616,34 @@
           "categories": [
             "Task"
           ],
-          "name": "multitask_type",
+          "name": "timebin_multitask_type",
           "type": "enum",
           "requirement": "required",
-          "description": "Agents may be required to perform multiple tasks at the same time. This variable indicates the type of multitasking required.",
+          "description": "Whether the tasks of the row's time bin overlap in time: `none`, `parallel`, or `serial`. It is `none` when the time bin has one task or none; `timebin_task_count` says what is counted as a task.",
           "values": [
             {
-              "value": "concurrent",
-              "description": "There are two independent tasks that need to be completed in parallel."
+              "value": "none",
+              "description": "There is one task, or none, as in a block of instructions."
             },
             {
-              "value": "compound",
-              "description": "The task requires multiple successive stages or involves tasks that are dependent/coupled."
+              "value": "parallel",
+              "description": "There are several tasks, and at least two of them overlap in time: the trial of one begins before the response of another is given (dual N-back; an operation span, in which the recall begins with the first letter and is open during every later verification)."
+            },
+            {
+              "value": "serial",
+              "description": "There are several tasks, and none of them overlap in time (in a time bin, a choice followed by a rating of confidence at a prompt of its own; in a block, task switching)."
             }
           ],
-          "values_exhaustive": false,
-          "notes": [
-            "If no multitasking was involved, leave this field blank.",
-            "This characterization of `multitask_type` is rudimentary and will likely evolve in the future."
-          ]
+          "values_exhaustive": false
+        },
+        {
+          "categories": [
+            "Task"
+          ],
+          "name": "timebin_task_count",
+          "type": "integer",
+          "requirement": "required",
+          "description": "The number of tasks that the instrument asks for in the row's time bin: the number of different `task_index` values among the rows of the time bin, the reading task aside. A trial in stages whose responses are judged together is one task, however many responses the agent gives; its stages are counted in `subtrial_count`. It is 0 when the time bin holds only rows of the reading task."
         },
         {
           "categories": [
@@ -683,19 +692,19 @@
           "name": "job_repeat",
           "type": "enum",
           "requirement": "optional",
-          "description": "Whether this trial's job has not been seen before in this instrument.",
+          "description": "Whether the task of the trial was done in the time bin before it, in the same block: `first`, `repeat`, or `switch`. The rows of the reading task are set aside when the time bin before is looked for, and hold no value.",
           "values": [
             {
-              "value": "new",
-              "description": "The job has never been seen before by this agent in the current study."
+              "value": "first",
+              "description": "The trial is in the first time bin of its block."
             },
             {
               "value": "repeat",
-              "description": "The job is the same as the previous trial."
+              "description": "The trial's task was done in the time bin before, in the same block."
             },
             {
               "value": "switch",
-              "description": "The job is different from the previous trial but has been seen prior in the instrument."
+              "description": "The trial's task was not done in the time bin before, in the same block. This includes the first trial of a task in a block in which another task came before it."
             }
           ],
           "values_exhaustive": true
@@ -749,6 +758,39 @@
             }
           ],
           "values_exhaustive": false
+        },
+        {
+          "categories": [
+            "Task"
+          ],
+          "name": "block_multitask_type",
+          "type": "enum",
+          "requirement": "required",
+          "description": "Whether the tasks of the row's block overlap in time, with the values of `timebin_multitask_type`: `none` when the block has one task or none, `parallel` when at least two of its tasks overlap in time, and `serial` when it has several tasks and none overlap. It is the same on every row of a block.",
+          "values": [
+            {
+              "value": "none",
+              "description": "There is one task, or none, as in a block of instructions."
+            },
+            {
+              "value": "parallel",
+              "description": "There are several tasks, and at least two of them overlap in time: the trial of one begins before the response of another is given (dual N-back; an operation span, in which the recall begins with the first letter and is open during every later verification)."
+            },
+            {
+              "value": "serial",
+              "description": "There are several tasks, and none of them overlap in time (in a time bin, a choice followed by a rating of confidence at a prompt of its own; in a block, task switching)."
+            }
+          ],
+          "values_exhaustive": false
+        },
+        {
+          "categories": [
+            "Task"
+          ],
+          "name": "block_task_count",
+          "type": "integer",
+          "requirement": "required",
+          "description": "The number of tasks that the instrument asks for in the row's block, the reading task aside. It is the same on every row of a block, and 0 in an instruction block."
         },
         {
           "categories": [
