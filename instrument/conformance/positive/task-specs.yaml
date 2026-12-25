@@ -32,6 +32,9 @@ blocks:
       y: 2
   exit:
   - trial_count: 5
+- name: span_rules
+  type: instruction
+  discloses: [recall.job]
 - name: span
   type: test
   trial_template: operation_span
@@ -262,8 +265,11 @@ generators:
     parameters:
       step:
         scope: generator
+        origin: derived
         configures: schedule
         type: count
+        depends_on: [recall.evaluation]
+        via: "two after an error, one otherwise"
     code: "level = level + 1 if correct else level - 1"
   letters:
     applies: within_trial

@@ -718,10 +718,10 @@ def _check_references(doc, blocks, report, trial_schema) -> None:
                 for err in jsonschema.Draft201909Validator(column).iter_errors(value):
                     report((*path, key), f"the {table} column {key} refuses this value: {err.message}")
 
-    def declarations(decls, where, scope, events):
+    def declarations(decls, where, scope, events, tasks=None):
         for pname, decl in _dict(decls).items():
             decl = _dict(decl)
-            refs(decl.get("depends_on"), (*where, pname, "depends_on"), scope, "declaration")
+            refs(decl.get("depends_on"), (*where, pname, "depends_on"), scope, "declaration", tasks=tasks)
             if events is not None and isinstance(decl.get("of"), str) and decl["of"] not in events:
                 report((*where, pname, "of"), f"{decl['of']!r} is not an event of the trial")
 
@@ -823,8 +823,8 @@ def _check_references(doc, blocks, report, trial_schema) -> None:
         place = "within_trial" if gen.get("applies") == "within_trial" else "across_trials"
         for vname, value in _dict(gen.get("produces")).items():
             refs(_dict(value).get("depends_on"), ("generators", gname, "produces", vname, "depends_on"), scope, place, tasks=tasks)
-        for key in ("parameters", "adds"):
-            declarations(gen.get(key), ("generators", gname, key), scope, None)
+        declarations(gen.get("parameters"), ("generators", gname, "parameters"), scope, None, tasks)
+        declarations(gen.get("adds"), ("generators", gname, "adds"), scope, None)
         for k, name in enumerate(_list(gen.get("selects_among"))):
             if isinstance(name, str) and name not in specs:
                 what = "is a trial: a selector lists task specs" if name in templates else "is not a task spec under task_specs"
@@ -927,8 +927,18 @@ def _check_references(doc, blocks, report, trial_schema) -> None:
             for gname in _generators_of(doc, s):
                 gen = _dict(generators.get(gname))
                 scope |= set(_dict(gen.get("parameters"))) | set(_dict(gen.get("adds")))
+        # Before a block whose trial several tasks share, the job of one of its tasks is
+        # disclosed under the task spec's name (`recall.job`); `job` alone is the jobs of all.
+        tasks = _block_shared_tasks(doc, neighbor[0])
         for i, name in enumerate(_list(block.get("discloses"))):
-            if isinstance(name, str) and name not in scope:
+            if not isinstance(name, str) or name in scope:
+                continue
+            first, _, rest = name.partition(".")
+            if tasks is not None and rest == "job" and first in tasks:
+                continue
+            if tasks is not None and rest == "job" and first in specs:
+                report(("blocks", b, "discloses", i), f"{name}: {first!r} is not a task spec of the trial that the tasks share")
+            else:
                 report(("blocks", b, "discloses", i), f"{name!r} is neither job nor a parameter the "
                                                       f"task spec or its generators declare")
 

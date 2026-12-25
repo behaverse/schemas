@@ -25,7 +25,7 @@ A file written for 26.1218 that has `task_specs`, a top-level `trial`, or `sampl
 - `confidence_scale` on a `response` with which the agent also gives a confidence: the levels of the scale in order, as two words or more, or its least and its most, as two numbers.
 - `block_multitask_type: parallel` on a block that lists several task specs whose trials overlap in time.
 - `task_spec` in an item of `exit`, with one of the five counts: the task spec to which the count is restricted. With `success_count`, `failure_count`, or `consecutive_failure_count`, it is the task spec whose evaluations are counted, and it is required in a block that names a shared trial. With `trial_count` or `completed_trial_count`, in a block that lists several task specs, only the passes through the trial of that task spec are counted.
-- The reference `<task_spec>.<name>` for `job`, `expectation`, and `evaluation` in a shared trial, also after `previous.` and `history.` (`previous.recall.evaluation`).
+- The reference `<task_spec>.<name>` for `job`, `expectation`, and `evaluation` in a shared trial, also after `previous.` and `history.` (`previous.recall.evaluation`). The form also stands in the `exit` and the wiring of a block that names a shared trial, in what a generator that only such blocks list produces and in the declarations of its `parameters`, and, as `<task_spec>.job`, in the `discloses` of an instruction block before such a block.
 - `chosen_by: agent`, for a produced value that the agent chooses.
 - `generator_seed` in a generator's entry: the seed of each run of the generator, where the instrument fixes it.
 - `continues: true` in a block's mapping of a generator: the block continues the generator's latest run.
