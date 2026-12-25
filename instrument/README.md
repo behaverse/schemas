@@ -127,7 +127,7 @@ A block of trials names the tasks it presents under `task_spec` or under `trial_
 
 One of the two keys is required on every block of trials when `task_specs` has two entries or more, and a block that has neither presents the one entry. The names an instruction block discloses are read in the task specs of the next block of trials, or of the previous one where no block of trials follows. A block's `generators` lists the generators it uses, each by its name under the top-level `generators` or by a mapping that also has `inputs`, `outputs`, or `continues: true` (see [Generators](#generators)).
 
-`exit` lists the conditions that end the block, checked in order after each trial; the first one met ends it. Each item holds exactly one of these seven keys, besides any `custom_` keys and, with a count of successes or failures, `task_spec`. A pass is one presentation of a trial, from its first event to its last (see [The trial](#the-trial)). The keys are:
+`exit` lists the conditions that end the block, checked in order after each trial; the first one met ends it. Each item holds exactly one of these seven keys, besides any `custom_` keys and, with one of the five counts, `task_spec`. A pass is one presentation of a trial, from its first event to its last (see [The trial](#the-trial)). The keys are:
 
 | Key | The block ends after |
 |---|---|
@@ -141,7 +141,7 @@ One of the two keys is required on every block of trials when `task_specs` has t
 
 The counts are integers of at least one; the duration is a number greater than zero; the condition is a non-empty text. A block of trials without `exit` ends when its trials run out.
 
-`trial_count` and `completed_trial_count` count the passes through a trial of the block: a pass counts once, however many tasks the agent does in it and however many rows of the `Response` table it produces. An item with `success_count`, `failure_count`, or `consecutive_failure_count` may also have `task_spec`, the name of the task spec whose evaluations are counted. `task_spec` is required with these three counts in a block that names a shared trial, since each task of the trial has an evaluation of its own. In a block that lists several task specs, it restricts the count to the trials of one of them, and without it the count runs over the trials of all.
+`trial_count` and `completed_trial_count` count the passes through a trial of the block: a pass counts once, however many tasks the agent does in it and however many rows of the `Response` table it produces. An item with one of the five counts may also have `task_spec`, the name of a task spec that the block presents. With `success_count`, `failure_count`, or `consecutive_failure_count`, it is the task spec whose evaluations are counted. `task_spec` is required with these three counts in a block that names a shared trial, since each task of the trial has an evaluation of its own. With `trial_count` or `completed_trial_count`, in a block that lists several task specs, `task_spec` restricts the count to the passes through the trial of that task spec: a block of tracking with probes can end after 20 trials of tracking, however many probes were answered. Without `task_spec`, a count runs over the trials of all the task specs of the block.
 
 ### Two forms
 

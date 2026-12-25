@@ -187,7 +187,8 @@ LANGUAGE_TAG_PATTERN = "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$"
 # The seven exit conditions, the six kinds of trial event and the three control items.
 _EXIT_KEYS = ["trial_count", "success_count", "failure_count",
               "consecutive_failure_count", "completed_trial_count", "window_duration", "when"]
-_EXIT_COUNTS_OF_A_TASK = ["success_count", "failure_count", "consecutive_failure_count"]
+_EXIT_COUNTS = ["trial_count", "success_count", "failure_count", "consecutive_failure_count",
+                "completed_trial_count"]
 _EVENT_KINDS = ["instruction", "stimulus", "options", "response", "outcome", "feedback"]
 _CONTROL_KEYS = ["repeat", "parallel", "if"]
 
@@ -338,11 +339,11 @@ def _instrument_shapes(schema: Dict[str, Any]) -> None:
 
 
     # An exit item: exactly one of the seven conditions; a window longer than zero; the task
-    # spec only beside a count of successes or failures.
+    # spec only beside one of the five counts.
     defs["ExitCondition"]["oneOf"] = _required_one(_EXIT_KEYS)
     defs["ExitCondition"]["allOf"] = [{
         "if": {"required": ["task_spec"]},
-        "then": {"anyOf": _required_one(_EXIT_COUNTS_OF_A_TASK)}}]
+        "then": {"anyOf": _required_one(_EXIT_COUNTS)}}]
     window = defs["ExitCondition"]["properties"]["window_duration"]
     window.pop("minimum", None)
     window["exclusiveMinimum"] = 0

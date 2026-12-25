@@ -1,4 +1,4 @@
-# Refused: an exit item with trial_count and task_spec.
+# Refused: an exit item with window_duration and task_spec.
 instrument_id: X
 name: An instrument
 instructions:
@@ -44,7 +44,6 @@ blocks:
   - letters
   exit:
   - trial_count: 12
-    task_spec: recall
   - when: "criterion_reached"
   - failure_count: 3
     task_spec: recall
@@ -67,6 +66,7 @@ blocks:
     target_count: 3
   exit:
   - window_duration: 300
+    task_spec: tracking
 task_specs:
 - name: self_assessment
   job:

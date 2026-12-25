@@ -66,6 +66,8 @@ blocks:
     target_count: 3
   exit:
   - window_duration: 300
+  - trial_count: 20
+    task_spec: tracking
 task_specs:
 - name: self_assessment
   job:

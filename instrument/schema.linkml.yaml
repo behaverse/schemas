@@ -355,7 +355,7 @@ classes:
         description: "The role or roles the message plays on this screen."
 
   ExitCondition:
-    description: "One condition that ends a block: exactly one of the seven conditions. An item with a count of successes or failures may also name the task spec whose evaluations are counted."
+    description: "One condition that ends a block: exactly one of the seven conditions. An item with one of the five counts may also name a task spec, to which the count is restricted."
     attributes:
       trial_count:
         range: integer
@@ -384,7 +384,7 @@ classes:
       when:
         description: "A condition on a value the block's generators produce, which ends the block when it holds after a trial (`criterion_reached`)."
       task_spec:
-        description: "With `success_count`, `failure_count`, or `consecutive_failure_count`: the task spec whose evaluations are counted, by its name. Required in a block whose trial several tasks share."
+        description: "With one of the five counts: the name of the task spec to which the count is restricted. With `success_count`, `failure_count`, or `consecutive_failure_count`, it is the task spec whose evaluations are counted, and it is required in a block whose trial several tasks share. With `trial_count` or `completed_trial_count`, in a block that lists several task specs, only the passes through the trial of that task spec are counted."
 
   TaskSpec:
     description: "One task the instrument presents: what the agent should do, the task's parameters, the trial in which it is alone, and what makes a response correct."
