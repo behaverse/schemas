@@ -117,13 +117,8 @@ enums:
         description: "Generate mode: produce the content of the answer (typed text or numbers, drawings, spoken words). Validation: typically co-occurs with `option_count` empty/null."
       motor:
         description: "Generate mode: a continuous movement is itself the answer (e.g. reaching, tracing)."
-  # Enums annotated `exhaustive: false` document their known values but do not close the
-  # set: schema.json drops the enum constraint for them (see linkml_postprocess.py), and
-  # field-definitions.json publishes them with `values_exhaustive: false`.
   MultitaskTypeEnum:
     description: "How the tasks of a time bin, or of a block, are placed in time."
-    annotations:
-      exhaustive: false
     permissible_values:
       none:
         description: "There is one task, or none, as in a block of instructions."
@@ -140,6 +135,9 @@ enums:
         description: "The trial's task was done in the time bin before, in the same block."
       switch:
         description: "The trial's task was not done in the time bin before, in the same block. This includes the first trial of a task in a block in which another task came before it."
+  # Enums annotated `exhaustive: false` document their known values but do not close the
+  # set: schema.json drops the enum constraint for them (see linkml_postprocess.py), and
+  # field-definitions.json publishes them with `values_exhaustive: false`.
   BlockTypeEnum:
     description: "The experimental role a block plays within an instrument."
     annotations:

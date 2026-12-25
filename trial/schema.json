@@ -350,6 +350,11 @@
     },
     "MultitaskTypeEnum": {
       "description": "How the tasks of a time bin, or of a block, are placed in time.",
+      "enum": [
+        "none",
+        "parallel",
+        "serial"
+      ],
       "title": "MultitaskTypeEnum",
       "type": "string"
     },

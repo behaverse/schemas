@@ -14,8 +14,9 @@ are added, and a value of `job_repeat` is replaced.
   tasks of the row's time bin overlap in time: `none` when the time bin has one task or
   none, `parallel` when at least two of its tasks overlap, and `serial` when it has
   several and none overlap. The values `concurrent` and `compound` are removed, and the
-  column is no longer left blank. The list of values is not exhaustive, so `schema.json`
-  does not refuse a file that still writes `concurrent` or `compound`.
+  column is no longer left blank. The list of values is closed, where the list of
+  `multitask_type` was not exhaustive: `schema.json` refuses any other value,
+  `concurrent`, `compound`, and an empty text included.
 - **Three required columns are added to `Response`:** `timebin_task_count`, the number
   of tasks of the row's time bin, and `block_multitask_type` and `block_task_count`, the
   timing and the number of the tasks of its block. The counts are the tasks the

@@ -760,7 +760,7 @@
               "description": "There are several tasks, and none of them overlap in time (in a time bin, a choice followed by a rating of confidence at a prompt of its own; in a block, task switching)."
             }
           ],
-          "values_exhaustive": false
+          "values_exhaustive": true
         },
         {
           "categories": [
@@ -828,7 +828,7 @@
               "description": "There are several tasks, and none of them overlap in time (in a time bin, a choice followed by a rating of confidence at a prompt of its own; in a block, task switching)."
             }
           ],
-          "values_exhaustive": false
+          "values_exhaustive": true
         },
         {
           "categories": [
