@@ -1573,7 +1573,7 @@ classes:
         range: float
         minimum_value: 0
         maximum_value: 1
-        description: "The confidence that the agent gave together with the response, in the same act (one of six buttons from \"sure old\" to \"sure new\"), rescaled from 0, the least confidence the instrument's scale allows, to 1, the most. For a scale of numbers it is the place of the given value between the two ends of the scale: 80 on a scale from 50 to 100 is 0.6. For a scale of ordered words it is the rank of the given level, in equal steps: the second of three levels is 0.5. The scale is in the instrument's file, under `confidence_scale` of the `response` event, and the value as given is in the events. Empty when no confidence came with the response. A rating of confidence given at a prompt of its own is a row of its own: it holds the rating as its response, names the row it rates in `about_response_id`, and its own `response_confidence` is empty."
+        description: "The confidence that the agent gave together with the response, in the same act (one of six buttons from \"sure old\" to \"sure new\"), rescaled from 0, the least confidence the instrument's scale allows, to 1, the most. For a scale of numbers it is the place of the given value between the two ends of the scale: 80 on a scale from 50 to 100 is 0.6. For a scale of ordered words it is the rank of the given level, in equal steps: the second of three levels is 0.5. The scale is in the instrument's file, under `confidence_scale` of the `response` event, and the value as given is in the events. Empty when no confidence came with the response. A rating of confidence given at a prompt of its own is a row of its own: it holds the rating as its response, names the row it rates in `about_response_id`, and its own `response_confidence` is empty. The row of a trial in stages leaves it empty: a confidence given with the response of a stage is in `response_confidence` of the `Subtrial` table."
         annotations:
           categories:
             value:
@@ -3264,6 +3264,19 @@ classes:
             - "Response"
           bdm_type:
             value: "integer"
+      response_confidence:
+        range: float
+        minimum_value: 0
+        maximum_value: 1
+        description: "The confidence that the agent gave together with the stage's response, in the same act, rescaled from 0 to 1 by the rule of `response_confidence` in the `Response` table. The scale is in the instrument's file, under `confidence_scale` of the stage's `response` event. Empty when no confidence came with the stage's response."
+        annotations:
+          categories:
+            value:
+            - "Response"
+          bdm_type:
+            value: "float"
+          range_description:
+            value: "0 to 1"
       response_option_index:
         range: integer
         description: "The index of the option the agent chose in this stage, starting from 1; 0 means none of the options was chosen. Same conventions as the `Response` table's field of the same name."

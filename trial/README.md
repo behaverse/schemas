@@ -21,7 +21,7 @@ A trial is a single instance of a participant interacting with a task. Trial inf
 | **Input** | 20 | Detailed log of inputs/clicks during the trial. |
 | **StimulusComponent** | 14 | Components that make up a stimulus. |
 | **OptionComponent** | 15 | Components that make up an option. |
-| **Subtrial** | 31 | Per-stage detail for staged trials (e.g. the two-step); the trial row stays the unit. |
+| **Subtrial** | 32 | Per-stage detail for staged trials (e.g. the two-step); the trial row stays the unit. |
 | **TrialParameter** | 10 | Ground-truth generative parameters that vary trial to trial, long format. |
 | **TaskParameter** | 10 | Ground-truth generative parameters constant across a run, long format. |
 | **Score** | 14 | Scores summarizing a whole run (subscale totals, thresholds), long format. |

@@ -1598,7 +1598,7 @@
           "name": "response_confidence",
           "type": "float",
           "requirement": "optional",
-          "description": "The confidence that the agent gave together with the response, in the same act (one of six buttons from \"sure old\" to \"sure new\"), rescaled from 0, the least confidence the instrument's scale allows, to 1, the most. For a scale of numbers it is the place of the given value between the two ends of the scale: 80 on a scale from 50 to 100 is 0.6. For a scale of ordered words it is the rank of the given level, in equal steps: the second of three levels is 0.5. The scale is in the instrument's file, under `confidence_scale` of the `response` event, and the value as given is in the events. Empty when no confidence came with the response. A rating of confidence given at a prompt of its own is a row of its own: it holds the rating as its response, names the row it rates in `about_response_id`, and its own `response_confidence` is empty.",
+          "description": "The confidence that the agent gave together with the response, in the same act (one of six buttons from \"sure old\" to \"sure new\"), rescaled from 0, the least confidence the instrument's scale allows, to 1, the most. For a scale of numbers it is the place of the given value between the two ends of the scale: 80 on a scale from 50 to 100 is 0.6. For a scale of ordered words it is the rank of the given level, in equal steps: the second of three levels is 0.5. The scale is in the instrument's file, under `confidence_scale` of the `response` event, and the value as given is in the events. Empty when no confidence came with the response. A rating of confidence given at a prompt of its own is a row of its own: it holds the rating as its response, names the row it rates in `about_response_id`, and its own `response_confidence` is empty. The row of a trial in stages leaves it empty: a confidence given with the response of a stage is in `response_confidence` of the `Subtrial` table.",
           "range": "0 to 1"
         },
         {
@@ -3509,6 +3509,16 @@
           "type": "integer",
           "requirement": "optional",
           "description": "The number of components of the stage's response when its `response_structure` is other than unitary, as `response_count` in the `Response` table. The components are the rows of the `Input` table that hold this stage's `subtrial_index` and a `response_element_index`."
+        },
+        {
+          "categories": [
+            "Response"
+          ],
+          "name": "response_confidence",
+          "type": "float",
+          "requirement": "optional",
+          "description": "The confidence that the agent gave together with the stage's response, in the same act, rescaled from 0 to 1 by the rule of `response_confidence` in the `Response` table. The scale is in the instrument's file, under `confidence_scale` of the stage's `response` event. Empty when no confidence came with the stage's response.",
+          "range": "0 to 1"
         },
         {
           "categories": [

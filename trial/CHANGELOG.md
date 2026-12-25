@@ -59,10 +59,12 @@ are added, and a value of `job_repeat` is replaced.
   the response, rescaled from 0, the least the instrument's scale allows, to 1, the
   most. A rating given at a prompt of its own is a row of its own and leaves the column
   empty.
-- **Four columns in `Subtrial`:** `job_type` and `job_description`, for a trial whose
-  stages have different jobs, and `response_structure` and `response_count`, for a stage
-  whose response has several components. **`Input.subtrial_index`** names the stage in
-  which an input was given.
+- **Five columns in `Subtrial`:** `job_type` and `job_description`, for a trial whose
+  stages have different jobs; `response_structure` and `response_count`, for a stage
+  whose response has several components; and `response_confidence`, for a confidence
+  that the agent gave together with the response of a stage. The row of `Response` of a
+  trial in stages leaves its own `response_confidence` empty. **`Input.subtrial_index`**
+  names the stage in which an input was given.
 - **The `GeneratorOutput` table** (7 fields): one row for each generator of the
   instrument's file that filled each row of `Response`, with the run of the generator
   (`generator_index`), the place of the output in that run (`output_index`), and the
