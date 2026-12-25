@@ -305,7 +305,7 @@ An event may also carry a column of the trial family's `Response`, `Stimulus`, o
         distribution: bernoulli
 ```
 
-A `response` with which the agent also gives a confidence, in the same act, has `confidence_scale`. Its value lists the levels of the scale in order, as two words or more (`[guess, probably, sure]`), or the least and the most of the scale, as two numbers (`[50, 100]`). The `response_confidence` column of the `Response` table holds the confidence rescaled from 0 to 1, and the scale converts it back: on a scale from 50 to 100, 0.6 is a confidence of 80. A confidence that the agent gives at a prompt of its own is the response of a second task, in a shared trial (see [Shared trials](#shared-trials)).
+A `response` with which the agent also gives a confidence, in the same act, has `confidence_scale`. Its value lists the levels of the scale in order, as two words or more (`[guess, probably, sure]`), or the least and the most of the scale, as two numbers (`[50, 100]`). The `response_confidence` column of the `Response` table, or of the `Subtrial` table when the response is a stage, holds the confidence rescaled from 0 to 1, and the scale converts it back: on a scale from 50 to 100, 0.6 is a confidence of 80. A confidence that the agent gives at a prompt of its own is the response of a second task, in a shared trial (see [Shared trials](#shared-trials)).
 
 A **control item** governs other items. It has exactly one of three keys:
 
