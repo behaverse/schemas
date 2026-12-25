@@ -5,6 +5,29 @@
     "skos": "http://www.w3.org/2004/02/skos/core#",
     "trial": "https://behaverse.org/schemas/trial#",
     "@vocab": "https://behaverse.org/schemas/trial#",
+    "generator_index": {
+      "@type": "xsd:integer",
+      "@id": "generator_index"
+    },
+    "generator_name": {
+      "@id": "generator_name"
+    },
+    "generator_seed": {
+      "@id": "generator_seed"
+    },
+    "output_index": {
+      "@type": "xsd:integer",
+      "@id": "output_index"
+    },
+    "response_id": {
+      "@id": "response_id"
+    },
+    "run_id": {
+      "@id": "run_id"
+    },
+    "trial_index": {
+      "@id": "trial_index"
+    },
     "duration": {
       "@type": "xsd:float",
       "@id": "duration"
@@ -38,12 +61,6 @@
     "response_element_index": {
       "@type": "xsd:integer",
       "@id": "response_element_index"
-    },
-    "response_id": {
-      "@id": "response_id"
-    },
-    "run_id": {
-      "@id": "run_id"
     },
     "stimulus_id": {
       "@id": "stimulus_id",
@@ -111,9 +128,6 @@
     "task_index": {
       "@type": "xsd:integer",
       "@id": "task_index"
-    },
-    "trial_index": {
-      "@id": "trial_index"
     },
     "value": {
       "@type": "xsd:float",
@@ -713,6 +727,10 @@
     "value_numeric": {
       "@type": "xsd:float",
       "@id": "value_numeric"
+    },
+    "GeneratorOutput": {
+      "@id": "GeneratorOutput",
+      "@container": "@set"
     },
     "Input": {
       "@id": "Input",

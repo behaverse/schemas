@@ -30,6 +30,93 @@
       "title": "FeedbackTypeEnum",
       "type": "string"
     },
+    "GeneratorOutput": {
+      "additionalProperties": false,
+      "description": "Which generators of the instrument's file filled each trial, and with which of their outputs, in long format: one row for each generator that filled each row of the `Response` table. An output is one call of a generator, which fills the generator's produced values for one time bin. The key is (`run_id`, `response_id`, `generator_name`). The generator that a selector delegated a trial to says which task spec the trial came from.",
+      "properties": {
+        "generator_index": {
+          "description": "Which run of a generator this is. A block that lists a generator starts a new run of it, unless it continues the run of an earlier block. The runs of all generators are counted together through the run of the instrument, from 1, as `block_index` counts blocks; runs that start together are counted in the order in which the block lists the generators, each selector followed by the generators it delegates to, in the order in which `task_specs` lists the task specs whose trials they produce; a generator that produces the trials of several task specs is counted once, at the first of them.",
+          "type": "integer",
+          "title": "Generator Index"
+        },
+        "generator_name": {
+          "description": "The generator's name, as the `generators` of the instrument's file give it.",
+          "type": "string",
+          "title": "Generator Name"
+        },
+        "generator_seed": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The seed of that run of the generator, from which all of its random draws come. It is the same on every row of one run of the generator.",
+          "title": "Generator Seed"
+        },
+        "output_index": {
+          "description": "The place of the output among the outputs of that run of the generator, counted from 1. An output fills a whole time bin, so the rows of one time bin that a generator filled hold the same `output_index`. The same number on rows of different time bins, for the same `generator_name` and `generator_index`, means that the output was used again, as when a trial is shown again after an error.",
+          "type": "integer",
+          "title": "Output Index"
+        },
+        "response_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "description": "Refers to the `response_id` in the `Response` table: the row that the output filled.",
+          "title": "Response Id"
+        },
+        "run_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "description": "The run, as `run_id` in the `Response` table.",
+          "title": "Run Id"
+        },
+        "trial_index": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Refers to the `trial_index` in the `Response` table for the same trial. Redundant with `response_id`; kept because the sibling detail tables hold both.",
+          "title": "Trial Index"
+        }
+      },
+      "required": [
+        "run_id",
+        "response_id",
+        "generator_name",
+        "generator_index",
+        "output_index"
+      ],
+      "title": "GeneratorOutput",
+      "type": "object",
+      "patternProperties": {
+        "^custom_[a-z][a-z0-9_]*$": {}
+      }
+    },
     "Input": {
       "additionalProperties": false,
       "description": "A detailed log of the clicks and key presses recorded during the trial: each click and each key press is one row.",
@@ -2633,6 +2720,17 @@
       "additionalProperties": false,
       "description": "Root container mapping each trial table to an array of its rows.",
       "properties": {
+        "GeneratorOutput": {
+          "description": "Rows of the GeneratorOutput table.",
+          "items": {
+            "$ref": "#/$defs/GeneratorOutput"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "title": "Generatoroutput"
+        },
         "Input": {
           "description": "Rows of the Input table.",
           "items": {
@@ -3016,6 +3114,17 @@
       "const": "trial:TrialData",
       "title": "Type",
       "description": "JSON-LD node type (rdf:type) for schema.org / Google Dataset Search discoverability."
+    },
+    "GeneratorOutput": {
+      "description": "Rows of the GeneratorOutput table.",
+      "items": {
+        "$ref": "#/$defs/GeneratorOutput"
+      },
+      "type": [
+        "array",
+        "null"
+      ],
+      "title": "Generatoroutput"
     },
     "Input": {
       "description": "Rows of the Input table.",

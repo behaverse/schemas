@@ -452,6 +452,11 @@ classes:
         range: TrialParameter
         inlined_as_list: true
         description: "Rows of the TrialParameter table."
+      GeneratorOutput:
+        multivalued: true
+        range: GeneratorOutput
+        inlined_as_list: true
+        description: "Rows of the GeneratorOutput table."
 
   StudyflowLog:
     description: "The run log: one row per run — a single execution of one activity by one agent, with restarts counted as separate runs. Shipped as `studyflow_log.csv` in the agent's folder. This is the *realized* record of what an agent actually did; it is not the study-level plan (the BPMN studyflow diagram authored in the `studyflow` schema family), which describes what was designed to happen."
@@ -3957,3 +3962,93 @@ classes:
             - "What"
           bdm_type:
             value: "string"
+  GeneratorOutput:
+    description: "Which generators of the instrument's file filled each trial, and with which of their outputs, in long format: one row for each generator that filled each row of the `Response` table. An output is one call of a generator, which fills the generator's produced values for one time bin. The key is (`run_id`, `response_id`, `generator_name`). The generator that a selector delegated a trial to says which task spec the trial came from."
+    title: "GeneratorOutput"
+    attributes:
+      run_id:
+        any_of:
+        - range: string
+        - range: integer
+        required: true
+        description: "The run, as `run_id` in the `Response` table."
+        annotations:
+          categories:
+            value:
+            - "Key"
+          bdm_type:
+            value: "id"
+          range_description:
+            value: "`run_id` in the `StudyflowLog` table"
+      response_id:
+        any_of:
+        - range: string
+        - range: integer
+        required: true
+        description: "Refers to the `response_id` in the `Response` table: the row that the output filled."
+        annotations:
+          categories:
+            value:
+            - "Key"
+          bdm_type:
+            value: "id"
+          range_description:
+            value: "`response_id` in the `Response` table, within the same `run_id`"
+      trial_index:
+        any_of:
+        - range: string
+        - range: integer
+        description: "Refers to the `trial_index` in the `Response` table for the same trial. Redundant with `response_id`; kept because the sibling detail tables hold both."
+        annotations:
+          categories:
+            value:
+            - "Context"
+          bdm_type:
+            value: "id"
+          range_description:
+            value: "`trial_index` in the `Response` table, within the same `run_id`"
+      generator_name:
+        range: string
+        required: true
+        description: "The generator's name, as the `generators` of the instrument's file give it."
+        annotations:
+          categories:
+            value:
+            - "Key"
+          bdm_type:
+            value: "string"
+      generator_index:
+        range: integer
+        required: true
+        description: "Which run of a generator this is. A block that lists a generator starts a new run of it, unless it continues the run of an earlier block. The runs of all generators are counted together through the run of the instrument, from 1, as `block_index` counts blocks; runs that start together are counted in the order in which the block lists the generators, each selector followed by the generators it delegates to, in the order in which `task_specs` lists the task specs whose trials they produce; a generator that produces the trials of several task specs is counted once, at the first of them."
+        annotations:
+          categories:
+            value:
+            - "Context"
+          bdm_type:
+            value: "index"
+          range_description:
+            value: "1-based index of the generator's run within the run of the instrument"
+      output_index:
+        range: integer
+        required: true
+        description: "The place of the output among the outputs of that run of the generator, counted from 1. An output fills a whole time bin, so the rows of one time bin that a generator filled hold the same `output_index`. The same number on rows of different time bins, for the same `generator_name` and `generator_index`, means that the output was used again, as when a trial is shown again after an error."
+        annotations:
+          categories:
+            value:
+            - "Context"
+          bdm_type:
+            value: "index"
+          range_description:
+            value: "1-based index of the output within the run of the generator"
+      generator_seed:
+        any_of:
+        - range: integer
+        - range: string
+        description: "The seed of that run of the generator, from which all of its random draws come. It is the same on every row of one run of the generator."
+        annotations:
+          categories:
+            value:
+            - "Context"
+          bdm_type:
+            value: "integer | string"
