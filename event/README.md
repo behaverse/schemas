@@ -1,6 +1,6 @@
 # Behaverse Event Schema (WIP)
 
-**Version:** v26.1217
+**Version:** v26.1229
 **Namespace:** `https://behaverse.org/schemas/event#`
 **Source of truth:** [`schema.linkml.yaml`](schema.linkml.yaml) (envelope + vocabulary) — run `python scripts/generate.py`. [`schema.json`](schema.json) is the validation contract.
 
@@ -13,7 +13,7 @@ Raw experimental events for cognitive tests, questionnaires, and games. An xAPI-
 - **27 verbs** across 6 layers: Run lifecycle (7), presentation (1 polymorphic), agent interaction (13), system (3), recording (2), navigation (1).
 - **16 object types:** Run, Screen, Panel, Stimulus, Option, Trial, UIComponent, Window, Feedback, Outcome, ConsentForm, Consent, Recording, Timer, Scorer, LocaleSwitch.
 - **5 actor types:** Agent, Group, Engine, Orchestrator, Researcher.
-- **56 `bdm:` keys**, each declared with its type in each map where it goes: `context.extensions` (the keys that place an event), `result.extensions` (what the event's action produced or carries), and `object.extensions` (what describes the object). Each map refuses a `bdm:` key it does not declare and a key with neither prefix. A program's own key is written `custom:<name>`, the name in lowercase letters, digits, and underscores, beginning with a letter, and described in the dataset card's codebook. The keys, their types, maps, and events are listed in [`field-definitions.json`](field-definitions.json).
+- **57 `bdm:` keys**, each declared with its type in each map where it goes: `context.extensions` (the keys that place an event), `result.extensions` (what the event's action produced or carries), and `object.extensions` (what describes the object). Each map refuses a `bdm:` key it does not declare and a key with neither prefix. A program's own key is written `custom:<name>`, the name in lowercase letters, digits, and underscores, beginning with a letter, and described in the dataset card's codebook. The keys, their types, maps, and events are listed in [`field-definitions.json`](field-definitions.json).
 
 ## Scoping hierarchy
 

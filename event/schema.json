@@ -810,6 +810,16 @@
           ],
           "title": "Recording Url"
         },
+        "bdm:response_confidence": {
+          "description": "As `response_confidence`: the confidence the agent gave together with the response, rescaled from 0 to 1. On `bdm:trial_ended`.",
+          "maximum": 1,
+          "minimum": 0,
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Response Confidence"
+        },
         "bdm:response_description": {
           "description": "As `response_description`. On `bdm:trial_ended`.",
           "type": [
@@ -955,11 +965,11 @@
       "type": "string"
     }
   },
-  "$id": "https://behaverse.org/schemas/event/v26.1217/schema.json",
+  "$id": "https://behaverse.org/schemas/event/v26.1229/schema.json",
   "$schema": "https://json-schema.org/draft/2019-09/schema",
   "metamodel_version": "1.7.0",
   "title": "event",
-  "version": "26.1217",
+  "version": "26.1229",
   "oneOf": [
     {
       "$ref": "#/$defs/Event"

@@ -930,6 +930,7 @@
         "extensions": {
           "bdm:response_description": "ArrowLeft",
           "bdm:response_time": 0.512,
+          "bdm:response_confidence": 0.5,
           "bdm:correct": true
         }
       },

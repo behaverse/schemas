@@ -14,7 +14,7 @@ id: https://behaverse.org/schemas/event
 name: event
 title: "Behaverse Event Schema"
 description: "Raw experimental events for cognitive tests, questionnaires, and games. An xAPI-style envelope (actor / verb / object) carrying a single canonical `bdm:` vocabulary, so one set of analytics tooling can process every domain. Continuous signals (mouse, keyboard, EEG) are referenced via attachments, not inlined."
-version: "26.1217"
+version: "26.1229"
 license: MIT
 
 prefixes:
@@ -724,6 +724,15 @@ classes:
         annotations:
           events: "`bdm:trial_ended`"
           range_description: "seconds"
+      response_confidence:
+        alias: "bdm:response_confidence"
+        slot_uri: bdm:response_confidence
+        range: float
+        minimum_value: 0
+        maximum_value: 1
+        description: "As `response_confidence`: the confidence the agent gave together with the response, rescaled from 0 to 1. On `bdm:trial_ended`."
+        annotations:
+          events: "`bdm:trial_ended`"
       correct:
         alias: "bdm:correct"
         slot_uri: bdm:correct
