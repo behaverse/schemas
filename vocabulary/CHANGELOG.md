@@ -6,6 +6,17 @@ documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project uses [Calendar Versioning](https://calver.org/) (YY.MMDD).
 
+## [26.1229] - 2026-12-29
+
+### Changed
+
+- **`*_index`**: the example of a context now reads "`trial_index` indexes the trials
+  of a task within a run"; it said "within a run (and within a task, when there are
+  several)", and the trial schema now counts `trial_index` within a task in every run.
+  The note on 1-based indexing says that `task_index` takes 0 on a row of the reading
+  task, which has no entry in `task_specs` of the instrument file; it said that such a
+  row "belongs to none of the tasks".
+
 ## [26.1217] - 2026-12-17
 
 ### Changed
