@@ -1,0 +1,18 @@
+# Two task specs described without their trials: each block names the task spec it presents.
+instrument_id: X
+name: An instrument
+blocks:
+- name: first
+  type: test
+  task_spec: t
+  parameters:
+    difficulty: 1
+- name: second
+  type: test
+  task_spec: u
+task_specs:
+- name: t
+  parameters:
+    difficulty:
+      scope: block
+- name: u

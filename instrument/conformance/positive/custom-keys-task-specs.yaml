@@ -1,0 +1,30 @@
+# Accepted: custom_ keys on a task spec, a stage, a trial, and an exit item that names a task spec; a trial whose two tasks do not overlap.
+instrument_id: X
+name: An instrument
+blocks:
+- name: test
+  type: test
+  trial_template: choice_and_rating
+  exit:
+  - success_count: 3
+    task_spec: choice
+    custom_note: x
+task_specs:
+- name: choice
+  custom_note: x
+  subtrials:
+  - name: first_choice
+    custom_note: x
+  - name: second_choice
+- name: rating
+trial_templates:
+- name: choice_and_rating
+  timebin_multitask_type: serial
+  custom_note: x
+  trial:
+  - response: first_choice
+    task_spec: choice
+  - response: second_choice
+    task_spec: choice
+  - response: confidence
+    task_spec: rating

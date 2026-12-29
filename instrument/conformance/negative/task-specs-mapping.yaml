@@ -1,0 +1,15 @@
+# Refused: task_specs as a mapping from a name to an entry, the form before trial_templates.
+instrument_id: X
+name: An instrument
+task_specs:
+  balloon:
+    trial_template: balloon
+trial_templates:
+- name: balloon
+  trial:
+  - repeat:
+      until: "choice is collect"
+      custom_note: "the agent pumps until it collects"
+    do:
+    - options: pump_or_collect
+    - response: choice

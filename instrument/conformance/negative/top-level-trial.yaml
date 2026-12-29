@@ -1,5 +1,5 @@
-# Refused by scripts/check_instrument.py: a block naming a task spec in a file with a top-level trial.
-instrument_id: task-spec-with-top-level-trial
+# Refused: a top-level trial, which trial_templates replaced.
+instrument_id: X
 name: An instrument
 instructions:
 - id: m1
@@ -20,7 +20,6 @@ blocks:
       - job
 - name: test
   type: test
-  task_spec: x
   exit:
   - trial_count: 3
 trial:

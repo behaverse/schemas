@@ -32,7 +32,7 @@ blocks:
     exit:
       - trial_count: 5
 task_specs:
-  logical_reasoning:
+  - name: logical_reasoning
     job:
       job_type: choose
       job_description: choose-best-answer-choice
@@ -54,24 +54,14 @@ task_specs:
         configures: mechanics
         type: list
         description: "for each problem of item_set, in its order, which of its five answer choices is the best answer."
-    trial:
-      - stimulus: problem
-        stimulus_structure: unitary
-        depends_on: [item, item_set]
-        discloses: [item]
-      - options: answer_choices
-        option_count: 5
-        depends_on: [item, item_set]
-      - response: answer
-        response_type: choice
-        response_structure: unitary
+    trial_template: logical_reasoning
     expectation:
       depends_on: [item, answer_key]
       via: "the answer choice that answer_key gives as the best answer to the problem"
     evaluation:
       depends_on: [answer, expectation]
       via: "correct when the chosen answer choice is the expected one"
-  self_assessment:
+  - name: self_assessment
     job:
       job_type: estimate
       job_description: estimate-own-performance
@@ -104,6 +94,21 @@ task_specs:
         configures: content
         type: range
         description: "the bounds of the whole numbers on which the two difficulties are rated, the lower bound very easy and the upper bound very difficult."
+    trial_template: self_assessment
+trial_templates:
+  - name: logical_reasoning
+    trial:
+      - stimulus: problem
+        stimulus_structure: unitary
+        depends_on: [item, item_set]
+        discloses: [item]
+      - options: answer_choices
+        option_count: 5
+        depends_on: [item, item_set]
+      - response: answer
+        response_type: choice
+        response_structure: unitary
+  - name: self_assessment
     trial:
       - stimulus: question
         stimulus_structure: unitary
