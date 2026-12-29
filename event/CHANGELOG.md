@@ -2,7 +2,7 @@
 
 All notable changes to the event schema are documented here. CalVer `vYY.MMDD`.
 
-## [Unreleased]
+## [26.1229] - 2026-12-29
 
 ### Added
 
