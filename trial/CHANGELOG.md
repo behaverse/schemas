@@ -2,6 +2,105 @@
 
 All notable changes to the trial schema are documented here. CalVer `vYY.MMDD`.
 
+## [26.1229] - 2026-12-29
+
+### Breaking
+
+A dataset valid against `26.1217` is refused as soon as it has a row of `Response`: a
+required column is renamed, eight columns become required and three required columns
+are added, and a value of `job_repeat` is replaced.
+
+- **`multitask_type` is renamed `timebin_multitask_type`**, and it states whether the
+  tasks of the row's time bin overlap in time: `none` when the time bin has one task or
+  none, `parallel` when at least two of its tasks overlap, and `serial` when it has
+  several and none overlap. The values `concurrent` and `compound` are removed, and the
+  column is no longer left blank. The list of values is closed, where the list of
+  `multitask_type` was not exhaustive: `schema.json` refuses any other value,
+  `concurrent`, `compound`, and an empty text included.
+- **Three required columns are added to `Response`:** `timebin_task_count`, the number
+  of tasks of the row's time bin, and `block_multitask_type` and `block_task_count`, the
+  timing and the number of the tasks of its block. The counts are the tasks the
+  instrument asks for; the reading task is not counted. The rows of the task in a run
+  with a single task have `none` and 1 in both pairs, and the rows of an instruction
+  block have `none` and 0.
+- **`job_repeat` takes the values `first`, `repeat`, and `switch`;** `new` is removed.
+  The value is read within the block, against the time bin before: `first` in the first
+  time bin of a block, `repeat` when the trial's task was done in the time bin before,
+  and `switch` when it was not. Rows of the reading task hold no value and are set aside
+  when the time bin before is looked for, so a hint between two trials of one task
+  leaves the second at `repeat`.
+- **`task_index` is required** in the six tables that have it (`Response`, `Option`,
+  `Subtrial`, `TrialParameter`, `TaskParameter`, `TrialMeasure`). It numbers the tasks
+  of a run: it is the place of the task's entry in `task_specs` of the instrument's
+  file, counted from 1, so it is 1 in a run with a single task and no longer blank.
+  Tasks that alternate from one time bin to the next, as in task switching, are separate
+  tasks. It stays 0 for the reading task, the rows in which the agent reads messages. In
+  `TaskParameter`, a parameter of a generator that serves several tasks has a row for
+  each of them. In `TrialParameter`, a parameter of a trial of the instrument's file
+  that several tasks share has the `task_index` of the task whose entry declares it.
+- **`trial_index` counts the trials of one task,** which one `job_description` names. In
+  a dataset that numbered the trials of alternating tasks in one count, the numbers
+  change.
+- **`timebin_index` is required on `Response`** and is counted within the run, from 1. A
+  time bin is the time of one pass through a trial of the instrument's file. Two time
+  bins can overlap in time, as when the response to one item may come after the next
+  item has appeared; `26.1217` said that they could not. A row that is alone in its time
+  bin holds the number of that time bin; a row of the reading task has a time bin of its
+  own, unless the message was read during a trial that went on.
+- **`job_description` is required on `Response`:** every row has a job. A row of the
+  reading task has `read` in `job_type` and `read-message` in `job_description`.
+
+### Added
+
+- **`Response.about_response_id`,** the `response_id` of the row that a trial's response
+  is about, such as the choice that a rating of confidence given at a prompt of its own
+  rates.
+- **`Response.response_confidence`,** the confidence that the agent gave together with
+  the response, rescaled from 0, the least the instrument's scale allows, to 1, the
+  most. A rating given at a prompt of its own is a row of its own and leaves the column
+  empty.
+- **Five columns in `Subtrial`:** `job_type` and `job_description`, for a trial whose
+  stages have different jobs; `response_structure` and `response_count`, for a stage
+  whose response has several components; and `response_confidence`, for a confidence
+  that the agent gave together with the response of a stage. The row of `Response` of a
+  trial in stages leaves its own `response_confidence` empty. **`Input.subtrial_index`**
+  names the stage in which an input was given.
+- **The `GeneratorOutput` table** (7 fields): one row for each generator of the
+  instrument's file that filled each row of `Response`, with the run of the generator
+  (`generator_index`), the place of the output in that run (`output_index`), and the
+  seed of that run of the generator (`generator_seed`). The key is (`run_id`,
+  `response_id`, `generator_name`).
+
+### Changed
+
+- **The description of `Response`** says what a row is: one trial of one task. Responses
+  that the task judges each on its own are a row each and share a `timebin_index`;
+  responses that it judges together are one row with a row for each in `Subtrial`; the
+  components of one response are rows of `Input`.
+- **The description of `Subtrial`** says that the row of `Response` for a trial in
+  stages holds a summary of the trial that the task defines, and not the last stage
+  only.
+- **`job_type` and `job_description`:** `job_type` is the operation with what specifies
+  it and without what it is performed on, and `job_description` adds the nouns. A row
+  whose stages have different jobs holds the job of the whole trial.
+- **`Stimulus.presentation_id`** no longer says that the rows of one stimulus have
+  different `trial_index` values, since `trial_index` counts within a task.
+- **New notes** say where a row begins and which of two rows that begin together has the
+  smaller `response_id`; which stimuli each row lists; that a trial may ask for no
+  response; that a task whose situation carries on can be written with a row or a stage
+  for each step; and that a response changed on a later visit to an item is a new row,
+  while a later visit that changes nothing writes none.
+- **Texts that the changes above made false are corrected,** with no change of column,
+  type, or value. `Response.response_count` no longer says that a trial has one
+  response: the responses of a trial in stages are counted by stage. The components of a
+  response are the rows of `Input` that have a `response_element_index` (the description
+  of `Response`, and `Subtrial.response_count`). A value of `TaskParameter` applies to
+  the trials of the row's task, and the two parameter tables are joined on `run_id` and
+  `task_index`. `response_index` counts the agent's responses over the whole study, and
+  `timebin_index` the time bins of one run. `Stimulus.trial_index` is the `trial_index`
+  of the row of `Response` that `response_id` names. `Option.subtrial_index` is empty
+  for a trial without stages. Three notes say "components" where they said "pieces".
+
 ## [26.1217] - 2026-12-17
 
 ### Breaking
