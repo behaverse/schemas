@@ -3177,7 +3177,7 @@
       ]
     }
   },
-  "$id": "https://behaverse.org/schemas/instrument/v26.1218/schema.json",
+  "$id": "https://behaverse.org/schemas/instrument/v26.1229/schema.json",
   "$schema": "https://json-schema.org/draft/2019-09/schema",
   "additionalProperties": false,
   "description": "The file instruments/<instrument_id>.yaml of a dataset: one instrument, described the same for every agent.",
@@ -3334,7 +3334,7 @@
   ],
   "title": "instrument",
   "type": "object",
-  "version": "26.1218",
+  "version": "26.1229",
   "patternProperties": {
     "^custom_[a-z][a-z0-9_]*$": {}
   }

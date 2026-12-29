@@ -2,7 +2,7 @@
 
 All notable changes to the instrument schema are documented here. CalVer `vYY.MMDD`.
 
-## [Unreleased]
+## [26.1229] - 2026-12-29
 
 A file written for 26.1218 that has `task_specs`, a top-level `trial`, or `sampling` is refused. `scripts/check_instrument.py` reports such a file with one finding, which names what replaces each earlier form the file still has.
 
