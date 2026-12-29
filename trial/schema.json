@@ -3103,7 +3103,7 @@
       }
     }
   },
-  "$id": "https://behaverse.org/schemas/trial/v26.1217/schema.json",
+  "$id": "https://behaverse.org/schemas/trial/v26.1229/schema.json",
   "$schema": "https://json-schema.org/draft/2019-09/schema",
   "additionalProperties": true,
   "description": "Root container mapping each trial table to an array of its rows.",
@@ -3260,5 +3260,5 @@
   },
   "title": "trial",
   "type": "object",
-  "version": "26.1217"
+  "version": "26.1229"
 }

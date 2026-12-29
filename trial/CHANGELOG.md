@@ -2,7 +2,7 @@
 
 All notable changes to the trial schema are documented here. CalVer `vYY.MMDD`.
 
-## [Unreleased]
+## [26.1229] - 2026-12-29
 
 ### Breaking
 
